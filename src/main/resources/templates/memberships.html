@@ -1,0 +1,1226 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Memberships | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .accent {
+            color: #dc2626;
+        }
+
+        .membership-hero {
+            padding: 95px 0;
+            text-align: center;
+            background: radial-gradient(
+                    ellipse at top,
+                    #3a1720 0%,
+                    #191d27 45%,
+                    #10131b 80%
+            );
+            border-bottom: 1px solid #343846;
+        }
+
+        .membership-hero h1 {
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            font-weight: 800;
+            margin: 20px 0;
+        }
+
+        .membership-hero p {
+            color: #aeb4c2;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .eyebrow {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+        }
+
+        .membership-section {
+            padding: 65px 0;
+        }
+
+        .section-description {
+            color: #aeb4c2;
+            line-height: 1.7;
+        }
+
+        .filter-panel {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 30px;
+        }
+
+        .filter-button {
+            color: #d1d5db;
+            background: #242936;
+            border: 1px solid #343846;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .filter-button:hover,
+        .filter-button.active {
+            color: #ffffff;
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .membership-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 18px;
+            padding: 28px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: 0.25s;
+        }
+
+        .membership-card:hover {
+            border-color: #dc2626;
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .membership-type {
+            display: inline-block;
+            background: rgba(220,38,38,0.12);
+            color: #f87171;
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            align-self: flex-start;
+        }
+
+        .venue-type {
+            color: #fbbf24;
+            background: rgba(234,179,8,0.12);
+        }
+
+        .membership-icon {
+            font-size: 34px;
+            margin: 20px 0 12px;
+        }
+
+        .plan-name {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .plan-description {
+            color: #aeb4c2;
+            font-size: 14px;
+            line-height: 1.7;
+            min-height: 48px;
+        }
+
+        .venue-name {
+            color: #fbbf24;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .price {
+            font-size: 38px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .price-period {
+            font-size: 14px;
+            color: #aeb4c2;
+            font-weight: 400;
+        }
+
+        .annual-price {
+            color: #d1d5db;
+            background: #242936;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        .annual-saving {
+            color: #4ade80;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .discount-list {
+            list-style: none;
+            padding: 0;
+            margin: 22px 0;
+        }
+
+        .discount-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #343846;
+            color: #d1d5db;
+            font-size: 14px;
+        }
+
+        .discount-value {
+            color: #4ade80;
+            font-weight: 700;
+        }
+
+        .benefits-text {
+            color: #aeb4c2;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .plan-button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: auto;
+        }
+
+        .form-select {
+            background-color: #242936;
+            color: #ffffff;
+            border: 1px solid #343846;
+            color-scheme: dark;
+            min-height: 44px;
+        }
+
+        .form-select:focus {
+            background-color: #242936;
+            color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            background: #191d27;
+            border: 1px dashed #343846;
+            border-radius: 14px;
+            color: #aeb4c2;
+        }
+
+        .information-card {
+            height: 100%;
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        .information-card p {
+            color: #aeb4c2;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+
+        .information-icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .account-dropdown {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 8px;
+            min-width: 240px;
+        }
+
+        .account-dropdown .dropdown-item {
+            color: #d1d5db;
+            padding: 11px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .account-dropdown .dropdown-item:hover {
+            background: #292e3a;
+            color: #ffffff;
+        }
+
+        .account-dropdown .dropdown-divider {
+            border-color: #343846;
+        }
+
+        .account-dropdown .logout-item {
+            color: #f87171;
+        }
+
+        .account-heading {
+            color: #aeb4c2;
+            font-size: 12px;
+            padding: 8px 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .btn-login {
+            color: #ffffff;
+            border: 1px solid #dc2626;
+            border-radius: 8px;
+            padding: 9px 18px;
+        }
+
+        .btn-login:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .account-button {
+            border-radius: 8px;
+            padding: 9px 18px;
+        }
+
+        .navbar-nav .nav-link {
+            white-space: nowrap;
+        }
+
+        .footer {
+            border-top: 1px solid #343846;
+        }
+
+        @media (max-width: 1199px) {
+            .navbar-nav {
+                padding: 15px 0;
+                gap: 10px;
+            }
+
+            .account-button,
+            .btn-login {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .membership-hero {
+                padding: 60px 0;
+            }
+
+            .membership-section {
+                padding: 40px 0;
+            }
+
+            .membership-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- MAIN NAVIGATION -->
+
+<nav class="navbar navbar-expand-xl navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+            FILM<span class="accent">CENTRE</span>
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+
+            <div class="navbar-nav ms-auto
+                        align-items-xl-center gap-xl-2">
+
+                <a class="nav-link" th:href="@{/}">
+                    Home
+                </a>
+
+                <a class="nav-link" th:href="@{/movies}">
+                    Movies
+                </a>
+
+                <a class="nav-link" th:href="@{/venues}">
+                    Explore
+                </a>
+
+                <a class="nav-link"
+                   th:href="@{/studio-rentals}">
+                    Studio Rentals
+                </a>
+
+                <a class="nav-link"
+                   th:href="@{/equipment-rentals}">
+                    Equipment Rentals
+                </a>
+
+                <a class="nav-link active"
+                   aria-current="page"
+                   th:href="@{/memberships}">
+                    Memberships
+                </a>
+
+                <!-- VISITOR NAVIGATION -->
+
+                <th:block th:if="${#ctx.getVariable('currentUser') == null}">
+
+                    <a class="btn btn-login ms-xl-2"
+                       th:href="@{/login}">
+                        Login
+                    </a>
+
+                    <a class="btn btn-danger account-button"
+                       th:href="@{/register}">
+                        Register
+                    </a>
+
+                </th:block>
+
+                <!-- ACCOUNT DROPDOWN -->
+
+                <div class="dropdown"
+                     th:if="${#ctx.getVariable('currentUser') != null}">
+
+                    <button class="btn btn-danger dropdown-toggle account-button"
+                            type="button"
+                            id="accountDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+
+                        My Account
+
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end account-dropdown"
+                        aria-labelledby="accountDropdown">
+
+                        <li>
+                            <div class="account-heading"
+                                 th:text="${currentUser}">
+                                Account
+                            </div>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <!-- CUSTOMER LINKS -->
+
+                        <th:block th:if="${currentUserRole == 'ROLE_CUSTOMER'}">
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/account/dashboard}">
+                                    Dashboard
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/account/bookings}">
+                                    My Bookings
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/studio-rentals/my-rentals}">
+                                    My Studio Rentals
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/equipment-rentals/my-rentals}">
+                                    My Equipment Rentals
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/memberships/my-memberships}">
+                                    My Memberships
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/account/profile}">
+                                    My Profile
+                                </a>
+                            </li>
+
+                            <li><hr class="dropdown-divider"></li>
+
+                        </th:block>
+
+                        <!-- ADMINISTRATOR LINKS -->
+
+                        <th:block th:if="${currentUserRole == 'ROLE_ADMIN'}">
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/admin/equipment-rentals}">
+                                    Equipment Rental Management
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/admin/memberships}">
+                                    Membership Management
+                                </a>
+                            </li>
+
+                            <li><hr class="dropdown-divider"></li>
+
+                        </th:block>
+
+                        <!-- VENUE OWNER LINKS -->
+
+                        <th:block th:if="${currentUserRole == 'ROLE_VENUE_OWNER'}">
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/owner/equipment-rentals}">
+                                    Equipment Rental Management
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   th:href="@{/owner/memberships}">
+                                    Membership Management
+                                </a>
+                            </li>
+
+                            <li><hr class="dropdown-divider"></li>
+
+                        </th:block>
+
+                        <!-- LOGOUT -->
+
+                        <li>
+                            <form th:action="@{/logout}"
+                                  method="post"
+                                  class="m-0">
+
+                                <button type="submit"
+                                        class="dropdown-item logout-item">
+                                    Logout
+                                </button>
+
+                            </form>
+                        </li>
+
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- MEMBERSHIP HERO -->
+
+<section class="membership-hero">
+
+    <div class="container">
+
+        <span class="eyebrow">
+            EXCLUSIVE MEMBERSHIP BENEFITS
+        </span>
+
+        <h1>
+            More Experiences.<br>
+            <span class="accent">More Savings.</span>
+        </h1>
+
+        <p>
+            Discover membership plans designed for film lovers,
+            creative professionals and production teams.
+            Explore cinema, studio and equipment rental benefits
+            with flexible membership options.
+        </p>
+
+        <div class="d-flex flex-wrap
+                    justify-content-center gap-3">
+
+            <a href="#membershipPlans"
+               class="btn btn-danger btn-lg">
+                Explore Plans
+            </a>
+
+            <a th:if="${membershipCustomer == true}"
+               th:href="@{/memberships/my-memberships}"
+               class="btn btn-outline-light btn-lg">
+                My Memberships
+            </a>
+
+            <a th:if="${#ctx.getVariable('currentUser') == null}"
+               th:href="@{/register}"
+               class="btn btn-outline-light btn-lg">
+                Create an Account
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MEMBERSHIP PLANS -->
+
+<main id="membershipPlans" class="membership-section">
+
+    <div class="container">
+
+        <!-- NOTIFICATIONS -->
+
+        <div th:if="${successMessage != null}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${errorMessage != null}"
+             class="alert alert-danger"
+             th:text="${errorMessage}">
+        </div>
+
+        <div class="text-center">
+
+            <span class="eyebrow">
+                CHOOSE YOUR MEMBERSHIP
+            </span>
+
+            <h2 class="fw-bold mt-3">
+                Find the Right Plan for You
+            </h2>
+
+            <p class="section-description">
+                Choose a platform-wide membership or a plan
+                tailored to your favourite venue.
+            </p>
+
+        </div>
+
+        <!-- MEMBERSHIP FILTERS -->
+
+        <div class="filter-panel">
+
+            <div class="d-flex flex-wrap gap-2
+                        justify-content-center">
+
+                <a th:href="@{/memberships}"
+                   class="filter-button"
+                   th:classappend="${selectedMembershipType == 'ALL' ? 'active' : ''}">
+
+                    All Memberships
+
+                </a>
+
+                <a th:href="@{/memberships/platform}"
+                   class="filter-button"
+                   th:classappend="${selectedMembershipType == 'PLATFORM' ? 'active' : ''}">
+
+                    Platform Memberships
+
+                </a>
+
+                <a th:href="@{/memberships/venue}"
+                   class="filter-button"
+                   th:classappend="${selectedMembershipType == 'VENUE' ? 'active' : ''}">
+
+                    Venue Memberships
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- PLATFORM MEMBERSHIPS -->
+
+        <section class="mt-5"
+                 th:if="${selectedMembershipType != 'VENUE'}">
+
+            <div class="mb-4">
+
+                <span class="eyebrow">
+                    PLATFORM-WIDE BENEFITS
+                </span>
+
+                <h2 class="fw-bold mt-2">
+                    Platform Memberships
+                </h2>
+
+                <p class="section-description">
+                    Membership plans designed for customers
+                    who use multiple Film Centre venues.
+                </p>
+
+            </div>
+
+            <div class="empty-state"
+                 th:if="${#lists.isEmpty(platformPlans)}">
+
+                <h5>No platform memberships available</h5>
+
+                <p class="mb-0">
+                    Please check back later for new plans.
+                </p>
+
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6 col-lg-4"
+                     th:each="plan : ${platformPlans}">
+
+                    <article class="membership-card">
+
+                        <span class="membership-type">
+                            PLATFORM MEMBERSHIP
+                        </span>
+
+                        <div class="membership-icon">👑</div>
+
+                        <h3 class="plan-name"
+                            th:text="${plan.planName}">
+                            Membership Name
+                        </h3>
+
+                        <p class="plan-description"
+                           th:text="${plan.description}">
+                            Membership description
+                        </p>
+
+                        <div class="price">
+
+                            €<span th:text="${#numbers.formatDecimal(plan.monthlyPrice, 1, 2)}">
+                                0.00
+                            </span>
+
+                            <span class="price-period">
+                                / month
+                            </span>
+
+                        </div>
+
+                        <div class="annual-price"
+                             th:if="${plan.isAnnualMembershipAvailable()}">
+
+                            €<span th:text="${#numbers.formatDecimal(plan.annualPrice, 1, 2)}">
+                                0.00
+                            </span>
+
+                            / year
+
+                            <div class="annual-saving"
+                                 th:if="${plan.annualSavings != null and plan.annualSavings.signum() > 0}">
+
+                                Save €<span th:text="${#numbers.formatDecimal(plan.annualSavings, 1, 2)}">
+                                    0.00
+                                </span>
+
+                                compared with monthly payments
+
+                            </div>
+
+                        </div>
+
+                        <ul class="discount-list">
+
+                            <li>
+                                <span>🎬 Cinema discount</span>
+
+                                <span class="discount-value"
+                                      th:text="${plan.cinemaDiscountPercentage + '%'}">
+                                    0%
+                                </span>
+                            </li>
+
+                            <li>
+                                <span>🏢 Studio discount</span>
+
+                                <span class="discount-value"
+                                      th:text="${plan.studioDiscountPercentage + '%'}">
+                                    0%
+                                </span>
+                            </li>
+
+                            <li>
+                                <span>📷 Equipment discount</span>
+
+                                <span class="discount-value"
+                                      th:text="${plan.equipmentDiscountPercentage + '%'}">
+                                    0%
+                                </span>
+                            </li>
+
+                        </ul>
+
+                        <div class="mb-4"
+                             th:if="${plan.benefits != null and !#strings.isEmpty(plan.benefits)}">
+
+                            <h6 class="fw-bold">
+                                Membership Benefits
+                            </h6>
+
+                            <p class="benefits-text"
+                               th:text="${plan.benefits}">
+                                Benefits
+                            </p>
+
+                        </div>
+
+                        <a class="btn btn-danger plan-button"
+                           th:href="@{/memberships/platform/{id}(id=${plan.planId})}">
+
+                            View Membership Plan
+
+                        </a>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- VENUE MEMBERSHIPS -->
+
+        <section class="mt-5 pt-4"
+                 th:if="${selectedMembershipType != 'PLATFORM'}">
+
+            <div class="row align-items-end g-3 mb-4">
+
+                <div class="col-lg-8">
+
+                    <span class="eyebrow">
+                        VENUE-SPECIFIC BENEFITS
+                    </span>
+
+                    <h2 class="fw-bold mt-2">
+                        Venue Memberships
+                    </h2>
+
+                    <p class="section-description mb-0">
+                        Discover exclusive membership plans
+                        offered by individual Film Centre venues.
+                    </p>
+
+                </div>
+
+                <!-- VENUE FILTER -->
+
+                <div class="col-lg-4">
+
+                    <form th:action="@{/memberships/venue}"
+                          method="get">
+
+                        <label for="venueId"
+                               class="form-label">
+
+                            Filter by Venue
+
+                        </label>
+
+                        <div class="d-flex gap-2">
+
+                            <select class="form-select"
+                                    id="venueId"
+                                    name="venueId">
+
+                                <option value="">
+                                    All Venues
+                                </option>
+
+                                <option th:each="venue : ${venues}"
+                                        th:value="${venue.venueId}"
+                                        th:text="${venue.name}"
+                                        th:selected="${selectedVenueId != null and selectedVenueId == venue.venueId}">
+                                </option>
+
+                            </select>
+
+                            <button type="submit"
+                                    class="btn btn-danger">
+
+                                Filter
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <div class="empty-state"
+                 th:if="${#lists.isEmpty(venuePlans)}">
+
+                <h5>No venue memberships available</h5>
+
+                <p>
+                    There are currently no membership plans
+                    available for this selection.
+                </p>
+
+                <a th:href="@{/memberships/venue}"
+                   class="btn btn-outline-light">
+
+                    View All Venues
+
+                </a>
+
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6 col-lg-4"
+                     th:each="plan : ${venuePlans}">
+
+                    <article class="membership-card">
+
+                        <span class="membership-type venue-type">
+                            VENUE MEMBERSHIP
+                        </span>
+
+                        <div class="membership-icon">⭐</div>
+
+                        <div class="venue-name"
+                             th:text="${plan.venue.name}">
+                            Venue Name
+                        </div>
+
+                        <h3 class="plan-name"
+                            th:text="${plan.planName}">
+                            Membership Name
+                        </h3>
+
+                        <p class="plan-description"
+                           th:text="${plan.description}">
+                            Membership description
+                        </p>
+
+                        <div class="price">
+
+                            €<span th:text="${#numbers.formatDecimal(plan.monthlyPrice, 1, 2)}">
+                                0.00
+                            </span>
+
+                            <span class="price-period">
+                                / month
+                            </span>
+
+                        </div>
+
+                        <div class="annual-price"
+                             th:if="${plan.isAnnualMembershipAvailable()}">
+
+                            €<span th:text="${#numbers.formatDecimal(plan.annualPrice, 1, 2)}">
+                                0.00
+                            </span>
+
+                            / year
+
+                            <div class="annual-saving"
+                                 th:if="${plan.annualSavings != null and plan.annualSavings.signum() > 0}">
+
+                                Save €<span th:text="${#numbers.formatDecimal(plan.annualSavings, 1, 2)}">
+                                    0.00
+                                </span>
+
+                                compared with monthly payments
+
+                            </div>
+
+                        </div>
+
+                        <ul class="discount-list">
+
+                            <li>
+                                <span>🎬 Cinema discount</span>
+
+                                <span class="discount-value"
+                                      th:text="${plan.cinemaDiscountPercentage + '%'}">
+                                    0%
+                                </span>
+                            </li>
+
+                            <li>
+                                <span>🏢 Studio discount</span>
+
+                                <span class="discount-value"
+                                      th:text="${plan.studioDiscountPercentage + '%'}">
+                                    0%
+                                </span>
+                            </li>
+
+                            <li>
+                                <span>📷 Equipment discount</span>
+
+                                <span class="discount-value"
+                                      th:text="${plan.equipmentDiscountPercentage + '%'}">
+                                    0%
+                                </span>
+                            </li>
+
+                        </ul>
+
+                        <div class="mb-4"
+                             th:if="${plan.benefits != null and !#strings.isEmpty(plan.benefits)}">
+
+                            <h6 class="fw-bold">
+                                Membership Benefits
+                            </h6>
+
+                            <p class="benefits-text"
+                               th:text="${plan.benefits}">
+                                Benefits
+                            </p>
+
+                        </div>
+
+                        <a class="btn btn-danger plan-button"
+                           th:href="@{/memberships/venue/{id}(id=${plan.venuePlanId})}">
+
+                            View Membership Plan
+
+                        </a>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<!-- MEMBERSHIP INFORMATION -->
+
+<section class="membership-section"
+         style="background: #151923;">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <span class="eyebrow">
+                MEMBERSHIP ADVANTAGES
+            </span>
+
+            <h2 class="fw-bold mt-3">
+                Designed Around Your Experience
+            </h2>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="information-card">
+
+                    <div class="information-icon">🎬</div>
+
+                    <h5>Cinema Benefits</h5>
+
+                    <p>
+                        Access cinema discounts according
+                        to the benefits of your selected plan.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="information-card">
+
+                    <div class="information-icon">🏢</div>
+
+                    <h5>Studio Benefits</h5>
+
+                    <p>
+                        Explore membership discounts
+                        for eligible professional studio rentals.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="information-card">
+
+                    <div class="information-icon">📷</div>
+
+                    <h5>Equipment Benefits</h5>
+
+                    <p>
+                        Discover savings on eligible cameras,
+                        lighting and production equipment.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="information-card">
+
+                    <div class="information-icon">📅</div>
+
+                    <h5>Flexible Memberships</h5>
+
+                    <p>
+                        Choose monthly or annual membership
+                        options where available.
+                        Renew manually when required.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MEMBERSHIP CONDITIONS -->
+
+<section class="membership-section">
+
+    <div class="container">
+
+        <div class="information-card">
+
+            <h4 class="fw-bold mb-3">
+                Important Membership Information
+            </h4>
+
+            <ul class="section-description mb-0">
+
+                <li class="mb-2">
+                    Memberships require a registered customer account.
+                </li>
+
+                <li class="mb-2">
+                    Membership activation requires successful payment.
+                </li>
+
+                <li class="mb-2">
+                    Platform memberships are designed for
+                    eligible services across participating venues.
+                </li>
+
+                <li class="mb-2">
+                    Venue membership benefits apply only
+                    to the associated venue.
+                </li>
+
+                <li class="mb-2">
+                    Membership discounts are not combined
+                    with other membership discounts.
+                </li>
+
+                <li class="mb-2">
+                    Automatic renewal is not currently available.
+                </li>
+
+                <li class="mb-2">
+                    Payments are simulated for this demonstration system.
+                </li>
+
+                <li>
+                    Discount redemption and refund processing
+                    are currently under development.
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <div class="container d-flex flex-wrap
+                justify-content-between gap-3">
+
+        <span class="fw-bold">
+            FILM<span class="accent">CENTRE</span>
+        </span>
+
+        <span>
+            &copy; 2026 Film Centre. All rights reserved.
+        </span>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

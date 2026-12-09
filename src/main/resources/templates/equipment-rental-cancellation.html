@@ -1,0 +1,2146 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Cancel Equipment Reservation | FILMCENTRE</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: #0b0e14;
+            border-bottom: 1px solid #303541;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .muted-text {
+            color: #aeb4c2;
+        }
+
+        .page-header {
+            padding: 45px 0;
+            background: linear-gradient(
+                    120deg,
+                    #181c27,
+                    #10131b,
+                    #35151c
+            );
+            border-bottom: 1px solid #303541;
+        }
+
+        .content-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 24px;
+        }
+
+        .card-heading {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .warning-panel {
+            background: rgba(220, 38, 38, 0.12);
+            border: 1px solid #7f3434;
+            border-radius: 12px;
+            padding: 20px;
+            color: #fca5a5;
+        }
+
+        .equipment-image {
+            width: 100%;
+            height: 230px;
+            object-fit: contain;
+            background: #10131b;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .image-placeholder {
+            height: 230px;
+            background: linear-gradient(
+                    135deg,
+                    #303541,
+                    #191d27
+            );
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #aeb4c2;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid #343846;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .status-label {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-PENDING,
+        .status-UNPAID {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .status-CONFIRMED,
+        .status-PAID {
+            color: #4ade80;
+            background: rgba(34, 197, 94, 0.15);
+        }
+
+        .status-NOT_CREATED {
+            color: #aeb4c2;
+            background: #303541;
+        }
+
+        .status-CANCELLED,
+        .status-EXPIRED {
+            color: #fca5a5;
+            background: rgba(220, 38, 38, 0.15);
+        }
+
+        .refund-panel {
+            background: rgba(34, 197, 94, 0.08);
+            border: 1px solid #166534;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .refund-amount {
+            color: #4ade80;
+            font-size: 36px;
+            font-weight: 800;
+        }
+
+        .policy-panel {
+            background: #10131b;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .deadline-panel {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid #72552a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .countdown {
+            font-size: 30px;
+            font-weight: 800;
+            color: #fbbf24;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 1px;
+        }
+
+        .deadline-expired {
+            background: rgba(220, 38, 38, 0.12);
+            border-color: #7f3434;
+        }
+
+        .deadline-expired .countdown {
+            color: #fca5a5;
+        }
+
+        .form-control {
+            background: #10131b;
+            color: #ffffff;
+            border: 1px solid #454956;
+            border-radius: 8px;
+        }
+
+        .form-control:focus {
+            background: #10131b;
+            color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 0.2rem
+            rgba(220, 38, 38, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #858b99;
+        }
+
+        .form-check-input {
+            background-color: #10131b;
+            border-color: #666b78;
+        }
+
+        .form-check-input:checked {
+            background-color: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+        }
+
+        .btn-danger:disabled {
+            background: #7f1d1d;
+            border-color: #7f1d1d;
+        }
+
+        footer {
+            background: #0b0e14;
+            border-top: 1px solid #303541;
+        }
+
+        @media (max-width: 767px) {
+
+            .content-card {
+                padding: 18px;
+            }
+
+            .equipment-image,
+            .image-placeholder {
+                height: 190px;
+            }
+
+            .refund-amount {
+                font-size: 30px;
+            }
+
+            .countdown {
+                font-size: 25px;
+            }
+
+            .detail-row {
+                gap: 10px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ========================================== -->
+<!-- NAVIGATION -->
+<!-- ========================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand" th:href="@{/}">
+
+            FILM<span class="text-danger">CENTRE</span>
+
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+
+            <ul class="navbar-nav me-auto">
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/movies}">
+                        Movies
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/venues}">
+                        Explore Venues
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       th:href="@{/studio-rentals}">
+                        Studio Rentals
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link active"
+                       th:href="@{/equipment-rentals}">
+                        Equipment Rentals
+                    </a>
+                </li>
+
+            </ul>
+
+            <div class="dropdown">
+
+                <button class="btn btn-outline-light dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown">
+
+                    My Account
+
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+
+                    <li>
+                        <span class="dropdown-item-text"
+                              th:text="${currentUser}">
+                            Customer
+                        </span>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/account/dashboard}">
+                            Dashboard
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/account/bookings}">
+                            My Bookings
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/studio-rentals/my-rentals}">
+                            My Studio Rentals
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/equipment-rentals/my-rentals}">
+                            My Equipment Rentals
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/account/profile}">
+                            My Profile
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+
+                        <form th:action="@{/logout}"
+                              method="post">
+
+                            <button type="submit"
+                                    class="dropdown-item text-danger">
+
+                                Logout
+
+                            </button>
+
+                        </form>
+
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ========================================== -->
+<!-- PAGE HEADER -->
+<!-- ========================================== -->
+
+<header class="page-header">
+
+    <div class="container">
+
+        <p class="text-danger fw-bold small">
+
+            EQUIPMENT RENTAL MANAGEMENT
+
+        </p>
+
+        <h1 class="fw-bold">
+
+            Cancel Equipment Reservation
+
+        </h1>
+
+        <p class="muted-text mb-0">
+
+            Review your equipment reservation,
+            cancellation policy and refund details
+            before proceeding.
+
+        </p>
+
+    </div>
+
+</header>
+
+<!-- ========================================== -->
+<!-- MAIN CONTENT -->
+<!-- ========================================== -->
+
+<main class="container py-5">
+
+    <a class="btn btn-outline-light mb-4"
+       th:href="@{/equipment-rentals/reservation/{id}
+       (id=${rental.equipmentRentalId})}">
+
+        &larr; Back to Reservation
+
+    </a>
+
+    <!-- ERROR MESSAGE -->
+
+    <div class="alert alert-danger"
+         role="alert"
+         th:if="${errorMessage != null}"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+
+    <div class="alert alert-success"
+         role="status"
+         th:if="${successMessage != null}"
+         th:text="${successMessage}">
+    </div>
+
+    <!-- CANCELLATION WARNING -->
+
+    <div class="warning-panel mb-4">
+
+        <h5 class="fw-bold">
+
+            Important Cancellation Notice
+
+        </h5>
+
+        <p class="mb-1">
+
+            Cancelling this equipment reservation
+            cannot be undone.
+
+        </p>
+
+        <p class="mb-0">
+
+            Your reserved equipment quantity will be
+            released for the selected rental period
+            and may become available to other customers.
+
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- ====================================== -->
+        <!-- LEFT COLUMN -->
+        <!-- ====================================== -->
+
+        <div class="col-lg-7">
+
+            <!-- RESERVATION INFORMATION -->
+
+            <section class="content-card">
+
+                <h4 class="card-heading">
+
+                    Reservation Information
+
+                </h4>
+
+                <!-- EQUIPMENT IMAGE -->
+
+                <img th:if="${equipment != null
+                            and equipment.imageUrl != null
+                            and !#strings.isEmpty(equipment.imageUrl)}"
+                     th:src="${equipment.imageUrl}"
+                     th:alt="${equipment.equipmentName}"
+                     class="equipment-image"
+                     onerror="this.style.display='none';this.nextElementSibling.classList.remove('d-none');">
+
+                <div class="image-placeholder"
+                     th:classappend="${equipment != null
+                          and equipment.imageUrl != null
+                          and !#strings.isEmpty(equipment.imageUrl)
+                          ? 'd-none' : ''}">
+
+                    FILMCENTRE EQUIPMENT
+
+                </div>
+
+                <!-- RESERVATION REFERENCE -->
+
+                <p class="muted-text small mb-1"
+                   th:text="${'RESERVATION ER-' + rental.equipmentRentalId}">
+
+                    RESERVATION ER-1
+
+                </p>
+
+                <!-- EQUIPMENT NAME -->
+
+                <h3 class="fw-bold"
+                    th:text="${equipment.equipmentName}">
+
+                    Equipment Name
+
+                </h3>
+
+                <p class="muted-text"
+                   th:text="${venue.name}">
+
+                    Venue Name
+
+                </p>
+
+                <!-- EQUIPMENT DESCRIPTION -->
+
+                <p class="muted-text small"
+                   th:if="${equipment.description != null
+                   and !#strings.isEmpty(equipment.description)}"
+                   th:text="${equipment.description}">
+
+                    Equipment description
+
+                </p>
+
+                <!-- VENUE -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Venue
+                    </span>
+
+                    <strong th:text="${venue.name}">
+
+                        Film Centre
+
+                    </strong>
+
+                </div>
+
+                <!-- VENUE ADDRESS -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Venue Address
+                    </span>
+
+                    <strong th:text="${venue.address != null
+                            ? venue.address
+                            : 'Not available'}">
+
+                        Dublin, Ireland
+
+                    </strong>
+
+                </div>
+
+                <!-- EQUIPMENT CATEGORY -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Equipment Category
+                    </span>
+
+                    <strong th:text="${category != null
+                            ? category.categoryName
+                            : 'Not specified'}">
+
+                        Cameras
+
+                    </strong>
+
+                </div>
+
+                <!-- EQUIPMENT BRAND -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Brand
+                    </span>
+
+                    <strong th:text="${equipment.brand != null
+                            and !#strings.isEmpty(equipment.brand)
+                            ? equipment.brand
+                            : 'Not specified'}">
+
+                        Sony
+
+                    </strong>
+
+                </div>
+
+                <!-- MODEL NUMBER -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Model Number
+                    </span>
+
+                    <strong th:text="${equipment.modelNumber != null
+                            and !#strings.isEmpty(equipment.modelNumber)
+                            ? equipment.modelNumber
+                            : 'Not specified'}">
+
+                        FX3
+
+                    </strong>
+
+                </div>
+
+                <!-- EQUIPMENT CONDITION -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Equipment Condition
+                    </span>
+
+                    <strong th:text="${equipment.conditionStatus != null
+                            ? #strings.replace(
+                                equipment.conditionStatus, '_', ' ')
+                            : 'Not specified'}">
+
+                        EXCELLENT
+
+                    </strong>
+
+                </div>
+
+                <!-- RENTAL DATE -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Rental Date
+                    </span>
+
+                    <strong th:text="${#temporals.format(
+                            rental.startTime,
+                            'dd MMM yyyy')}">
+
+                        10 December 2026
+
+                    </strong>
+
+                </div>
+
+                <!-- SCHEDULED COLLECTION -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Scheduled Collection
+                    </span>
+
+                    <strong th:text="${#temporals.format(
+                            rental.startTime,
+                            'dd MMM yyyy, HH:mm')}">
+
+                        10 December 2026, 10:00
+
+                    </strong>
+
+                </div>
+
+                <!-- SCHEDULED RETURN -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Scheduled Return
+                    </span>
+
+                    <strong th:text="${#temporals.format(
+                            rental.endTime,
+                            'dd MMM yyyy, HH:mm')}">
+
+                        10 December 2026, 13:00
+
+                    </strong>
+
+                </div>
+
+                <!-- RENTAL TYPE -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Rental Type
+                    </span>
+
+                    <strong th:text="${rental.rentalType != null
+                            ? rental.rentalType
+                            : 'Equipment Rental'}">
+
+                        HOURLY
+
+                    </strong>
+
+                </div>
+
+                <!-- EQUIPMENT QUANTITY -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Reserved Quantity
+                    </span>
+
+                    <strong th:text="${rental.quantity
+                            + (rental.quantity == 1
+                            ? ' unit' : ' units')}">
+
+                        2 units
+
+                    </strong>
+
+                </div>
+
+                <!-- RESERVATION STATUS -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Reservation Status
+                    </span>
+
+                    <span class="status-label"
+                          th:classappend="${'status-' + rentalStatus}"
+                          th:text="${rentalStatus}">
+
+                        CONFIRMED
+
+                    </span>
+
+                </div>
+
+                <!-- COLLECTION STATUS -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Collection Status
+                    </span>
+
+                    <strong th:classappend="${collectionDate == null
+                            ? 'text-warning' : 'text-success'}"
+                            th:text="${collectionDate != null
+                            ? #temporals.format(
+                                collectionDate,
+                                'dd MMM yyyy, HH:mm')
+                            : 'Not collected'}">
+
+                        Not collected
+
+                    </strong>
+
+                </div>
+
+                <!-- RETURN STATUS -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Return Status
+                    </span>
+
+                    <strong th:text="${returnDate != null
+                            ? #temporals.format(
+                                returnDate,
+                                'dd MMM yyyy, HH:mm')
+                            : 'Not returned'}">
+
+                        Not returned
+
+                    </strong>
+
+                </div>
+
+                <!-- SPECIAL REQUIREMENTS -->
+
+                <div class="detail-row"
+                     th:if="${rental.specialRequirements != null
+                         and !#strings.isEmpty(
+                             rental.specialRequirements)}">
+
+                    <span class="muted-text">
+
+                        Special Requirements
+
+                    </span>
+
+                    <strong th:text="${rental.specialRequirements}">
+
+                        Additional equipment requirements
+
+                    </strong>
+
+                </div>
+
+            </section>
+
+            <!-- ================================== -->
+            <!-- CUSTOMER INFORMATION -->
+            <!-- ================================== -->
+
+            <section class="content-card">
+
+                <h4 class="card-heading">
+
+                    Customer Information
+
+                </h4>
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Customer Name
+                    </span>
+
+                    <strong th:text="${customer.fullName}">
+
+                        Customer Name
+
+                    </strong>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Email Address
+                    </span>
+
+                    <strong th:text="${customer.email}">
+
+                        customer@example.com
+
+                    </strong>
+
+                </div>
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+                        Phone Number
+                    </span>
+
+                    <strong th:text="${customer.phoneNumber != null
+                            and !#strings.isEmpty(customer.phoneNumber)
+                            ? customer.phoneNumber
+                            : 'Not provided'}">
+
+                        Phone Number
+
+                    </strong>
+
+                </div>
+
+            </section>
+
+            <!-- ================================== -->
+            <!-- CANCELLATION POLICY -->
+            <!-- ================================== -->
+
+            <section class="content-card">
+
+                <h4 class="card-heading">
+
+                    Equipment Cancellation Policy
+
+                </h4>
+
+                <div class="policy-panel">
+
+                    <ul class="muted-text mb-0">
+
+                        <li class="mb-2">
+
+                            Equipment reservations must be
+                            cancelled before the scheduled
+                            rental start time.
+
+                        </li>
+
+                        <li class="mb-2">
+
+                            Pending reservations can only
+                            be cancelled during the active
+                            checkout window.
+
+                        </li>
+
+                        <li class="mb-2">
+
+                            Eligible simulated card payments
+                            receive a full simulated refund.
+
+                        </li>
+
+                        <li class="mb-2">
+
+                            Pay at Venue reservations have
+                            their outstanding payment cancelled.
+
+                        </li>
+
+                        <li class="mb-2">
+
+                            No cancellation fee is applied
+                            under the current demonstration policy.
+
+                        </li>
+
+                        <li class="mb-2">
+
+                            Equipment that has already been
+                            collected or returned cannot be
+                            cancelled.
+
+                        </li>
+
+                        <li class="mb-2">
+
+                            Completed, overdue, expired and
+                            previously cancelled reservations
+                            cannot be cancelled.
+
+                        </li>
+
+                        <li class="mb-2">
+
+                            Reserved equipment quantity will
+                            be released after a successful
+                            cancellation.
+
+                        </li>
+
+                        <li>
+
+                            All refunds are simulated.
+                            No real money will be transferred.
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- ====================================== -->
+        <!-- RIGHT COLUMN -->
+        <!-- ====================================== -->
+
+        <div class="col-lg-5">
+
+            <!-- ================================== -->
+            <!-- CANCELLATION DEADLINE -->
+            <!-- ================================== -->
+
+            <section class="deadline-panel"
+                     id="deadlinePanel"
+                     th:if="${cancellationEligible
+                             and cancellationDeadline != null}"
+                     th:attr="data-deadline=${cancellationDeadline},
+                              data-server-time=${currentTime}">
+
+                <h5 class="fw-bold text-warning mb-3">
+
+                    Cancellation Deadline
+
+                </h5>
+
+                <p class="muted-text small mb-1">
+
+                    CANCELLATION AVAILABLE UNTIL
+
+                </p>
+
+                <p class="fw-bold"
+                   th:text="${#temporals.format(
+                           cancellationDeadline,
+                           'dd MMM yyyy, HH:mm:ss')}">
+
+                    10 December 2026, 10:00:00
+
+                </p>
+
+                <p class="muted-text small mb-1">
+
+                    APPROXIMATE TIME REMAINING
+
+                </p>
+
+                <div id="cancellationCountdown"
+                     class="countdown mb-2"
+                     role="timer">
+
+                    --:--:--
+
+                </div>
+
+                <p class="muted-text small mb-0"
+                   th:if="${isPending}">
+
+                    Your cancellation deadline is limited
+                    by the active checkout window and
+                    scheduled rental start time.
+
+                </p>
+
+                <p class="muted-text small mb-0"
+                   th:if="${isConfirmed}">
+
+                    Cancellation must be completed before
+                    the scheduled rental start time and
+                    before equipment collection.
+
+                </p>
+
+                <p id="deadlineExpiredMessage"
+                   class="text-danger fw-bold small mt-3 mb-0 d-none"
+                   role="alert">
+
+                    The cancellation deadline has passed.
+                    Please return to your reservation.
+
+                </p>
+
+            </section>
+
+            <!-- ================================== -->
+            <!-- PAYMENT AND REFUND SUMMARY -->
+            <!-- ================================== -->
+
+            <section class="content-card">
+
+                <h4 class="card-heading">
+
+                    Payment and Refund Summary
+
+                </h4>
+
+                <!-- RENTAL QUANTITY -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+
+                        Equipment Quantity
+
+                    </span>
+
+                    <strong th:text="${rental.quantity
+                            + (rental.quantity == 1
+                            ? ' unit' : ' units')}">
+
+                        2 units
+
+                    </strong>
+
+                </div>
+
+                <!-- HOURLY RATE -->
+
+                <div class="detail-row"
+                     th:if="${rental.rentalType == 'HOURLY'
+                             and rental.hourlyRate != null}">
+
+                    <span class="muted-text">
+
+                        Hourly Rate per Unit
+
+                    </span>
+
+                    <strong th:text="${'€' + #numbers.formatDecimal(
+                            rental.hourlyRate, 1, 2)}">
+
+                        €25.00
+
+                    </strong>
+
+                </div>
+
+                <!-- DAILY RATE -->
+
+                <div class="detail-row"
+                     th:if="${rental.rentalType == 'DAILY'
+                             and rental.dailyRate != null}">
+
+                    <span class="muted-text">
+
+                        Daily Rate per Unit
+
+                    </span>
+
+                    <strong th:text="${'€' + #numbers.formatDecimal(
+                            rental.dailyRate, 1, 2)}">
+
+                        €100.00
+
+                    </strong>
+
+                </div>
+
+                <!-- TOTAL RENTAL PRICE -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+
+                        Total Rental Price
+
+                    </span>
+
+                    <strong th:text="${totalAmount != null
+                            ? '€' + #numbers.formatDecimal(
+                                totalAmount, 1, 2)
+                            : 'Not available'}">
+
+                        €150.00
+
+                    </strong>
+
+                </div>
+
+                <!-- INVOICE REFERENCE -->
+
+                <div class="detail-row"
+                     th:if="${hasInvoice}">
+
+                    <span class="muted-text">
+
+                        Invoice Reference
+
+                    </span>
+
+                    <strong th:text="${'INV-' + invoice.invoiceId}">
+
+                        INV-1
+
+                    </strong>
+
+                </div>
+
+                <!-- PAYMENT STATUS -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+
+                        Payment Status
+
+                    </span>
+
+                    <span class="status-label"
+                          th:classappend="${'status-' + paymentStatus}"
+                          th:text="${paymentStatus == 'NOT_CREATED'
+                              ? 'NO PAYMENT'
+                              : #strings.replace(
+                                  paymentStatus, '_', ' ')}">
+
+                        PAID
+
+                    </span>
+
+                </div>
+
+                <!-- PAID RESERVATION -->
+
+                <div th:if="${isPaid}">
+
+                    <div class="detail-row">
+
+                        <span class="muted-text">
+
+                            Simulated Amount Paid
+
+                        </span>
+
+                        <strong th:text="${totalAmount != null
+                                ? '€' + #numbers.formatDecimal(
+                                    totalAmount, 1, 2)
+                                : 'Not available'}">
+
+                            €150.00
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <!-- CANCELLATION FEE -->
+
+                <div class="detail-row">
+
+                    <span class="muted-text">
+
+                        Cancellation Fee
+
+                    </span>
+
+                    <strong th:text="${'€' + #numbers.formatDecimal(
+                            cancellationFee, 1, 2)}">
+
+                        €0.00
+
+                    </strong>
+
+                </div>
+
+                <!-- UNPAID RESERVATION -->
+
+                <div th:if="${isUnpaid}">
+
+                    <div class="detail-row">
+
+                        <span class="muted-text">
+
+                            Outstanding Balance
+
+                        </span>
+
+                        <strong class="text-warning"
+                                th:text="${outstandingBalance != null
+                                    ? '€' + #numbers.formatDecimal(
+                                        outstandingBalance, 1, 2)
+                                    : 'Not available'}">
+
+                            €150.00
+
+                        </strong>
+
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span class="muted-text">
+
+                            Balance After Cancellation
+
+                        </span>
+
+                        <strong class="text-success">
+
+                            €0.00
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <!-- REFUND AMOUNT -->
+
+                <div class="refund-panel">
+
+                    <p class="muted-text small fw-bold mb-1">
+
+                        ESTIMATED SIMULATED REFUND
+
+                    </p>
+
+                    <div class="refund-amount"
+                         th:text="${'€' + #numbers.formatDecimal(
+                                 refundAmount, 1, 2)}">
+
+                        €150.00
+
+                    </div>
+
+                    <p class="muted-text small mb-0"
+                       th:if="${refundAvailable}">
+
+                        A full simulated refund will be
+                        recorded if your cancellation
+                        is successfully processed.
+
+                    </p>
+
+                    <p class="muted-text small mb-0"
+                       th:unless="${refundAvailable}">
+
+                        No monetary refund is currently
+                        estimated for this reservation.
+
+                    </p>
+
+                </div>
+
+                <!-- PAID NOTICE -->
+
+                <div class="alert alert-success mt-3 mb-0"
+                     th:if="${isPaid}">
+
+                    <strong>Full Simulated Refund</strong>
+
+                    <p class="small mb-0 mt-1">
+
+                        Your eligible simulated card payment
+                        will be marked as refunded after
+                        successful cancellation.
+
+                    </p>
+
+                </div>
+
+                <!-- PAY AT VENUE NOTICE -->
+
+                <div class="alert alert-warning mt-3 mb-0"
+                     th:if="${isUnpaid}">
+
+                    <strong>Pay at Venue</strong>
+
+                    <p class="small mb-0 mt-1">
+
+                        Your outstanding payment will be
+                        cancelled. No refund transaction
+                        is necessary.
+
+                    </p>
+
+                </div>
+
+                <!-- PENDING NOTICE -->
+
+                <div class="alert alert-info mt-3 mb-0"
+                     th:if="${isPending and noPaymentRequired}">
+
+                    <strong>Pending Reservation</strong>
+
+                    <p class="small mb-0 mt-1">
+
+                        No payment has been recorded.
+                        Your reserved equipment quantity
+                        will be released after cancellation.
+
+                    </p>
+
+                </div>
+
+                <p class="muted-text small mt-3 mb-0">
+
+                    This is a demonstration payment system.
+                    No real money will be transferred.
+                    Final eligibility and refund amounts
+                    are verified by the server.
+
+                </p>
+
+            </section>
+
+            <!-- ================================== -->
+            <!-- CANCELLATION FORM -->
+            <!-- ================================== -->
+
+            <section class="content-card"
+                     th:if="${cancellationEligible and canCancel}">
+
+                <h4 class="card-heading">
+
+                    Confirm Cancellation
+
+                </h4>
+
+                <form id="cancellationForm"
+                      th:action="@{/equipment-rentals/cancellation/process}"
+                      method="post">
+
+                    <!-- RENTAL ID -->
+
+                    <input type="hidden"
+                           name="rentalId"
+                           th:value="${rental.equipmentRentalId}">
+
+                    <!-- CANCELLATION REASON -->
+
+                    <div class="mb-4">
+
+                        <label for="reason"
+                               class="form-label fw-bold">
+
+                            Cancellation Reason
+                            <span class="text-danger">*</span>
+
+                        </label>
+
+                        <textarea id="reason"
+                                  name="reason"
+                                  class="form-control"
+                                  rows="5"
+                                  maxlength="255"
+                                  aria-describedby="reasonHelp characterCount"
+                                  placeholder="Please explain why you are cancelling your equipment reservation..."
+                                  required></textarea>
+
+                        <div class="d-flex justify-content-between mt-2">
+
+                            <small class="muted-text"
+                                   id="reasonHelp">
+
+                                Maximum 255 characters
+
+                            </small>
+
+                            <small class="muted-text"
+                                   id="characterCount">
+
+                                0 / 255
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <!-- CONFIRMATION CHECKBOX -->
+
+                    <div class="form-check mb-4">
+
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="confirmCancellation"
+                               required>
+
+                        <label class="form-check-label"
+                               for="confirmCancellation">
+
+                            I understand that cancelling this
+                            equipment reservation cannot be
+                            undone and my reserved equipment
+                            quantity will be released.
+
+                        </label>
+
+                    </div>
+
+                    <!-- VALIDATION MESSAGE -->
+
+                    <div id="validationMessage"
+                         class="alert alert-danger d-none"
+                         role="alert">
+
+                        Please provide a valid cancellation
+                        reason and confirm your cancellation.
+
+                    </div>
+
+                    <!-- EXPIRED FORM MESSAGE -->
+
+                    <div id="formExpiredMessage"
+                         class="alert alert-danger d-none"
+                         role="alert">
+
+                        The cancellation deadline has passed.
+                        Return to your reservation to check
+                        its latest status.
+
+                    </div>
+
+                    <!-- FORM ACTIONS -->
+
+                    <div class="d-grid gap-3">
+
+                        <button type="submit"
+                                id="cancelButton"
+                                class="btn btn-danger btn-lg">
+
+                            Confirm Cancellation
+
+                        </button>
+
+                        <a class="btn btn-outline-light"
+                           th:href="@{/equipment-rentals/reservation/{id}
+                           (id=${rental.equipmentRentalId})}">
+
+                            Keep Reservation
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- ================================== -->
+            <!-- CANCELLATION NOT AVAILABLE -->
+            <!-- ================================== -->
+
+            <section class="content-card"
+                     th:unless="${cancellationEligible and canCancel}">
+
+                <h4 class="text-danger fw-bold">
+
+                    Cancellation Unavailable
+
+                </h4>
+
+                <p class="muted-text">
+
+                    This equipment reservation is no longer
+                    eligible for cancellation.
+
+                </p>
+
+                <a class="btn btn-outline-light w-100"
+                   th:href="@{/equipment-rentals/my-rentals}">
+
+                    Return to My Equipment Rentals
+
+                </a>
+
+            </section>
+
+            <!-- ================================== -->
+            <!-- ADDITIONAL INFORMATION -->
+            <!-- ================================== -->
+
+            <section class="content-card">
+
+                <h5 class="fw-bold mb-3">
+
+                    What Happens Next?
+
+                </h5>
+
+                <div class="policy-panel">
+
+                    <p class="muted-text small mb-2">
+
+                        1. Your cancellation request will
+                        be validated by the system.
+
+                    </p>
+
+                    <p class="muted-text small mb-2">
+
+                        2. Eligible simulated refunds or
+                        outstanding payment cancellations
+                        will be processed.
+
+                    </p>
+
+                    <p class="muted-text small mb-2">
+
+                        3. Your equipment reservation
+                        will be marked as cancelled.
+
+                    </p>
+
+                    <p class="muted-text small mb-0">
+
+                        4. You will receive a cancellation
+                        confirmation containing your
+                        cancellation and refund details.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- ========================================== -->
+<!-- FOOTER -->
+<!-- ========================================== -->
+
+<footer class="py-4 mt-5">
+
+    <div class="container text-center">
+
+        <h5 class="fw-bold">
+
+            FILM<span class="text-danger">CENTRE</span>
+
+        </h5>
+
+        <p class="muted-text mb-0">
+
+            Film Screenings | Studio Rentals |
+            Equipment Rentals | Memberships
+
+        </p>
+
+        <p class="muted-text small mt-3 mb-0">
+
+            &copy; 2026 FILMCENTRE. All rights reserved.
+
+        </p>
+
+    </div>
+
+</footer>
+
+<!-- ========================================== -->
+<!-- BOOTSTRAP JAVASCRIPT -->
+<!-- ========================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<!-- ========================================== -->
+<!-- CANCELLATION JAVASCRIPT -->
+<!-- ========================================== -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const cancellationForm =
+            document.getElementById("cancellationForm");
+
+        const reason =
+            document.getElementById("reason");
+
+        const characterCount =
+            document.getElementById("characterCount");
+
+        const confirmCancellation =
+            document.getElementById("confirmCancellation");
+
+        const cancelButton =
+            document.getElementById("cancelButton");
+
+        const validationMessage =
+            document.getElementById("validationMessage");
+
+        const deadlinePanel =
+            document.getElementById("deadlinePanel");
+
+        const cancellationCountdown =
+            document.getElementById("cancellationCountdown");
+
+        const deadlineExpiredMessage =
+            document.getElementById("deadlineExpiredMessage");
+
+        const formExpiredMessage =
+            document.getElementById("formExpiredMessage");
+
+        let submitting = false;
+
+        let deadlinePassed = false;
+
+        let countdownInterval = null;
+
+        let initialRemainingTime = null;
+
+        const initialPerformanceTime =
+            performance.now();
+
+        // ======================================
+        // PARSE SERVER LOCAL DATE AND TIME
+        // ======================================
+
+        function parseServerLocalDateTime(value) {
+
+            if (!value) {
+                return NaN;
+            }
+
+            let normalisedValue =
+                String(value).trim();
+
+            // Convert fractional seconds to
+            // JavaScript-compatible milliseconds.
+
+            normalisedValue =
+                normalisedValue.replace(
+                    /\.(\d+)$/,
+                    function (match, fraction) {
+
+                        return "." + fraction
+                            .padEnd(3, "0")
+                            .slice(0, 3);
+
+                    }
+                );
+
+            // Add seconds when the server value
+            // contains only hours and minutes.
+
+            if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
+                .test(normalisedValue)) {
+
+                normalisedValue += ":00";
+            }
+
+            // Both timestamps originate from the
+            // same server-local clock.
+            //
+            // UTC parsing is used only to calculate
+            // the difference between these values.
+
+            return Date.parse(
+                normalisedValue + "Z"
+            );
+        }
+
+        // ======================================
+        // UPDATE CHARACTER COUNTER
+        // ======================================
+
+        function updateCharacterCount() {
+
+            if (!reason || !characterCount) {
+                return;
+            }
+
+            characterCount.textContent =
+                reason.value.length + " / 255";
+        }
+
+        // ======================================
+        // UPDATE CANCELLATION BUTTON
+        // ======================================
+
+        function updateCancelButton() {
+
+            if (!cancelButton) {
+                return;
+            }
+
+            cancelButton.disabled =
+                submitting || deadlinePassed;
+
+            if (submitting) {
+
+                cancelButton.textContent =
+                    "Processing Cancellation...";
+
+            } else if (deadlinePassed) {
+
+                cancelButton.textContent =
+                    "Cancellation Deadline Passed";
+
+            } else {
+
+                cancelButton.textContent =
+                    "Confirm Cancellation";
+            }
+        }
+
+        // ======================================
+        // HANDLE EXPIRED DEADLINE
+        // ======================================
+
+        function expireCancellation() {
+
+            deadlinePassed = true;
+
+            if (countdownInterval !== null) {
+
+                clearInterval(countdownInterval);
+
+                countdownInterval = null;
+            }
+
+            if (cancellationCountdown) {
+
+                cancellationCountdown.textContent =
+                    "00:00:00";
+            }
+
+            if (deadlinePanel) {
+
+                deadlinePanel.classList.add(
+                    "deadline-expired"
+                );
+            }
+
+            if (deadlineExpiredMessage) {
+
+                deadlineExpiredMessage.classList.remove(
+                    "d-none"
+                );
+            }
+
+            if (formExpiredMessage) {
+
+                formExpiredMessage.classList.remove(
+                    "d-none"
+                );
+            }
+
+            if (validationMessage) {
+
+                validationMessage.classList.add(
+                    "d-none"
+                );
+            }
+
+            updateCancelButton();
+        }
+
+        // ======================================
+        // FORMAT COUNTDOWN
+        // ======================================
+
+        function formatRemainingTime(milliseconds) {
+
+            const totalSeconds =
+                Math.max(
+                    0,
+                    Math.ceil(milliseconds / 1000)
+                );
+
+            const days =
+                Math.floor(totalSeconds / 86400);
+
+            const hours =
+                Math.floor(
+                    (totalSeconds % 86400) / 3600
+                );
+
+            const minutes =
+                Math.floor(
+                    (totalSeconds % 3600) / 60
+                );
+
+            const seconds =
+                totalSeconds % 60;
+
+            const formattedTime =
+                String(hours).padStart(2, "0")
+                + ":"
+                + String(minutes).padStart(2, "0")
+                + ":"
+                + String(seconds).padStart(2, "0");
+
+            if (days > 0) {
+
+                return days
+                    + (days === 1 ? " day " : " days ")
+                    + formattedTime;
+            }
+
+            return formattedTime;
+        }
+
+        // ======================================
+        // UPDATE COUNTDOWN
+        // ======================================
+
+        function updateCountdown() {
+
+            if (initialRemainingTime === null) {
+                return;
+            }
+
+            const elapsedTime =
+                performance.now()
+                - initialPerformanceTime;
+
+            const remainingTime =
+                initialRemainingTime
+                - elapsedTime;
+
+            if (remainingTime <= 0) {
+
+                expireCancellation();
+
+                return;
+            }
+
+            if (cancellationCountdown) {
+
+                cancellationCountdown.textContent =
+                    formatRemainingTime(
+                        remainingTime
+                    );
+            }
+        }
+
+        // ======================================
+        // INITIALISE CANCELLATION COUNTDOWN
+        // ======================================
+
+        if (deadlinePanel) {
+
+            const deadline =
+                parseServerLocalDateTime(
+                    deadlinePanel.dataset.deadline
+                );
+
+            const serverTime =
+                parseServerLocalDateTime(
+                    deadlinePanel.dataset.serverTime
+                );
+
+            if (Number.isFinite(deadline)
+                && Number.isFinite(serverTime)) {
+
+                initialRemainingTime =
+                    deadline - serverTime;
+
+                updateCountdown();
+
+                if (!deadlinePassed) {
+
+                    countdownInterval =
+                        setInterval(
+                            updateCountdown,
+                            1000
+                        );
+                }
+
+            } else if (cancellationCountdown) {
+
+                cancellationCountdown.textContent =
+                    "See deadline above";
+            }
+        }
+
+        // ======================================
+        // CANCELLATION FORM
+        // ======================================
+
+        if (!cancellationForm) {
+            return;
+        }
+
+        reason.addEventListener("input", function () {
+
+            updateCharacterCount();
+
+            validationMessage.classList.add(
+                "d-none"
+            );
+
+        });
+
+        confirmCancellation.addEventListener(
+            "change",
+            function () {
+
+                validationMessage.classList.add(
+                    "d-none"
+                );
+            }
+        );
+
+        updateCharacterCount();
+
+        updateCancelButton();
+
+        // ======================================
+        // VALIDATE FORM SUBMISSION
+        // ======================================
+
+        cancellationForm.addEventListener(
+            "submit",
+            function (event) {
+
+                updateCountdown();
+
+                // Prevent repeated submissions
+                // and expired cancellations.
+
+                if (submitting || deadlinePassed) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                const cancellationReason =
+                    reason.value.trim();
+
+                // Validate cancellation reason
+                // and confirmation checkbox.
+
+                if (cancellationReason.length === 0
+                    || cancellationReason.length > 255
+                    || !confirmCancellation.checked) {
+
+                    event.preventDefault();
+
+                    validationMessage.classList.remove(
+                        "d-none"
+                    );
+
+                    return;
+                }
+
+                // Final confirmation.
+
+                const confirmed = window.confirm(
+
+                    "Are you sure you want to cancel "
+                    + "this equipment reservation? "
+                    + "Your reserved equipment quantity "
+                    + "will be released. "
+                    + "This action cannot be undone."
+
+                );
+
+                if (!confirmed) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                // Recheck the deadline after
+                // the confirmation dialog.
+
+                updateCountdown();
+
+                if (deadlinePassed) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                reason.value =
+                    cancellationReason;
+
+                submitting = true;
+
+                updateCancelButton();
+            }
+        );
+
+        // ======================================
+        // HANDLE BROWSER HISTORY
+        // ======================================
+
+        window.addEventListener(
+            "pageshow",
+            function (event) {
+
+                // Reload cached pages to obtain
+                // current reservation information.
+
+                if (event.persisted) {
+
+                    window.location.reload();
+
+                    return;
+                }
+
+                submitting = false;
+
+                updateCountdown();
+
+                updateCancelButton();
+            }
+        );
+
+        // Recheck countdown when returning
+        // to an inactive browser tab.
+
+        document.addEventListener(
+            "visibilitychange",
+            function () {
+
+                if (!document.hidden) {
+
+                    updateCountdown();
+
+                    updateCancelButton();
+                }
+            }
+        );
+
+    });
+
+</script>
+
+</body>
+
+</html>

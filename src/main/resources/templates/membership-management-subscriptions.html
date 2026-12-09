@@ -1,0 +1,1432 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Membership Subscribers | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .accent { color: #dc2626; }
+        .muted-text { color: #aeb4c2; }
+        .green-text { color: #4ade80; }
+        .yellow-text { color: #fbbf24; }
+        .red-text { color: #f87171; }
+
+        .management-page {
+            padding: 40px 0 70px;
+            min-height: 85vh;
+        }
+
+        .page-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+        }
+
+        .eyebrow {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .dashboard-header {
+            background: radial-gradient(
+                    ellipse at top right,
+                    #3a1720,
+                    #191d27 75%
+            );
+            border: 1px solid #343846;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+        }
+
+        .stat-label {
+            color: #aeb4c2;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+
+        .management-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-select,
+        .form-control {
+            background-color: #242936;
+            color: #ffffff;
+            border: 1px solid #4b5563;
+            border-radius: 8px;
+            padding: 11px 14px;
+            color-scheme: dark;
+        }
+
+        .form-select:focus,
+        .form-control:focus {
+            background-color: #242936;
+            color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220,38,38,0.12);
+        }
+
+        .form-control::placeholder {
+            color: #9ca3af;
+        }
+
+        .management-table {
+            --bs-table-bg: transparent;
+            --bs-table-color: #d1d5db;
+            --bs-table-border-color: #343846;
+            --bs-table-hover-bg: #242936;
+            --bs-table-hover-color: #ffffff;
+            vertical-align: middle;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        .management-table th {
+            background: #242936;
+            color: #aeb4c2;
+            padding: 15px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .management-table td {
+            padding: 15px;
+        }
+
+        .membership-name {
+            font-weight: 700;
+            color: #ffffff;
+            min-width: 150px;
+        }
+
+        .customer-email {
+            overflow-wrap: anywhere;
+            min-width: 170px;
+        }
+
+        .status-label {
+            display: inline-block;
+            border-radius: 6px;
+            padding: 7px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: rgba(34,197,94,0.12);
+            color: #4ade80;
+        }
+
+        .status-pending {
+            background: rgba(234,179,8,0.12);
+            color: #fbbf24;
+        }
+
+        .status-cancelled {
+            background: rgba(220,38,38,0.12);
+            color: #f87171;
+        }
+
+        .status-expired {
+            background: #343846;
+            color: #d1d5db;
+        }
+
+        .status-review {
+            background: rgba(249,115,22,0.12);
+            color: #fdba74;
+        }
+
+        .type-platform {
+            color: #f87171;
+            font-weight: 600;
+        }
+
+        .type-venue {
+            color: #fbbf24;
+            font-weight: 600;
+        }
+
+        .notice {
+            background: rgba(234,179,8,0.08);
+            border: 1px solid rgba(234,179,8,0.3);
+            border-radius: 10px;
+            padding: 18px;
+            color: #fde68a;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .information-notice {
+            background: rgba(59,130,246,0.08);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 10px;
+            padding: 18px;
+            color: #bfdbfe;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: #aeb4c2;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .back-link {
+            color: #aeb4c2;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+        }
+
+        .footer {
+            border-top: 1px solid #343846;
+        }
+
+        @media (max-width: 767px) {
+
+            .management-page {
+                padding-top: 25px;
+            }
+
+            .management-card,
+            .dashboard-header {
+                padding: 18px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-value {
+                font-size: 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <div class="d-flex align-items-center gap-3">
+
+            <span class="muted-text d-none d-md-inline"
+                  th:text="${isAdministrator == true
+                      ? 'Administrator'
+                      : 'Venue Owner'}">
+
+                Management
+
+            </span>
+
+            <a class="btn btn-outline-light btn-sm"
+               th:href="@{${baseUrl}}">
+
+                Management Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<main class="management-page">
+
+    <div class="container">
+
+        <a class="back-link"
+           th:href="@{${baseUrl}}">
+
+            ← Back to Membership Management
+
+        </a>
+
+        <!-- NOTIFICATIONS -->
+
+        <div class="alert alert-success mt-3"
+             th:if="${successMessage != null}"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="alert alert-danger mt-3"
+             th:if="${errorMessage != null}"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- PAGE HEADER -->
+
+        <section class="dashboard-header mt-4">
+
+            <span class="eyebrow">
+
+                MEMBERSHIP ADMINISTRATION
+
+            </span>
+
+            <h1 class="page-title mt-2">
+
+                Membership Subscribers
+
+            </h1>
+
+            <p class="muted-text mb-0"
+               th:if="${isAdministrator == true}">
+
+                View and monitor platform and venue
+                membership subscriptions across the system.
+
+            </p>
+
+            <p class="muted-text mb-0"
+               th:if="${isAdministrator != true}">
+
+                View and monitor membership subscriptions
+                associated with your own venues.
+
+            </p>
+
+        </section>
+
+        <!-- STATISTICS -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-md-4 col-xl-2">
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        Total Subscriptions
+                    </div>
+
+                    <div class="stat-value"
+                         th:text="${totalSubscriptions}">
+
+                        0
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-2">
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        Active
+                    </div>
+
+                    <div class="stat-value green-text"
+                         th:text="${activeCount}">
+
+                        0
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-2">
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        Pending
+                    </div>
+
+                    <div class="stat-value yellow-text"
+                         th:text="${pendingCount}">
+
+                        0
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-2">
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        Expired
+                    </div>
+
+                    <div class="stat-value muted-text"
+                         th:text="${expiredCount}">
+
+                        0
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-2">
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        Cancelled
+                    </div>
+
+                    <div class="stat-value red-text"
+                         th:text="${cancelledCount}">
+
+                        0
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-md-4 col-xl-2">
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        Requires Review
+                    </div>
+
+                    <div class="stat-value yellow-text"
+                         th:text="${reviewCount}">
+
+                        0
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- VERIFICATION WARNING -->
+
+        <div class="notice mb-4"
+             th:if="${reviewCount != null and reviewCount > 0}">
+
+            <strong>⚠ Membership Verification Required</strong>
+
+            <p class="mb-0 mt-2">
+
+                Some membership records require further
+                verification. These memberships must not
+                be treated as eligible for benefits until
+                the backend confirms their validity.
+
+            </p>
+
+        </div>
+
+        <!-- FILTER SECTION -->
+
+        <section class="management-card">
+
+            <h3 class="section-title mb-4">
+
+                Filter Subscriptions
+
+            </h3>
+
+            <form method="get"
+                  id="subscriptionFilterForm"
+                  th:action="@{${baseUrl + '/subscriptions'}}">
+
+                <div class="row g-3">
+
+                    <!-- STATUS FILTER -->
+
+                    <div class="col-md-6 col-xl-3">
+
+                        <label class="form-label"
+                               for="status">
+
+                            Subscription Status
+
+                        </label>
+
+                        <select class="form-select"
+                                id="status"
+                                name="status">
+
+                            <option value="ALL"
+                                    th:selected="${selectedStatus == 'ALL'}">
+
+                                All Statuses
+
+                            </option>
+
+                            <option value="ACTIVE"
+                                    th:selected="${selectedStatus == 'ACTIVE'}">
+
+                                Active
+
+                            </option>
+
+                            <option value="PENDING"
+                                    th:selected="${selectedStatus == 'PENDING'}">
+
+                                Pending
+
+                            </option>
+
+                            <option value="EXPIRED"
+                                    th:selected="${selectedStatus == 'EXPIRED'}">
+
+                                Expired
+
+                            </option>
+
+                            <option value="CANCELLED"
+                                    th:selected="${selectedStatus == 'CANCELLED'}">
+
+                                Cancelled
+
+                            </option>
+
+                            <option value="REQUIRES_REVIEW"
+                                    th:selected="${selectedStatus == 'REQUIRES_REVIEW'}">
+
+                                Requires Review
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- MEMBERSHIP TYPE FILTER -->
+
+                    <div class="col-md-6 col-xl-3">
+
+                        <label class="form-label"
+                               for="membershipType">
+
+                            Membership Type
+
+                        </label>
+
+                        <select class="form-select"
+                                id="membershipType"
+                                name="membershipType">
+
+                            <option value="ALL"
+                                    th:if="${isAdministrator == true}"
+                                    th:selected="${selectedMembershipType == 'ALL'}">
+
+                                All Membership Types
+
+                            </option>
+
+                            <option value="PLATFORM"
+                                    th:if="${isAdministrator == true}"
+                                    th:selected="${selectedMembershipType == 'PLATFORM'}">
+
+                                Platform Membership
+
+                            </option>
+
+                            <option value="VENUE"
+                                    th:selected="${selectedMembershipType == 'VENUE'}">
+
+                                Venue Membership
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- VENUE FILTER -->
+
+                    <div class="col-md-6 col-xl-3">
+
+                        <label class="form-label"
+                               for="venueId">
+
+                            Venue
+
+                        </label>
+
+                        <select class="form-select"
+                                id="venueId"
+                                name="venueId"
+                                th:disabled="${selectedMembershipType == 'PLATFORM'}">
+
+                            <option value="">
+
+                                All Accessible Venues
+
+                            </option>
+
+                            <option th:each="venue : ${venues}"
+                                    th:value="${venue.venueId}"
+                                    th:text="${venue.name}"
+                                    th:selected="${selectedVenueId != null
+                                        and selectedVenueId == venue.venueId}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- PLAN FILTER -->
+
+                    <div class="col-md-6 col-xl-3">
+
+                        <label class="form-label"
+                               for="planId">
+
+                            Membership Plan
+
+                        </label>
+
+                        <select class="form-select"
+                                id="planId"
+                                name="planId"
+                                th:disabled="${selectedMembershipType == 'ALL'}">
+
+                            <option value="">
+
+                                All Plans
+
+                            </option>
+
+                            <optgroup label="Platform Plans"
+                                      th:if="${isAdministrator == true}">
+
+                                <option th:each="plan : ${platformPlans}"
+                                        th:value="${plan.planId}"
+                                        th:text="${plan.planName}"
+                                        data-membership-type="PLATFORM"
+                                        th:selected="${selectedMembershipType == 'PLATFORM'
+                                            and selectedPlanId != null
+                                            and selectedPlanId == plan.planId}">
+                                </option>
+
+                            </optgroup>
+
+                            <optgroup label="Venue Plans">
+
+                                <option th:each="plan : ${venuePlans}"
+                                        th:value="${plan.venuePlanId}"
+                                        th:text="${plan.planName
+                                            + ' — '
+                                            + (plan.venue != null
+                                            ? plan.venue.name
+                                            : 'Unknown Venue')}"
+                                        data-membership-type="VENUE"
+                                        th:attr="data-venue-id=${plan.venue != null
+                                            ? plan.venue.venueId
+                                            : ''}"
+                                        th:selected="${selectedMembershipType == 'VENUE'
+                                            and selectedPlanId != null
+                                            and selectedPlanId == plan.venuePlanId}">
+                                </option>
+
+                            </optgroup>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+
+                    <button class="btn btn-danger px-4"
+                            type="submit">
+
+                        Apply Filters
+
+                    </button>
+
+                    <a class="btn btn-outline-light px-4"
+                       th:href="@{${baseUrl + '/subscriptions'}}">
+
+                        Reset Filters
+
+                    </a>
+
+                </div>
+
+                <div class="information-notice mt-4">
+
+                    Select a specific membership type
+                    before filtering by an individual plan.
+
+                    Platform memberships cannot be
+                    filtered by venue.
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- SUBSCRIPTION RECORDS -->
+
+        <section class="management-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-3 mb-4">
+
+                <div>
+
+                    <h3 class="section-title">
+
+                        Subscription Records
+
+                    </h3>
+
+                    <span class="muted-text">
+
+                        Showing
+                        <strong th:text="${filteredCount}">0</strong>
+                        of
+                        <strong th:text="${totalSubscriptions}">0</strong>
+                        subscriptions in the selected scope.
+
+                    </span>
+
+                </div>
+
+                <input type="search"
+                       class="form-control"
+                       id="subscriptionSearch"
+                       style="max-width: 300px;"
+                       placeholder="Search subscriber or membership..."
+                       aria-label="Search subscription records">
+
+            </div>
+
+            <!-- EMPTY STATE -->
+
+            <div class="empty-state"
+                 th:if="${subscriptions == null
+                         or #lists.isEmpty(subscriptions)}">
+
+                <div class="empty-icon">
+
+                    👥
+
+                </div>
+
+                <h5 class="fw-bold">
+
+                    No Subscriptions Found
+
+                </h5>
+
+                <p>
+
+                    There are no membership subscriptions
+                    matching the selected filters.
+
+                </p>
+
+                <a class="btn btn-outline-light"
+                   th:href="@{${baseUrl + '/subscriptions'}}">
+
+                    Clear Filters
+
+                </a>
+
+            </div>
+
+            <!-- SUBSCRIPTIONS TABLE -->
+
+            <div class="table-responsive"
+                 th:if="${subscriptions != null
+                         and !#lists.isEmpty(subscriptions)}">
+
+                <table class="table table-hover management-table"
+                       id="subscriptionsTable">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>Reference</th>
+                        <th>Customer</th>
+                        <th>Membership</th>
+                        <th>Type</th>
+                        <th>Venue</th>
+                        <th>Billing Cycle</th>
+                        <th>Purchase Price</th>
+                        <th>Start Date</th>
+                        <th>Expiry Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="subscription : ${subscriptions}"
+                        th:with="effectiveStatus=${subscriptionStatusMap[subscription.subscriptionId]}"
+                        class="subscription-row">
+
+                        <!-- REFERENCE -->
+
+                        <td>
+
+                            <strong th:text="${'MEM-' + subscription.subscriptionId}">
+
+                                MEM-001
+
+                            </strong>
+
+                        </td>
+
+                        <!-- CUSTOMER -->
+
+                        <td class="customer-email">
+
+                            <div th:text="${subscription.customer != null
+                                ? subscription.customer.email
+                                : 'Unavailable'}">
+
+                                Customer Email
+
+                            </div>
+
+                            <small class="muted-text"
+                                   th:if="${subscription.customer != null}"
+                                   th:text="${'Customer #' + subscription.customer.customerId}">
+                            </small>
+
+                        </td>
+
+                        <!-- MEMBERSHIP NAME -->
+
+                        <td>
+
+                            <div class="membership-name"
+                                 th:text="${subscription.membershipName}">
+
+                                Membership Name
+
+                            </div>
+
+                        </td>
+
+                        <!-- MEMBERSHIP TYPE -->
+
+                        <td>
+
+                            <span th:classappend="${subscription.membershipType == 'PLATFORM'
+                                      ? 'type-platform'
+                                      : 'type-venue'}"
+                                  th:text="${subscription.membershipType}">
+
+                                PLATFORM
+
+                            </span>
+
+                        </td>
+
+                        <!-- VENUE -->
+
+                        <td th:text="${subscription.venuePlan != null
+                            and subscription.venuePlan.venue != null
+                            ? subscription.venuePlan.venue.name
+                            : (subscription.membershipType == 'PLATFORM'
+                            ? 'Platform-wide'
+                            : 'Unavailable')}">
+
+                            Venue Name
+
+                        </td>
+
+                        <!-- BILLING CYCLE -->
+
+                        <td th:text="${subscription.billingCycle == 'ANNUAL'
+                            ? 'Annual'
+                            : (subscription.billingCycle == 'MONTHLY'
+                            ? 'Monthly'
+                            : 'Unavailable')}">
+
+                            Monthly
+
+                        </td>
+
+                        <!-- PURCHASE PRICE -->
+
+                        <td>
+
+                            <strong th:if="${subscription.subscriptionPrice != null}">
+
+                                €<span th:text="${#numbers.formatDecimal(subscription.subscriptionPrice, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </strong>
+
+                            <span class="muted-text"
+                                  th:if="${subscription.subscriptionPrice == null}">
+
+                                Unavailable
+
+                            </span>
+
+                        </td>
+
+                        <!-- START DATE -->
+
+                        <td th:text="${subscription.startDate != null
+                            ? #temporals.format(subscription.startDate, 'dd MMM yyyy')
+                            : 'Unavailable'}">
+
+                            Start Date
+
+                        </td>
+
+                        <!-- EXPIRY DATE -->
+
+                        <td th:text="${subscription.endDate != null
+                            ? #temporals.format(subscription.endDate, 'dd MMM yyyy')
+                            : 'Unavailable'}">
+
+                            Expiry Date
+
+                        </td>
+
+                        <!-- EFFECTIVE STATUS -->
+
+                        <td>
+
+                            <span class="status-label"
+                                  th:classappend="${effectiveStatus == 'ACTIVE'
+                                      ? 'status-active'
+                                      : (effectiveStatus == 'PENDING'
+                                      ? 'status-pending'
+                                      : (effectiveStatus == 'EXPIRED'
+                                      ? 'status-expired'
+                                      : (effectiveStatus == 'CANCELLED'
+                                      ? 'status-cancelled'
+                                      : 'status-review')))}"
+                                  th:text="${effectiveStatus != null
+                                      ? effectiveStatus
+                                      : 'REQUIRES_REVIEW'}">
+
+                                ACTIVE
+
+                            </span>
+
+                        </td>
+
+                        <!-- DETAILS BUTTON -->
+
+                        <td>
+
+                            <a class="btn btn-outline-light btn-sm text-nowrap"
+                               th:href="@{${baseUrl + '/subscriptions/' + subscription.subscriptionId}}">
+
+                                View Details
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- LOCAL SEARCH EMPTY STATE -->
+
+            <div class="empty-state d-none"
+                 id="searchEmptyState">
+
+                <div class="empty-icon">
+
+                    🔍
+
+                </div>
+
+                <h5>No Matching Records</h5>
+
+                <p class="mb-0">
+
+                    Try a different customer email,
+                    membership name or reference number.
+
+                </p>
+
+            </div>
+
+            <div class="muted-text small mt-3"
+                 id="searchResultCount"
+                 aria-live="polite">
+            </div>
+
+        </section>
+
+        <!-- STATUS GUIDE -->
+
+        <section class="management-card">
+
+            <h3 class="section-title mb-4">
+
+                Membership Status Guide
+
+            </h3>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <span class="status-label status-active">
+
+                        ACTIVE
+
+                    </span>
+
+                    <p class="muted-text small mt-2 mb-0">
+
+                        A membership that has passed the
+                        backend's active membership checks.
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <span class="status-label status-pending">
+
+                        PENDING
+
+                    </span>
+
+                    <p class="muted-text small mt-2 mb-0">
+
+                        A membership awaiting successful
+                        payment and activation.
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <span class="status-label status-expired">
+
+                        EXPIRED
+
+                    </span>
+
+                    <p class="muted-text small mt-2 mb-0">
+
+                        A membership whose validity period
+                        or pending payment window has ended.
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <span class="status-label status-cancelled">
+
+                        CANCELLED
+
+                    </span>
+
+                    <p class="muted-text small mt-2 mb-0">
+
+                        A cancelled membership whose
+                        associated benefits are inactive.
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <span class="status-label status-review">
+
+                        REQUIRES REVIEW
+
+                    </span>
+
+                    <p class="muted-text small mt-2 mb-0">
+
+                        A membership that requires additional
+                        administrative or financial verification.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- IMPORTANT INFORMATION -->
+
+        <div class="information-notice mb-4">
+
+            <strong>Membership Record Management</strong>
+
+            <p class="mb-0 mt-2">
+
+                Subscription records retain their original
+                purchased membership prices and benefits.
+
+                The displayed purchase price is not
+                necessarily the amount paid.
+
+                Open an individual subscription to review
+                its available financial information.
+
+                All financial transactions are simulated.
+
+            </p>
+
+        </div>
+
+        <!-- QUICK NAVIGATION -->
+
+        <div class="d-flex flex-wrap gap-3">
+
+            <a class="btn btn-danger"
+               th:href="@{${baseUrl}}">
+
+                Membership Management
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{${baseUrl + '/cancellations'}}">
+
+                View Cancellations
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{${baseUrl + '/refunds'}}">
+
+                View Refund Requests
+
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer py-4">
+
+    <div class="container d-flex flex-wrap
+                justify-content-between gap-3">
+
+        <span class="fw-bold">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </span>
+
+        <span class="muted-text">
+
+            &copy; 2026 Film Centre. All rights reserved.
+
+        </span>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const membershipType =
+            document.getElementById("membershipType");
+
+        const venueSelect =
+            document.getElementById("venueId");
+
+        const planSelect =
+            document.getElementById("planId");
+
+        const filterForm =
+            document.getElementById("subscriptionFilterForm");
+
+        const planOptions = Array.from(
+            planSelect.querySelectorAll(
+                "option[data-membership-type]"
+            )
+        );
+
+        function updateFilters(resetPlan) {
+
+            const type = membershipType.value;
+
+            if (type === "PLATFORM") {
+
+                venueSelect.value = "";
+                venueSelect.disabled = true;
+
+            } else {
+
+                venueSelect.disabled = false;
+
+            }
+
+            if (resetPlan) {
+
+                planSelect.selectedIndex = 0;
+
+            }
+
+            planSelect.disabled = type === "ALL";
+
+            const venueId = venueSelect.value;
+
+            planOptions.forEach(function (option) {
+
+                const matchingType =
+                    option.dataset.membershipType === type;
+
+                const matchingVenue =
+                    type !== "VENUE"
+                    || venueId === ""
+                    || option.dataset.venueId === venueId;
+
+                const available =
+                    matchingType && matchingVenue;
+
+                if (!available && option.selected) {
+
+                    planSelect.selectedIndex = 0;
+
+                }
+
+                option.hidden = !available;
+                option.disabled = !available;
+
+            });
+
+            Array.from(planSelect.querySelectorAll("optgroup"))
+                .forEach(function (group) {
+
+                    const visibleOptions =
+                        Array.from(group.querySelectorAll("option"))
+                            .some(function (option) {
+                                return !option.disabled;
+                            });
+
+                    group.hidden = !visibleOptions;
+                    group.disabled = !visibleOptions;
+
+                });
+
+        }
+
+        membershipType.addEventListener("change", function () {
+
+            updateFilters(true);
+
+        });
+
+        venueSelect.addEventListener("change", function () {
+
+            updateFilters(true);
+
+        });
+
+        filterForm.addEventListener("submit", function () {
+
+            updateFilters(false);
+
+            if (venueSelect.value === "") {
+
+                venueSelect.disabled = true;
+
+            }
+
+            if (planSelect.value === "") {
+
+                planSelect.disabled = true;
+
+            }
+
+        });
+
+        updateFilters(false);
+
+        // CLIENT-SIDE SEARCH
+
+        const searchInput =
+            document.getElementById("subscriptionSearch");
+
+        const rows = Array.from(
+            document.querySelectorAll(".subscription-row")
+        );
+
+        const emptyState =
+            document.getElementById("searchEmptyState");
+
+        const resultCount =
+            document.getElementById("searchResultCount");
+
+        if (rows.length === 0) {
+
+            searchInput.disabled = true;
+
+        }
+
+        function searchSubscriptions() {
+
+            const query =
+                searchInput.value.trim().toLowerCase();
+
+            let visibleCount = 0;
+
+            rows.forEach(function (row) {
+
+                const text =
+                    row.textContent.toLowerCase();
+
+                const matches = text.includes(query);
+
+                row.classList.toggle("d-none", !matches);
+
+                if (matches) {
+
+                    visibleCount++;
+
+                }
+
+            });
+
+            emptyState.classList.toggle(
+                "d-none",
+                rows.length === 0 || visibleCount !== 0
+            );
+
+            resultCount.textContent =
+                query === ""
+                    ? ""
+                    : visibleCount
+                    + " of "
+                    + rows.length
+                    + " displayed records match your search.";
+
+        }
+
+        searchInput.addEventListener(
+            "input",
+            searchSubscriptions
+        );
+
+        window.addEventListener("pageshow", function () {
+
+            updateFilters(false);
+
+            searchSubscriptions();
+
+        });
+
+    });
+
+</script>
+
+</body>
+</html>

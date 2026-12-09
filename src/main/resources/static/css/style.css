@@ -1,0 +1,315 @@
+
+/* =====================================
+   FILM CENTRE - GLOBAL STYLING
+===================================== */
+
+:root {
+    --background: #0b0d13;
+    --surface: #171b25;
+    --accent: #e63946;
+    --text: #f5f5f7;
+    --muted: #a5a8b3;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.accent {
+    color: var(--accent);
+}
+
+/* NAVIGATION */
+
+.navbar {
+    background: #10131b;
+    padding: 18px 0;
+    border-bottom: 1px solid #252a36;
+}
+
+.navbar-brand {
+    font-size: 23px;
+    letter-spacing: 1px;
+}
+
+.nav-link {
+    color: #d5d6dd;
+}
+
+.nav-link:hover {
+    color: white;
+}
+
+.btn-danger {
+    background: var(--accent);
+    border-color: var(--accent);
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.btn-danger:hover {
+    background: #c92c39;
+    border-color: #c92c39;
+}
+
+/* =====================================
+   HOMEPAGE - HERO SECTION
+===================================== */
+
+.hero {
+    min-height: 580px;
+    display: flex;
+    align-items: center;
+
+    background:
+            linear-gradient(
+                    90deg,
+                    rgba(9, 11, 17, 0.97),
+                    rgba(9, 11, 17, 0.72)
+            ),
+            url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1600")
+            center/cover no-repeat;
+}
+
+.hero-content {
+    padding-top: 80px;
+    padding-bottom: 80px;
+}
+
+.eyebrow {
+    color: #ff6874;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.12;
+    margin-top: 22px;
+    margin-bottom: 22px;
+}
+
+.hero p {
+    max-width: 570px;
+    font-size: 18px;
+    color: #d2d3da;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+/* =====================================
+   HOMEPAGE - SERVICES
+===================================== */
+
+.section-padding {
+    padding: 90px 0;
+}
+
+.feature-card {
+    height: 100%;
+    padding: 30px 24px;
+    background: var(--surface);
+    border: 1px solid #2b303d;
+    border-radius: 15px;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+}
+
+.feature-icon {
+    font-size: 38px;
+    margin-bottom: 25px;
+}
+
+.feature-card h4 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.feature-card p {
+    color: var(--muted);
+    line-height: 1.7;
+    min-height: 85px;
+}
+
+.feature-label {
+    color: #ff6874;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =====================================
+   HOMEPAGE - ABOUT
+===================================== */
+
+.about-section {
+    background: #121620;
+}
+
+.about-text {
+    max-width: 750px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.9;
+    margin-top: 20px;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.footer {
+    background: #0a0c12;
+    padding: 30px 0;
+    color: var(--muted);
+    border-top: 1px solid #252a36;
+}
+
+/* =====================================
+   EXPLORE FILM CENTRES PAGE
+===================================== */
+
+.venues-header {
+    padding: 100px 0 70px;
+    background: linear-gradient(
+            135deg,
+            #161b29,
+            #0b0d13
+    );
+    border-bottom: 1px solid #252a36;
+}
+
+.venues-header h1 {
+    font-size: clamp(36px, 5vw, 54px);
+}
+
+.venues-subtitle {
+    max-width: 650px;
+    color: #a5a8b3;
+    font-size: 17px;
+    line-height: 1.8;
+    margin-top: 20px;
+}
+
+/* SEARCH BAR */
+
+.venue-search {
+    max-width: 600px;
+}
+
+.venue-search input {
+    background: #1b202d;
+    border: 1px solid #343b4d;
+    color: white;
+    padding: 16px 20px;
+    border-radius: 12px;
+}
+
+.venue-search input::placeholder {
+    color: #9298a8;
+}
+
+.venue-search input:focus {
+    background: #1b202d;
+    color: white;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.15);
+}
+
+/* VENUE CARDS */
+
+.venue-card {
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid #2b303d;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.venue-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+}
+
+.venue-card-image {
+    height: 190px;
+    background: linear-gradient(
+            135deg,
+            #343b50,
+            #171b25
+    );
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.venue-image-icon {
+    font-size: 65px;
+}
+
+.venue-card-body {
+    padding: 25px;
+}
+
+.venue-name {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.venue-location {
+    color: var(--muted);
+    font-size: 15px;
+    min-height: 45px;
+}
+
+.venue-category {
+    display: inline-block;
+    background: rgba(230, 57, 70, 0.12);
+    color: #ff6874;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+
+    .hero {
+        min-height: 500px;
+    }
+
+    .section-padding {
+        padding: 60px 0;
+    }
+
+    .feature-card p {
+        min-height: auto;
+    }
+
+    .venues-header {
+        padding: 70px 0 50px;
+    }
+}

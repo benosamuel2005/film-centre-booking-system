@@ -1,0 +1,1482 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Membership Details | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .accent {
+            color: #dc2626;
+        }
+
+        .membership-page {
+            padding: 45px 0 70px;
+            min-height: 85vh;
+        }
+
+        .muted-text {
+            color: #aeb4c2;
+            line-height: 1.7;
+        }
+
+        .back-link {
+            color: #aeb4c2;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+        }
+
+        .eyebrow {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .membership-hero {
+            background: radial-gradient(
+                    ellipse at top right,
+                    #3a1720,
+                    #191d27 70%
+            );
+            border: 1px solid #343846;
+            border-radius: 18px;
+            padding: 35px;
+            margin: 25px 0;
+        }
+
+        .membership-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 65px;
+            height: 65px;
+            background: #242936;
+            border-radius: 14px;
+            font-size: 35px;
+        }
+
+        .membership-type {
+            display: inline-block;
+            background: rgba(220,38,38,0.12);
+            color: #f87171;
+            padding: 8px 13px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .venue-type {
+            background: rgba(234,179,8,0.12);
+            color: #fbbf24;
+        }
+
+        .membership-name {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .membership-price {
+            font-size: 42px;
+            font-weight: 800;
+        }
+
+        .status-label {
+            display: inline-block;
+            border-radius: 6px;
+            padding: 8px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: rgba(34,197,94,0.12);
+            color: #4ade80;
+        }
+
+        .status-pending {
+            background: rgba(234,179,8,0.12);
+            color: #fbbf24;
+        }
+
+        .status-expired {
+            background: #343846;
+            color: #d1d5db;
+        }
+
+        .status-cancelled {
+            background: rgba(220,38,38,0.12);
+            color: #f87171;
+        }
+
+        .status-review {
+            background: rgba(245,158,11,0.12);
+            color: #fbbf24;
+        }
+
+        .details-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .card-heading {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .information-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 15px 0;
+            border-bottom: 1px solid #343846;
+            font-size: 14px;
+        }
+
+        .information-row span:first-child {
+            color: #aeb4c2;
+        }
+
+        .information-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+            min-width: 0;
+        }
+
+        .discount-card {
+            background: #242936;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px 10px;
+            text-align: center;
+            height: 100%;
+        }
+
+        .discount-icon {
+            font-size: 32px;
+        }
+
+        .discount-value {
+            color: #4ade80;
+            font-size: 30px;
+            font-weight: 800;
+            margin: 12px 0 5px;
+        }
+
+        .discount-label {
+            color: #aeb4c2;
+            font-size: 13px;
+        }
+
+        .benefits-text {
+            color: #d1d5db;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+            line-height: 1.8;
+        }
+
+        .notice {
+            background: rgba(234,179,8,0.08);
+            border: 1px solid rgba(234,179,8,0.3);
+            border-radius: 10px;
+            padding: 18px;
+            color: #fde68a;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .success-notice {
+            background: rgba(34,197,94,0.08);
+            border: 1px solid rgba(34,197,94,0.3);
+            border-radius: 10px;
+            padding: 18px;
+            color: #bbf7d0;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .information-notice {
+            background: rgba(59,130,246,0.08);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 10px;
+            padding: 18px;
+            color: #bfdbfe;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .danger-notice {
+            background: rgba(220,38,38,0.08);
+            border: 1px solid rgba(220,38,38,0.3);
+            border-radius: 10px;
+            padding: 18px;
+            color: #fecaca;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 13px;
+            border-radius: 9px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 0 0 25px 30px;
+            margin-left: 8px;
+            border-left: 2px solid #343846;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+            border-left-color: transparent;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -9px;
+            top: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #6b7280;
+            border: 3px solid #191d27;
+        }
+
+        .timeline-dot.completed {
+            background: #22c55e;
+        }
+
+        .timeline-dot.pending {
+            background: #eab308;
+        }
+
+        .timeline-dot.cancelled {
+            background: #dc2626;
+        }
+
+        .timeline-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .timeline-date {
+            color: #aeb4c2;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .actions-panel {
+            position: sticky;
+            top: 25px;
+        }
+
+        .footer {
+            border-top: 1px solid #343846;
+        }
+
+        @media (max-width: 991px) {
+
+            .actions-panel {
+                position: static;
+            }
+
+        }
+
+        @media (max-width: 767px) {
+
+            .membership-page {
+                padding-top: 25px;
+            }
+
+            .membership-hero {
+                padding: 24px;
+            }
+
+            .details-card {
+                padding: 20px;
+            }
+
+            .membership-price {
+                font-size: 32px;
+            }
+
+            .discount-value {
+                font-size: 23px;
+            }
+
+            .discount-label {
+                font-size: 11px;
+            }
+
+            .information-row {
+                gap: 12px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <a class="btn btn-outline-light btn-sm"
+           th:href="@{/memberships/my-memberships}">
+
+            My Memberships
+
+        </a>
+
+    </div>
+
+</nav>
+
+<!-- MAIN CONTENT -->
+
+<main class="membership-page">
+
+    <div class="container">
+
+        <a class="back-link"
+           th:href="@{/memberships/my-memberships}">
+
+            ← Back to My Memberships
+
+        </a>
+
+        <!-- NOTIFICATIONS -->
+
+        <div class="alert alert-success mt-3"
+             th:if="${successMessage != null}"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="alert alert-danger mt-3"
+             th:if="${errorMessage != null}"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- MEMBERSHIP HERO -->
+
+        <section class="membership-hero">
+
+            <div class="d-flex justify-content-between
+                        align-items-start gap-3 mb-4">
+
+                <div class="membership-icon"
+                     th:text="${platformMembership ? '👑' : '⭐'}">
+
+                    👑
+
+                </div>
+
+                <span class="status-label"
+                      th:classappend="${effectiveStatus == 'ACTIVE'
+                          ? 'status-active'
+                          : (effectiveStatus == 'PENDING'
+                          ? 'status-pending'
+                          : (effectiveStatus == 'EXPIRED'
+                          ? 'status-expired'
+                          : (effectiveStatus == 'CANCELLED'
+                          ? 'status-cancelled'
+                          : 'status-review')))}"
+                      th:text="${effectiveStatus != null
+                          ? #strings.replace(effectiveStatus, '_', ' ')
+                          : 'REQUIRES REVIEW'}">
+
+                    ACTIVE
+
+                </span>
+
+            </div>
+
+            <span class="membership-type"
+                  th:classappend="${venueMembership ? 'venue-type' : ''}"
+                  th:text="${subscription.membershipType + ' MEMBERSHIP'}">
+
+                PLATFORM MEMBERSHIP
+
+            </span>
+
+            <h1 class="membership-name mt-3"
+                th:text="${subscription.membershipName}">
+
+                Membership Name
+
+            </h1>
+
+            <p class="muted-text"
+               th:text="${'Membership reference: MEM-' + subscription.subscriptionId}">
+
+                Membership reference: MEM-001
+
+            </p>
+
+            <div class="mb-3"
+                 style="color: #fbbf24;"
+                 th:if="${venueMembership
+                         and subscription.membershipVenue != null}">
+
+                📍 <span th:text="${subscription.membershipVenue.name}">
+
+                    Venue Name
+
+                </span>
+
+            </div>
+
+            <div class="d-flex align-items-baseline
+                        flex-wrap gap-2">
+
+                <div class="membership-price"
+                     th:if="${subscription.subscriptionPrice != null}">
+
+                    €<span th:text="${#numbers.formatDecimal(subscription.subscriptionPrice, 1, 2)}">
+
+                        0.00
+
+                    </span>
+
+                </div>
+
+                <div class="muted-text"
+                     th:if="${subscription.subscriptionPrice == null}">
+
+                    Price unavailable
+
+                </div>
+
+                <span class="muted-text"
+                      th:text="${subscription.billingCycle == 'ANNUAL'
+                          ? '/ year'
+                          : (subscription.billingCycle == 'MONTHLY'
+                          ? '/ month'
+                          : 'Billing cycle unavailable')}">
+
+                    / month
+
+                </span>
+
+            </div>
+
+            <small class="muted-text">
+
+                Original membership purchase price
+
+            </small>
+
+        </section>
+
+        <!-- ACTIVE STATUS -->
+
+        <div class="success-notice mb-4"
+             th:if="${effectiveStatus == 'ACTIVE'
+                     and verifiedActive == true}">
+
+            <strong>✓ Membership Active</strong>
+
+            <p class="mb-0 mt-2">
+
+                Your membership activation and simulated
+                payment have been verified.
+
+                Discount redemption remains under development.
+
+            </p>
+
+        </div>
+
+        <!-- PENDING STATUS -->
+
+        <div class="notice mb-4"
+             th:if="${effectiveStatus == 'PENDING'}">
+
+            <strong>⏱️ Awaiting Payment</strong>
+
+            <p class="mb-2 mt-2">
+
+                Your membership has not been activated.
+                Complete the simulated payment within
+                the allocated payment window.
+
+            </p>
+
+            <div th:if="${subscription.expiryTime != null}">
+
+                <strong>Payment deadline:</strong>
+
+                <span th:text="${#temporals.format(subscription.expiryTime, 'dd MMM yyyy, HH:mm:ss')}">
+
+                    Payment Deadline
+
+                </span>
+
+            </div>
+
+            <p class="mb-0 mt-2"
+               th:if="${paymentAvailable != true}">
+
+                Payment is not currently available.
+                Please review your membership status.
+
+            </p>
+
+        </div>
+
+        <!-- EXPIRED STATUS -->
+
+        <div class="information-notice mb-4"
+             th:if="${effectiveStatus == 'EXPIRED'}">
+
+            <strong>⌛ Membership Expired</strong>
+
+            <p class="mb-0 mt-2">
+
+                This membership has expired.
+                Its benefits are no longer active.
+
+                You may explore available membership plans
+                to purchase a new membership.
+
+            </p>
+
+        </div>
+
+        <!-- CANCELLED STATUS -->
+
+        <div class="danger-notice mb-4"
+             th:if="${effectiveStatus == 'CANCELLED'}">
+
+            <strong>Membership Cancelled</strong>
+
+            <p class="mb-0 mt-2">
+
+                This membership has been cancelled.
+                Its associated membership benefits
+                are no longer active.
+
+            </p>
+
+        </div>
+
+        <!-- ADMINISTRATIVE REVIEW -->
+
+        <div class="notice mb-4"
+             th:if="${effectiveStatus == 'REQUIRES_REVIEW'
+                     or effectiveStatus == null
+                     or (effectiveStatus == 'ACTIVE'
+                     and verifiedActive != true)}">
+
+            <strong>⚠️ Membership Requires Review</strong>
+
+            <p class="mb-0 mt-2">
+
+                Membership or financial records require
+                administrative verification.
+
+                Please do not make a duplicate payment.
+
+            </p>
+
+        </div>
+
+        <!-- PENDING REFUND -->
+
+        <div class="information-notice mb-4"
+             th:if="${pendingRefundReview == true}">
+
+            <strong>Refund Review Pending</strong>
+
+            <p class="mb-0 mt-2">
+
+                A refund request associated with this
+                membership is awaiting administrative review.
+
+                A refund is not guaranteed.
+                Automatic refund processing is unavailable.
+
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- LEFT COLUMN -->
+
+            <div class="col-lg-8">
+
+                <!-- MEMBERSHIP INFORMATION -->
+
+                <section class="details-card">
+
+                    <h3 class="card-heading">
+
+                        Membership Information
+
+                    </h3>
+
+                    <div class="information-row">
+
+                        <span>Membership reference</span>
+
+                        <strong th:text="${'MEM-' + subscription.subscriptionId}">
+
+                            MEM-001
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Membership name</span>
+
+                        <strong th:text="${subscription.membershipName}">
+
+                            Membership Name
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Membership type</span>
+
+                        <strong th:text="${subscription.membershipType}">
+
+                            PLATFORM
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row"
+                         th:if="${venueMembership
+                                 and subscription.membershipVenue != null}">
+
+                        <span>Associated venue</span>
+
+                        <strong th:text="${subscription.membershipVenue.name}">
+
+                            Venue Name
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Billing cycle</span>
+
+                        <strong th:text="${subscription.billingCycle == 'ANNUAL'
+                            ? 'Annual'
+                            : (subscription.billingCycle == 'MONTHLY'
+                            ? 'Monthly'
+                            : 'Unavailable')}">
+
+                            Monthly
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Membership duration</span>
+
+                        <strong th:text="${subscription.billingCycle == 'ANNUAL'
+                            ? '12 months'
+                            : (subscription.billingCycle == 'MONTHLY'
+                            ? '1 month'
+                            : 'Unavailable')}">
+
+                            1 month
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Effective status</span>
+
+                        <strong th:text="${effectiveStatus}">
+
+                            ACTIVE
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Start date</span>
+
+                        <strong th:text="${subscription.startDate != null
+                            ? #temporals.format(subscription.startDate, 'dd MMM yyyy')
+                            : 'Unavailable'}">
+
+                            Start Date
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Expiry date</span>
+
+                        <strong th:text="${subscription.endDate != null
+                            ? #temporals.format(subscription.endDate, 'dd MMM yyyy')
+                            : 'Unavailable'}">
+
+                            Expiry Date
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Renewal method</span>
+
+                        <strong>Manual Renewal</strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Automatic renewal</span>
+
+                        <strong>Disabled</strong>
+
+                    </div>
+
+                    <div class="notice mt-3"
+                         th:if="${effectiveStatus == 'PENDING'}">
+
+                        Membership start and expiry dates
+                        are provisional until successful
+                        payment and activation.
+
+                    </div>
+
+                </section>
+
+                <!-- CUSTOMER INFORMATION -->
+
+                <section class="details-card">
+
+                    <h3 class="card-heading">
+
+                        Membership Account
+
+                    </h3>
+
+                    <div class="information-row">
+
+                        <span>Registered email</span>
+
+                        <strong th:text="${customer.email}">
+
+                            Customer Email
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Account type</span>
+
+                        <strong>Registered Customer</strong>
+
+                    </div>
+
+                    <div class="information-notice mt-3">
+
+                        This membership belongs to your
+                        registered customer account.
+
+                        Membership access is subject to
+                        account ownership verification.
+
+                    </div>
+
+                </section>
+
+                <!-- MEMBERSHIP BENEFITS -->
+
+                <section class="details-card">
+
+                    <h3 class="card-heading">
+
+                        Membership Benefits
+
+                    </h3>
+
+                    <p class="muted-text">
+
+                        The following discounts were recorded
+                        when you purchased this membership.
+
+                    </p>
+
+                    <div class="row g-2 g-md-3">
+
+                        <!-- CINEMA DISCOUNT -->
+
+                        <div class="col-4">
+
+                            <div class="discount-card">
+
+                                <div class="discount-icon">
+
+                                    🎬
+
+                                </div>
+
+                                <div class="discount-value"
+                                     th:text="${subscription.cinemaDiscountPercentage != null
+                                         ? subscription.cinemaDiscountPercentage + '%'
+                                         : 'N/A'}">
+
+                                    0%
+
+                                </div>
+
+                                <div class="discount-label">
+
+                                    Cinema Tickets
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- STUDIO DISCOUNT -->
+
+                        <div class="col-4">
+
+                            <div class="discount-card">
+
+                                <div class="discount-icon">
+
+                                    🏢
+
+                                </div>
+
+                                <div class="discount-value"
+                                     th:text="${subscription.studioDiscountPercentage != null
+                                         ? subscription.studioDiscountPercentage + '%'
+                                         : 'N/A'}">
+
+                                    0%
+
+                                </div>
+
+                                <div class="discount-label">
+
+                                    Studio Rentals
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- EQUIPMENT DISCOUNT -->
+
+                        <div class="col-4">
+
+                            <div class="discount-card">
+
+                                <div class="discount-icon">
+
+                                    📷
+
+                                </div>
+
+                                <div class="discount-value"
+                                     th:text="${subscription.equipmentDiscountPercentage != null
+                                         ? subscription.equipmentDiscountPercentage + '%'
+                                         : 'N/A'}">
+
+                                    0%
+
+                                </div>
+
+                                <div class="discount-label">
+
+                                    Equipment Rentals
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ADDITIONAL BENEFITS -->
+
+                    <div class="mt-4"
+                         th:if="${subscription.purchasedBenefits != null
+                                 and !#strings.isEmpty(subscription.purchasedBenefits)}">
+
+                        <h5 class="fw-bold">
+
+                            Additional Benefits
+
+                        </h5>
+
+                        <p class="benefits-text"
+                           th:text="${subscription.purchasedBenefits}">
+
+                            Membership Benefits
+
+                        </p>
+
+                    </div>
+
+                    <!-- PLATFORM MEMBERSHIP SCOPE -->
+
+                    <div class="information-notice mt-4"
+                         th:if="${platformMembership}">
+
+                        Platform membership discounts are
+                        intended to apply to eligible services
+                        across participating Film Centre venues.
+
+                    </div>
+
+                    <!-- VENUE MEMBERSHIP SCOPE -->
+
+                    <div class="information-notice mt-4"
+                         th:if="${venueMembership}">
+
+                        Venue membership discounts are
+                        restricted to the venue associated
+                        with this membership.
+
+                    </div>
+
+                    <div class="notice mt-3"
+                         th:if="${verifiedActive != true
+                                 or effectiveStatus != 'ACTIVE'}">
+
+                        These discounts are historical purchase
+                        information only.
+
+                        Your membership benefits are not
+                        currently active.
+
+                    </div>
+
+                    <div class="notice mt-3"
+                         th:if="${verifiedActive == true
+                                 and effectiveStatus == 'ACTIVE'}">
+
+                        Your membership is active.
+
+                        Automatic discount redemption during
+                        cinema bookings, studio rentals and
+                        equipment rentals is still under
+                        development.
+
+                    </div>
+
+                </section>
+
+                <!-- MEMBERSHIP TIMELINE -->
+
+                <section class="details-card">
+
+                    <h3 class="card-heading">
+
+                        Membership Timeline
+
+                    </h3>
+
+                    <!-- CREATED -->
+
+                    <div class="timeline-item">
+
+                        <span class="timeline-dot completed"></span>
+
+                        <div class="timeline-title">
+
+                            Membership Created
+
+                        </div>
+
+                        <div class="timeline-date"
+                             th:text="${subscription.createdAt != null
+                                 ? #temporals.format(subscription.createdAt, 'dd MMM yyyy, HH:mm')
+                                 : 'Date unavailable'}">
+
+                            Creation Date
+
+                        </div>
+
+                    </div>
+
+                    <!-- ACTIVATION -->
+
+                    <div class="timeline-item"
+                         th:if="${subscription.activatedAt != null}">
+
+                        <span class="timeline-dot completed"></span>
+
+                        <div class="timeline-title">
+
+                            Membership Activation Recorded
+
+                        </div>
+
+                        <div class="timeline-date"
+                             th:text="${#temporals.format(subscription.activatedAt, 'dd MMM yyyy, HH:mm')}">
+
+                            Activation Date
+
+                        </div>
+
+                    </div>
+
+                    <!-- PENDING PAYMENT -->
+
+                    <div class="timeline-item"
+                         th:if="${effectiveStatus == 'PENDING'}">
+
+                        <span class="timeline-dot pending"></span>
+
+                        <div class="timeline-title">
+
+                            Awaiting Payment
+
+                        </div>
+
+                        <div class="timeline-date"
+                             th:if="${subscription.expiryTime != null}">
+
+                            Deadline:
+
+                            <span th:text="${#temporals.format(subscription.expiryTime, 'dd MMM yyyy, HH:mm:ss')}">
+
+                                Payment Deadline
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- EXPIRY -->
+
+                    <div class="timeline-item"
+                         th:if="${subscription.endDate != null
+                                 and subscription.activatedAt != null
+                                 and effectiveStatus != 'CANCELLED'}">
+
+                        <span class="timeline-dot"
+                              th:classappend="${effectiveStatus == 'EXPIRED'
+                                  ? 'completed' : ''}">
+                        </span>
+
+                        <div class="timeline-title"
+                             th:text="${effectiveStatus == 'EXPIRED'
+                                 ? 'Membership Expired'
+                                 : 'Scheduled Membership Expiry'}">
+
+                            Scheduled Membership Expiry
+
+                        </div>
+
+                        <div class="timeline-date"
+                             th:text="${#temporals.format(subscription.endDate, 'dd MMM yyyy')}">
+
+                            Expiry Date
+
+                        </div>
+
+                    </div>
+
+                    <!-- EXPIRED UNPAID MEMBERSHIP -->
+
+                    <div class="timeline-item"
+                         th:if="${effectiveStatus == 'EXPIRED'
+                                 and subscription.activatedAt == null}">
+
+                        <span class="timeline-dot"></span>
+
+                        <div class="timeline-title">
+
+                            Unpaid Membership Expired
+
+                        </div>
+
+                        <div class="timeline-date"
+                             th:if="${subscription.expiryTime != null}"
+                             th:text="${#temporals.format(subscription.expiryTime, 'dd MMM yyyy, HH:mm:ss')}">
+
+                            Expiry Date
+
+                        </div>
+
+                    </div>
+
+                    <!-- CANCELLATION -->
+
+                    <div class="timeline-item"
+                         th:if="${subscription.cancelledAt != null}">
+
+                        <span class="timeline-dot cancelled"></span>
+
+                        <div class="timeline-title">
+
+                            Membership Cancelled
+
+                        </div>
+
+                        <div class="timeline-date"
+                             th:text="${#temporals.format(subscription.cancelledAt, 'dd MMM yyyy, HH:mm')}">
+
+                            Cancellation Date
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- CANCELLATION DETAILS -->
+
+                <section class="details-card"
+                         th:if="${effectiveStatus == 'CANCELLED'}">
+
+                    <h3 class="card-heading">
+
+                        Cancellation Details
+
+                    </h3>
+
+                    <div class="information-row">
+
+                        <span>Cancellation date</span>
+
+                        <strong th:text="${subscription.cancelledAt != null
+                            ? #temporals.format(subscription.cancelledAt, 'dd MMM yyyy, HH:mm')
+                            : 'Unavailable'}">
+
+                            Cancellation Date
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Cancellation reason</span>
+
+                        <strong th:text="${subscription.cancellationReason != null
+                            ? subscription.cancellationReason
+                            : 'Unavailable'}">
+
+                            Cancellation Reason
+
+                        </strong>
+
+                    </div>
+
+                    <div class="danger-notice mt-3">
+
+                        Cancelled memberships cannot be
+                        reactivated through this page.
+
+                        A new membership purchase is required
+                        to obtain membership benefits again.
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+
+            <div class="col-lg-4">
+
+                <div class="actions-panel">
+
+                    <!-- MEMBERSHIP ACTIONS -->
+
+                    <section class="details-card">
+
+                        <h3 class="card-heading">
+
+                            Manage Membership
+
+                        </h3>
+
+                        <!-- COMPLETE PAYMENT -->
+
+                        <a class="btn btn-danger action-button"
+                           th:if="${effectiveStatus == 'PENDING'
+                                   and paymentAvailable == true}"
+                           th:href="@{/memberships/payment/{id}(id=${subscription.subscriptionId})}">
+
+                            Complete Payment →
+
+                        </a>
+
+                        <!-- VIEW INVOICE -->
+
+                        <a class="btn btn-outline-success action-button"
+                           th:if="${invoiceAvailable == true}"
+                           th:href="@{/memberships/invoice/{id}(id=${subscription.subscriptionId})}">
+
+                            View Payment Invoice
+
+                        </a>
+
+                        <!-- CANCEL MEMBERSHIP -->
+
+                        <a class="btn btn-outline-danger action-button"
+                           th:if="${(effectiveStatus == 'ACTIVE'
+                                    or effectiveStatus == 'PENDING')
+                                    and cancellationAvailable == true}"
+                           th:href="@{/memberships/cancellation/{id}(id=${subscription.subscriptionId})}">
+
+                            Cancel Membership
+
+                        </a>
+
+                        <!-- CANCELLATION CONFIRMATION -->
+
+                        <a class="btn btn-outline-light action-button"
+                           th:if="${effectiveStatus == 'CANCELLED'
+                                   and subscription.cancelledAt != null}"
+                           th:href="@{/memberships/cancellation/confirmation/{id}(id=${subscription.subscriptionId})}">
+
+                            View Cancellation Confirmation
+
+                        </a>
+
+                        <!-- EXPLORE NEW MEMBERSHIPS -->
+
+                        <a class="btn btn-danger action-button"
+                           th:if="${(effectiveStatus == 'EXPIRED'
+                                    or effectiveStatus == 'CANCELLED')
+                                    and pendingRefundReview != true}"
+                           th:href="@{/memberships}">
+
+                            Explore Membership Plans
+
+                        </a>
+
+                        <!-- RETURN TO MEMBERSHIPS -->
+
+                        <a class="btn btn-outline-light action-button"
+                           th:href="@{/memberships/my-memberships}">
+
+                            All My Memberships
+
+                        </a>
+
+                        <!-- RETURN TO DASHBOARD -->
+
+                        <a class="btn btn-outline-light action-button mb-0"
+                           th:href="@{/account/dashboard}">
+
+                            Account Dashboard
+
+                        </a>
+
+                    </section>
+
+                    <!-- EXPLORE SERVICES -->
+
+                    <section class="details-card"
+                             th:if="${effectiveStatus == 'ACTIVE'
+                                     and verifiedActive == true}">
+
+                        <h5 class="fw-bold mb-3">
+
+                            Explore Our Services
+
+                        </h5>
+
+                        <a class="btn btn-outline-light action-button"
+                           th:href="@{/movies}">
+
+                            🎬 Browse Movies
+
+                        </a>
+
+                        <a class="btn btn-outline-light action-button"
+                           th:href="@{/studio-rentals}">
+
+                            🏢 Browse Studios
+
+                        </a>
+
+                        <a class="btn btn-outline-light action-button"
+                           th:href="@{/equipment-rentals}">
+
+                            📷 Browse Equipment
+
+                        </a>
+
+                        <small class="muted-text">
+
+                            Membership discount redemption
+                            is not yet available at checkout.
+
+                        </small>
+
+                    </section>
+
+                    <!-- MEMBERSHIP POLICY -->
+
+                    <section class="details-card">
+
+                        <h5 class="fw-bold mb-3">
+
+                            Important Information
+
+                        </h5>
+
+                        <ul class="muted-text mb-0">
+
+                            <li class="mb-3">
+
+                                Membership activation requires
+                                verified payment.
+
+                            </li>
+
+                            <li class="mb-3">
+
+                                Memberships do not renew
+                                automatically.
+
+                            </li>
+
+                            <li class="mb-3">
+
+                                Membership discounts cannot
+                                be stacked.
+
+                            </li>
+
+                            <li class="mb-3">
+
+                                Cancellation ends the
+                                associated membership benefits.
+
+                            </li>
+
+                            <li class="mb-3">
+
+                                Refund requests are subject
+                                to administrative review.
+
+                            </li>
+
+                            <li>
+
+                                All payments and refunds
+                                are simulated.
+
+                            </li>
+
+                        </ul>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <div class="container d-flex flex-wrap
+                justify-content-between gap-3">
+
+        <span class="fw-bold">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </span>
+
+        <span>
+
+            &copy; 2026 Film Centre. All rights reserved.
+
+        </span>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1027 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Membership Checkout | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .accent {
+            color: #dc2626;
+        }
+
+        .checkout-page {
+            padding: 45px 0 70px;
+            min-height: 85vh;
+        }
+
+        .back-link {
+            color: #aeb4c2;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+        }
+
+        .muted-text {
+            color: #aeb4c2;
+            line-height: 1.7;
+        }
+
+        .eyebrow {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .checkout-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px;
+            margin: 25px 0 35px;
+        }
+
+        .checkout-step {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #aeb4c2;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #343846;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .checkout-step.completed {
+            color: #4ade80;
+        }
+
+        .checkout-step.completed .step-number {
+            background: #166534;
+        }
+
+        .checkout-step.active {
+            color: #f87171;
+        }
+
+        .checkout-step.active .step-number {
+            background: #dc2626;
+        }
+
+        .step-line {
+            height: 1px;
+            background: #343846;
+            flex-grow: 1;
+        }
+
+        .checkout-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .card-heading {
+            font-size: 21px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .membership-header {
+            background: radial-gradient(
+                    ellipse at top right,
+                    #3a1720,
+                    #242936 70%
+            );
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .membership-type {
+            display: inline-block;
+            background: rgba(220,38,38,0.12);
+            color: #f87171;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .venue-type {
+            color: #fbbf24;
+            background: rgba(234,179,8,0.12);
+        }
+
+        .membership-icon {
+            font-size: 35px;
+            margin: 15px 0 10px;
+        }
+
+        .membership-name {
+            font-size: 27px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .information-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 14px 0;
+            border-bottom: 1px solid #343846;
+            font-size: 14px;
+        }
+
+        .information-row span:first-child {
+            color: #aeb4c2;
+        }
+
+        .information-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+            min-width: 0;
+        }
+
+        .discount-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: #242936;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .discount-value {
+            color: #4ade80;
+            font-weight: 700;
+        }
+
+        .benefits-text {
+            color: #d1d5db;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .summary-panel {
+            position: sticky;
+            top: 25px;
+        }
+
+        .total-section {
+            background: #242936;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 22px 0;
+        }
+
+        .total-price {
+            font-size: 38px;
+            font-weight: 800;
+        }
+
+        .notice {
+            background: rgba(234,179,8,0.08);
+            border: 1px solid rgba(234,179,8,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            color: #fde68a;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .information-notice {
+            background: rgba(59,130,246,0.08);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            color: #bfdbfe;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .terms-box {
+            background: #242936;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 18px;
+            margin: 20px 0;
+        }
+
+        .form-check-input {
+            background-color: #10131b;
+            border-color: #6b7280;
+            cursor: pointer;
+        }
+
+        .form-check-input:checked {
+            background-color: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .form-check-input:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220,38,38,0.2);
+        }
+
+        .form-check-label {
+            color: #d1d5db;
+            font-size: 14px;
+            line-height: 1.7;
+            cursor: pointer;
+        }
+
+        .payment-button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .payment-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .footer {
+            border-top: 1px solid #343846;
+        }
+
+        @media (max-width: 991px) {
+            .summary-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .checkout-card {
+                padding: 20px;
+            }
+
+            .checkout-steps {
+                padding: 15px;
+                gap: 8px;
+            }
+
+            .checkout-step {
+                flex-direction: column;
+                text-align: center;
+                font-size: 11px;
+            }
+
+            .step-line {
+                display: none;
+            }
+
+            .checkout-page {
+                padding-top: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <div class="d-flex align-items-center gap-3">
+
+            <span class="muted-text d-none d-md-inline">
+                🔒 Membership Checkout
+            </span>
+
+            <a class="btn btn-outline-light btn-sm"
+               th:href="@{/memberships/my-memberships}">
+
+                My Memberships
+
+            </a>
+
+        </div>
+
+    </div>
+</nav>
+
+<!-- MAIN CHECKOUT CONTENT -->
+
+<main class="checkout-page">
+
+    <div class="container">
+
+        <!-- BACK TO SELECTED PLAN -->
+
+        <a class="back-link"
+           th:if="${membershipType == 'PLATFORM'}"
+           th:href="@{/memberships/platform/{id}(id=${planId})}">
+
+            ← Back to Membership Details
+
+        </a>
+
+        <a class="back-link"
+           th:if="${membershipType == 'VENUE'}"
+           th:href="@{/memberships/venue/{id}(id=${planId})}">
+
+            ← Back to Membership Details
+
+        </a>
+
+        <!-- CHECKOUT PROGRESS -->
+
+        <div class="checkout-steps">
+
+            <div class="checkout-step completed">
+
+                <span class="step-number">✓</span>
+
+                <span>Select Plan</span>
+
+            </div>
+
+            <div class="step-line"></div>
+
+            <div class="checkout-step active">
+
+                <span class="step-number">2</span>
+
+                <span>Checkout</span>
+
+            </div>
+
+            <div class="step-line"></div>
+
+            <div class="checkout-step">
+
+                <span class="step-number">3</span>
+
+                <span>Payment</span>
+
+            </div>
+
+            <div class="step-line"></div>
+
+            <div class="checkout-step">
+
+                <span class="step-number">4</span>
+
+                <span>Confirmation</span>
+
+            </div>
+
+        </div>
+
+        <!-- PAGE HEADER -->
+
+        <div class="mb-4">
+
+            <span class="eyebrow">
+                MEMBERSHIP CHECKOUT
+            </span>
+
+            <h1 class="fw-bold mt-2">
+                Review Your Membership
+            </h1>
+
+            <p class="muted-text">
+                Review your selected plan and membership
+                conditions before proceeding to payment.
+            </p>
+
+        </div>
+
+        <!-- NOTIFICATIONS -->
+
+        <div class="alert alert-danger"
+             th:if="${errorMessage != null}"
+             th:text="${errorMessage}">
+        </div>
+
+        <div class="alert alert-success"
+             th:if="${successMessage != null}"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="row g-4">
+
+            <!-- LEFT COLUMN -->
+
+            <div class="col-lg-7">
+
+                <!-- CUSTOMER INFORMATION -->
+
+                <section class="checkout-card">
+
+                    <h3 class="card-heading">
+                        Customer Information
+                    </h3>
+
+                    <div class="information-row">
+
+                        <span>Account email</span>
+
+                        <strong th:text="${customer.email}">
+                            Customer email
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Account type</span>
+
+                        <strong>Registered Customer</strong>
+
+                    </div>
+
+                    <p class="muted-text mt-3 mb-0">
+
+                        This membership will be associated
+                        with your registered Film Centre account.
+
+                    </p>
+
+                </section>
+
+                <!-- SELECTED MEMBERSHIP -->
+
+                <section class="checkout-card">
+
+                    <h3 class="card-heading">
+                        Selected Membership
+                    </h3>
+
+                    <div class="membership-header">
+
+                        <span class="membership-type"
+                              th:classappend="${membershipType == 'VENUE' ? 'venue-type' : ''}"
+                              th:text="${membershipType + ' MEMBERSHIP'}">
+
+                            PLATFORM MEMBERSHIP
+
+                        </span>
+
+                        <div class="membership-icon"
+                             th:text="${membershipType == 'PLATFORM' ? '👑' : '⭐'}">
+
+                            👑
+
+                        </div>
+
+                        <h2 class="membership-name"
+                            th:text="${planName}">
+
+                            Membership Name
+
+                        </h2>
+
+                        <div class="mt-2"
+                             style="color: #fbbf24;"
+                             th:if="${membershipType == 'VENUE' and venue != null}">
+
+                            📍 <span th:text="${venue.name}">
+                                Venue Name
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Membership type</span>
+
+                        <strong th:text="${membershipType == 'PLATFORM' ? 'Platform Membership' : 'Venue Membership'}">
+
+                            Platform Membership
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Billing cycle</span>
+
+                        <strong th:text="${billingCycle == 'ANNUAL' ? 'Annual' : 'Monthly'}">
+
+                            Monthly
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Membership duration</span>
+
+                        <strong th:text="${billingCycle == 'ANNUAL' ? '12 months' : '1 month'}">
+
+                            1 month
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Estimated start date</span>
+
+                        <strong th:text="${#temporals.format(startDate, 'dd MMM yyyy')}">
+
+                            Start Date
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Estimated expiry date</span>
+
+                        <strong th:text="${#temporals.format(endDate, 'dd MMM yyyy')}">
+
+                            Expiry Date
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Renewal method</span>
+
+                        <strong>Manual Renewal</strong>
+
+                    </div>
+
+                    <div class="information-notice mt-3">
+
+                        Your membership dates will be finalised
+                        when payment is successfully completed.
+                        The expiry date is the first day on
+                        which the membership is no longer valid.
+
+                    </div>
+
+                </section>
+
+                <!-- MEMBERSHIP BENEFITS -->
+
+                <section class="checkout-card">
+
+                    <h3 class="card-heading">
+                        Membership Benefits
+                    </h3>
+
+                    <div class="discount-item">
+
+                        <span>🎬 Cinema Discount</span>
+
+                        <span class="discount-value"
+                              th:text="${plan.cinemaDiscountPercentage + '%'}">
+
+                            0%
+
+                        </span>
+
+                    </div>
+
+                    <div class="discount-item">
+
+                        <span>🏢 Studio Discount</span>
+
+                        <span class="discount-value"
+                              th:text="${plan.studioDiscountPercentage + '%'}">
+
+                            0%
+
+                        </span>
+
+                    </div>
+
+                    <div class="discount-item">
+
+                        <span>📷 Equipment Discount</span>
+
+                        <span class="discount-value"
+                              th:text="${plan.equipmentDiscountPercentage + '%'}">
+
+                            0%
+
+                        </span>
+
+                    </div>
+
+                    <div class="mt-4"
+                         th:if="${benefits != null and !#strings.isEmpty(benefits)}">
+
+                        <h6 class="fw-bold">
+                            Additional Benefits
+                        </h6>
+
+                        <p class="benefits-text mb-0"
+                           th:text="${benefits}">
+
+                            Membership benefits
+
+                        </p>
+
+                    </div>
+
+                    <div class="notice mt-3">
+
+                        Discount redemption is currently
+                        under development in this demonstration system.
+
+                    </div>
+
+                </section>
+
+                <!-- MEMBERSHIP CONDITIONS -->
+
+                <section class="checkout-card">
+
+                    <h3 class="card-heading">
+                        Membership Conditions
+                    </h3>
+
+                    <ul class="muted-text mb-0">
+
+                        <li class="mb-3">
+
+                            Membership activation requires
+                            successful payment.
+
+                        </li>
+
+                        <li class="mb-3">
+
+                            You may hold one active platform
+                            membership and one active venue
+                            membership per venue.
+
+                        </li>
+
+                        <li class="mb-3">
+
+                            Venue membership benefits apply
+                            only to the associated venue.
+
+                        </li>
+
+                        <li class="mb-3">
+
+                            Membership discounts cannot be
+                            combined with other membership discounts.
+
+                        </li>
+
+                        <li class="mb-3">
+
+                            Memberships do not renew automatically.
+                            A new purchase is required for renewal.
+
+                        </li>
+
+                        <li class="mb-3">
+
+                            Cancelling an active membership
+                            ends its membership benefits.
+
+                        </li>
+
+                        <li class="mb-3">
+
+                            Refunds are subject to review.
+                            Automatic refunds are not available.
+
+                        </li>
+
+                        <li class="mb-3">
+
+                            Payments are simulated.
+                            No real money will be collected.
+
+                        </li>
+
+                        <li>
+
+                            Refund processing and benefit
+                            usage verification remain under development.
+
+                        </li>
+
+                    </ul>
+
+                </section>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+
+            <div class="col-lg-5">
+
+                <div class="summary-panel">
+
+                    <section class="checkout-card">
+
+                        <h3 class="card-heading">
+                            Order Summary
+                        </h3>
+
+                        <div class="information-row">
+
+                            <span>Membership</span>
+
+                            <strong th:text="${planName}">
+                                Plan Name
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Billing cycle</span>
+
+                            <strong th:text="${billingCycle == 'ANNUAL' ? 'Annual' : 'Monthly'}">
+
+                                Monthly
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Membership price</span>
+
+                            <strong>
+
+                                €<span th:text="${#numbers.formatDecimal(membershipPrice, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="total-section">
+
+                            <span class="muted-text">
+                                Total Payable
+                            </span>
+
+                            <div class="total-price">
+
+                                €<span th:text="${#numbers.formatDecimal(membershipPrice, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </div>
+
+                            <small class="muted-text">
+
+                                One-time simulated payment
+
+                            </small>
+
+                        </div>
+
+                        <!-- SUBSCRIPTION FORM -->
+
+                        <form th:action="@{/memberships/subscribe}"
+                              method="post"
+                              id="checkoutForm">
+
+                            <input type="hidden"
+                                   name="membershipType"
+                                   th:value="${membershipType}">
+
+                            <input type="hidden"
+                                   name="planId"
+                                   th:value="${planId}">
+
+                            <input type="hidden"
+                                   name="billingCycle"
+                                   th:value="${billingCycle}">
+
+                            <!-- TERMS ACCEPTANCE -->
+
+                            <div class="terms-box">
+
+                                <div class="form-check">
+
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="acceptTerms"
+                                           value="true"
+                                           id="acceptTerms"
+                                           required>
+
+                                    <label class="form-check-label"
+                                           for="acceptTerms">
+
+                                        I have reviewed the membership
+                                        details and conditions and agree
+                                        to proceed with this membership
+                                        purchase.
+
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-danger payment-button"
+                                    id="proceedButton">
+
+                                Proceed to Payment →
+
+                            </button>
+
+                        </form>
+
+                        <!-- PAYMENT WINDOW -->
+
+                        <div class="information-notice mt-3">
+
+                            ⏱️ You will have
+
+                            <strong th:text="${paymentWindowMinutes}">
+                                15
+                            </strong>
+
+                            minutes to complete payment after
+                            creating your pending membership.
+
+                        </div>
+
+                        <div class="notice mt-3">
+
+                            🔒 Demonstration payment system.
+                            Do not enter real card details.
+
+                            The final price will be calculated
+                            by the server and displayed again
+                            on the payment page.
+
+                        </div>
+
+                    </section>
+
+                    <a class="btn btn-outline-light w-100"
+                       th:href="@{/memberships}">
+
+                        Continue Browsing
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <div class="container d-flex flex-wrap
+                justify-content-between gap-3">
+
+        <span class="fw-bold">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </span>
+
+        <span>
+
+            &copy; 2026 Film Centre. All rights reserved.
+
+        </span>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const acceptTerms =
+            document.getElementById("acceptTerms");
+
+        const proceedButton =
+            document.getElementById("proceedButton");
+
+        const checkoutForm =
+            document.getElementById("checkoutForm");
+
+        function updateButton() {
+
+            proceedButton.disabled = !acceptTerms.checked;
+
+        }
+
+        acceptTerms.addEventListener(
+            "change",
+            updateButton
+        );
+
+        checkoutForm.addEventListener("submit", function (event) {
+
+            if (!acceptTerms.checked) {
+
+                event.preventDefault();
+
+                return;
+
+            }
+
+            proceedButton.disabled = true;
+
+            proceedButton.textContent =
+                "Creating Membership...";
+
+        });
+
+        window.addEventListener("pageshow", function () {
+
+            proceedButton.textContent =
+                "Proceed to Payment →";
+
+            updateButton();
+
+        });
+
+        updateButton();
+
+    });
+</script>
+
+</body>
+</html>

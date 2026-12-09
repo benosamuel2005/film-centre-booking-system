@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Complete Booking | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #10131b;
+            color: white;
+        }
+
+        .booking-panel {
+            background: #191c26;
+            border: 1px solid #343846;
+            border-radius: 18px;
+            padding: 35px;
+            color: white;
+        }
+
+        .booking-step {
+            color: #fb7185;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .booking-section {
+            border-bottom: 1px solid #343846;
+            padding-bottom: 25px;
+            margin-bottom: 25px;
+        }
+
+        .booking-detail {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .detail-label {
+            color: #aeb4c2;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .selected-seat {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 9px 14px;
+            border-radius: 8px;
+            margin: 4px;
+            font-weight: 700;
+        }
+
+        .booking-panel .form-label {
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+
+        .booking-panel .form-control {
+            background: #ffffff;
+            color: #111827;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .booking-panel .form-control[readonly] {
+            background: #252936;
+            border: 1px solid #343846;
+            color: #d1d5db;
+        }
+
+        .price-summary {
+            background: #11141c;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .price-total {
+            border-top: 1px solid #343846;
+            padding-top: 18px;
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .booking-note {
+            color: #aeb4c2;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* CUSTOMER ACCOUNT */
+
+        .account-notice {
+            background: #11141c;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .account-notice p {
+            color: #aeb4c2;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .verified-account {
+            border-color: #166534;
+            background: rgba(22, 101, 52, 0.10);
+        }
+
+        .account-status {
+            color: #86efac;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .guest-status {
+            color: #fbbf24;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .profile-link {
+            color: #f87171;
+            text-decoration: none;
+        }
+
+        .profile-link:hover {
+            color: white;
+        }
+
+        /* CHECKOUT PROGRESS */
+
+        .checkout-progress {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .progress-step {
+            border: 1px solid #343846;
+            border-radius: 8px;
+            padding: 10px 16px;
+            color: #aeb4c2;
+            font-size: 13px;
+        }
+
+        .progress-step.completed {
+            color: #86efac;
+            border-color: #166534;
+        }
+
+        .progress-step.current {
+            background: #dc2626;
+            color: white;
+            border-color: #dc2626;
+        }
+
+        .reservation-notice {
+            background: rgba(251, 191, 36, 0.07);
+            border: 1px solid #785a20;
+            border-radius: 10px;
+            padding: 16px;
+            color: #fcd34d;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* MEMBERSHIP DISCOUNT */
+
+        .membership-discount-box {
+            background: rgba(22, 101, 52, 0.12);
+            border: 1px solid #166534;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .membership-discount-label {
+            color: #86efac;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .membership-name {
+            color: white;
+            font-size: 19px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .membership-type {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.12);
+            color: #86efac;
+            border: 1px solid #166534;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .membership-description {
+            color: #aeb4c2;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 12px;
+            margin-bottom: 0;
+        }
+
+        .discount-value {
+            color: #86efac;
+            font-weight: 700;
+        }
+
+        .membership-saving {
+            background: rgba(34, 197, 94, 0.08);
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 15px;
+            text-align: center;
+            color: #86efac;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .no-membership-box {
+            background: #191c26;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 20px;
+        }
+
+        .original-price {
+            color: #aeb4c2;
+            text-decoration: line-through;
+            font-size: 15px;
+        }
+
+        .final-price {
+            color: #ffffff;
+        }
+
+        .discounted-final-price {
+            color: #86efac;
+        }
+
+        @media (max-width: 576px) {
+
+            .booking-panel {
+                padding: 20px;
+            }
+
+            .booking-detail {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .detail-value {
+                text-align: left;
+            }
+
+            .price-summary {
+                padding: 18px;
+            }
+
+            .checkout-progress {
+                gap: 6px;
+            }
+
+            .progress-step {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .membership-discount-box {
+                padding: 15px;
+            }
+
+            .membership-name {
+                font-size: 17px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     NAVIGATION
+     ========================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a class="btn btn-outline-light"
+               th:if="${authenticatedBooking}"
+               th:href="@{/account/dashboard}">
+
+                My Account
+
+            </a>
+
+            <a class="btn btn-danger"
+               th:href="@{/bookings/seats/{id}(id=${eventSession.sessionId})}">
+
+                Change Seats
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ==========================================
+     PAGE HEADER
+     ========================================== -->
+
+<section class="venues-header">
+
+    <div class="container text-center">
+
+        <span class="eyebrow">
+
+            COMPLETE YOUR EXPERIENCE
+
+        </span>
+
+        <h1 class="fw-bold mt-3">
+
+            Complete <span class="accent">Your Booking</span>
+
+        </h1>
+
+        <p class="venues-subtitle mx-auto"
+           th:if="${authenticatedBooking}">
+
+            Review your selected seats and confirm
+            your account information.
+
+        </p>
+
+        <p class="venues-subtitle mx-auto"
+           th:unless="${authenticatedBooking}">
+
+            Review your selected seats and enter
+            your personal details.
+
+        </p>
+
+        <!-- CHECKOUT PROGRESS -->
+
+        <div class="checkout-progress">
+
+            <span class="progress-step completed">
+
+                ✓ Select Seats
+
+            </span>
+
+            <span class="progress-step current">
+
+                2. Your Details
+
+            </span>
+
+            <span class="progress-step">
+
+                3. Payment
+
+            </span>
+
+            <span class="progress-step">
+
+                4. Confirmation
+
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     BOOKING FORM
+     ========================================== -->
+
+<section class="section-padding">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-lg-8">
+
+                <div class="booking-panel">
+
+                    <!-- ==========================
+                         SCREENING INFORMATION
+                         ========================== -->
+
+                    <div class="booking-section">
+
+                        <span class="booking-step">
+
+                            STEP 1 — SCREENING DETAILS
+
+                        </span>
+
+                        <h3 class="fw-bold mt-3 mb-4"
+                            th:text="${eventSession.title}">
+
+                            Film Screening
+
+                        </h3>
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+                                Venue
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${eventSession.room.venue.name}">
+
+                                Film Centre
+
+                            </span>
+
+                        </div>
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+                                Cinema Room
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${eventSession.room.name}">
+
+                                Cinema Hall
+
+                            </span>
+
+                        </div>
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+                                Date
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${#temporals.format(
+                                      eventSession.startTime,
+                                      'dd MMM yyyy'
+                                  )}">
+
+                                Date
+
+                            </span>
+
+                        </div>
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+                                Start Time
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${#temporals.format(
+                                      eventSession.startTime,
+                                      'HH:mm'
+                                  )}">
+
+                                Time
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ==========================
+                         SELECTED SEATS
+                         ========================== -->
+
+                    <div class="booking-section">
+
+                        <span class="booking-step">
+
+                            STEP 2 — YOUR SELECTED SEATS
+
+                        </span>
+
+                        <h4 class="fw-bold mt-3 mb-3">
+
+                            Seat Selection
+
+                        </h4>
+
+                        <div>
+
+                            <span class="selected-seat"
+                                  th:each="seat : ${selectedSeats}"
+                                  th:text="${seat.rowLabel + seat.seatNumber}">
+
+                                A1
+
+                            </span>
+
+                        </div>
+
+                        <p class="booking-note mt-3 mb-0">
+
+                            <span th:text="${quantity}">
+                                1
+                            </span>
+
+                            seat(s) selected
+
+                        </p>
+
+                        <a class="btn btn-outline-light mt-3"
+                           th:href="@{/bookings/seats/{id}(id=${eventSession.sessionId})}">
+
+                            Change Selected Seats
+
+                        </a>
+
+                    </div>
+
+                    <!-- ==========================
+                         CUSTOMER BOOKING FORM
+                         ========================== -->
+
+                    <form th:action="@{/bookings/create}"
+                          method="post"
+                          id="bookingForm">
+
+                        <!-- SCREENING ID -->
+
+                        <input type="hidden"
+                               name="sessionId"
+                               th:value="${eventSession.sessionId}">
+
+                        <!-- SELECTED SEAT IDS -->
+
+                        <input type="hidden"
+                               name="seatIds"
+                               th:each="seatId : ${selectedSeatIds}"
+                               th:value="${seatId}">
+
+                        <!-- ======================
+                             CUSTOMER DETAILS
+                             ====================== -->
+
+                        <div class="booking-section">
+
+                            <span class="booking-step">
+
+                                STEP 3 — CUSTOMER DETAILS
+
+                            </span>
+
+                            <h4 class="fw-bold mt-3 mb-4">
+
+                                Your Information
+
+                            </h4>
+
+                            <!-- ==================
+                                 REGISTERED ACCOUNT
+                                 ================== -->
+
+                            <div class="account-notice verified-account"
+                                 th:if="${authenticatedBooking}">
+
+                                <span class="account-status">
+
+                                    ✓ SIGNED-IN CUSTOMER
+
+                                </span>
+
+                                <h5 class="fw-bold mt-2">
+
+                                    Welcome back,
+
+                                    <span th:text="${firstName}">
+                                        Customer
+                                    </span>!
+
+                                </h5>
+
+                                <p class="mb-2">
+
+                                    Your details have been automatically
+                                    retrieved from your Film Centre account.
+
+                                    This booking will be linked to your
+                                    personal booking history.
+
+                                </p>
+
+                                <p class="mb-0">
+
+                                    Need to update your information?
+
+                                    <a class="profile-link"
+                                       th:href="@{/account/profile}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+
+                                        Edit My Profile
+
+                                    </a>
+
+                                    and reload this page.
+
+                                </p>
+
+                            </div>
+
+                            <!-- ==================
+                                 GUEST ACCOUNT
+                                 ================== -->
+
+                            <div class="account-notice"
+                                 th:unless="${authenticatedBooking}">
+
+                                <span class="guest-status">
+
+                                    GUEST CHECKOUT
+
+                                </span>
+
+                                <h5 class="fw-bold mt-2">
+
+                                    Continue as a Guest
+
+                                </h5>
+
+                                <p>
+
+                                    You can complete your booking
+                                    without creating an account.
+
+                                    If you already have an account,
+                                    please log in before continuing.
+
+                                </p>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <a class="btn btn-outline-light"
+                                       th:href="@{/login}">
+
+                                        Login
+
+                                    </a>
+
+                                    <a class="btn btn-danger"
+                                       th:href="@{/register}">
+
+                                        Create Account
+
+                                    </a>
+
+                                </div>
+
+                                <p class="mt-3 mb-0">
+
+                                    Logging in or registering may require
+                                    you to select your seats again.
+
+                                </p>
+
+                            </div>
+
+                            <!-- CUSTOMER INFORMATION -->
+
+                            <div class="row g-3">
+
+                                <!-- FIRST NAME -->
+
+                                <div class="col-md-6">
+
+                                    <label for="firstName"
+                                           class="form-label">
+
+                                        First Name
+
+                                    </label>
+
+                                    <input type="text"
+                                           id="firstName"
+                                           name="firstName"
+                                           class="form-control"
+                                           maxlength="100"
+                                           autocomplete="given-name"
+                                           th:value="${firstName}"
+                                           th:readonly="${authenticatedBooking}"
+                                           th:required="${!authenticatedBooking}">
+
+                                </div>
+
+                                <!-- LAST NAME -->
+
+                                <div class="col-md-6">
+
+                                    <label for="lastName"
+                                           class="form-label">
+
+                                        Last Name
+
+                                    </label>
+
+                                    <input type="text"
+                                           id="lastName"
+                                           name="lastName"
+                                           class="form-control"
+                                           maxlength="100"
+                                           autocomplete="family-name"
+                                           th:value="${lastName}"
+                                           th:readonly="${authenticatedBooking}"
+                                           th:required="${!authenticatedBooking}">
+
+                                </div>
+
+                                <!-- EMAIL ADDRESS -->
+
+                                <div class="col-12">
+
+                                    <label for="email"
+                                           class="form-label">
+
+                                        Email Address
+
+                                    </label>
+
+                                    <input type="email"
+                                           id="email"
+                                           name="email"
+                                           class="form-control"
+                                           maxlength="254"
+                                           autocomplete="email"
+                                           th:value="${email}"
+                                           th:readonly="${authenticatedBooking}"
+                                           th:required="${!authenticatedBooking}">
+
+                                    <small class="booking-note"
+                                           th:if="${authenticatedBooking}">
+
+                                        This booking will use your
+                                        registered account email.
+
+                                    </small>
+
+                                    <small class="booking-note"
+                                           th:unless="${authenticatedBooking}">
+
+                                        Use your own email address.
+                                        Registered customers must log in.
+
+                                    </small>
+
+                                </div>
+
+                                <!-- PHONE NUMBER -->
+
+                                <div class="col-12">
+
+                                    <label for="phoneNumber"
+                                           class="form-label">
+
+                                        Phone Number (Optional)
+
+                                    </label>
+
+                                    <input type="tel"
+                                           id="phoneNumber"
+                                           name="phoneNumber"
+                                           class="form-control"
+                                           maxlength="30"
+                                           autocomplete="tel"
+                                           th:value="${phoneNumber}"
+                                           th:readonly="${authenticatedBooking}">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ======================
+                             PRICE SUMMARY
+                             ====================== -->
+
+                        <div>
+
+                            <span class="booking-step">
+
+                                STEP 4 — BOOKING SUMMARY
+
+                            </span>
+
+                            <h4 class="fw-bold mt-3 mb-3">
+
+                                Order Summary
+
+                            </h4>
+
+                            <div class="price-summary">
+
+                                <!-- TICKET PRICE -->
+
+                                <div class="price-row">
+
+                                    <span class="detail-label">
+
+                                        Standard Ticket
+
+                                    </span>
+
+                                    <strong>
+
+                                        €<span th:text="${#numbers.formatDecimal(
+                                            ticketPrice, 1, 2
+                                        )}">
+
+                                            10.00
+
+                                        </span>
+
+                                    </strong>
+
+                                </div>
+
+                                <!-- TICKET QUANTITY -->
+
+                                <div class="price-row">
+
+                                    <span class="detail-label">
+
+                                        Number of Tickets
+
+                                    </span>
+
+                                    <strong th:text="${quantity}">
+
+                                        1
+
+                                    </strong>
+
+                                </div>
+
+                                <!-- SELECTED SEATS -->
+
+                                <div class="price-row">
+
+                                    <span class="detail-label">
+
+                                        Selected Seats
+
+                                    </span>
+
+                                    <strong class="text-end">
+
+                                        <span th:each="seat, iter : ${selectedSeats}">
+
+                                            <span th:text="${seat.rowLabel + seat.seatNumber}">
+
+                                                A1
+
+                                            </span><span th:if="${!iter.last}">, </span>
+
+                                        </span>
+
+                                    </strong>
+
+                                </div>
+
+                                <!-- BOOKING TYPE -->
+
+                                <div class="price-row">
+
+                                    <span class="detail-label">
+
+                                        Booking Type
+
+                                    </span>
+
+                                    <strong th:if="${authenticatedBooking}"
+                                            style="color: #86efac;">
+
+                                        Customer Account
+
+                                    </strong>
+
+                                    <strong th:unless="${authenticatedBooking}"
+                                            style="color: #fbbf24;">
+
+                                        Guest Booking
+
+                                    </strong>
+
+                                </div>
+
+                                <!-- ORIGINAL SUBTOTAL -->
+
+                                <div class="price-row mt-4">
+
+                                    <span class="detail-label">
+
+                                        Original Subtotal
+
+                                    </span>
+
+                                    <strong>
+
+                                        €<span th:text="${#numbers.formatDecimal(
+                                            originalAmount, 1, 2
+                                        )}">
+
+                                            10.00
+
+                                        </span>
+
+                                    </strong>
+
+                                </div>
+
+                                <!-- ==================
+                                     MEMBERSHIP DISCOUNT
+                                     ================== -->
+
+                                <div class="membership-discount-box"
+                                     th:if="${hasMembershipDiscount}">
+
+                                    <span class="membership-discount-label">
+
+                                        ✓ MEMBERSHIP DISCOUNT APPLIED
+
+                                    </span>
+
+                                    <div class="membership-name"
+                                         th:text="${membershipName}">
+
+                                        Basic Membership
+
+                                    </div>
+
+                                    <!-- PLATFORM MEMBERSHIP -->
+
+                                    <span class="membership-type"
+                                          th:if="${membershipType == 'PLATFORM'}">
+
+                                        PLATFORM MEMBERSHIP
+
+                                    </span>
+
+                                    <!-- VENUE MEMBERSHIP -->
+
+                                    <span class="membership-type"
+                                          th:if="${membershipType == 'VENUE'}">
+
+                                        VENUE MEMBERSHIP
+
+                                    </span>
+
+                                    <p class="membership-description">
+
+                                        Your best eligible cinema membership
+                                        discount has been automatically
+                                        applied to this booking preview.
+
+                                        Membership discounts cannot be combined.
+
+                                    </p>
+
+                                    <hr style="border-color: #166534;">
+
+                                    <!-- DISCOUNT PERCENTAGE -->
+
+                                    <div class="price-row">
+
+                                        <span class="detail-label">
+
+                                            Cinema Discount
+
+                                        </span>
+
+                                        <strong class="discount-value">
+
+                                            <span th:text="${#numbers.formatDecimal(
+                                                discountPercentage, 1, 2
+                                            )}">
+
+                                                5.00
+
+                                            </span>%
+
+                                        </strong>
+
+                                    </div>
+
+                                    <!-- DISCOUNT AMOUNT -->
+
+                                    <div class="price-row mb-0">
+
+                                        <span class="detail-label">
+
+                                            Membership Savings
+
+                                        </span>
+
+                                        <strong class="discount-value">
+
+                                            −€<span th:text="${#numbers.formatDecimal(
+                                                discountAmount, 1, 2
+                                            )}">
+
+                                                0.50
+
+                                            </span>
+
+                                        </strong>
+
+                                    </div>
+
+                                    <!-- TOTAL SAVINGS -->
+
+                                    <div class="membership-saving">
+
+                                        You save
+
+                                        €<span th:text="${#numbers.formatDecimal(
+                                            discountAmount, 1, 2
+                                        )}">
+
+                                            0.50
+
+                                        </span>
+
+                                        with your membership!
+
+                                    </div>
+
+                                </div>
+
+                                <!-- ==================
+                                     NO ELIGIBLE DISCOUNT
+                                     ================== -->
+
+                                <div class="no-membership-box"
+                                     th:if="${authenticatedBooking and !hasMembershipDiscount}">
+
+                                    <h6 class="fw-bold">
+
+                                        Membership Benefits
+
+                                    </h6>
+
+                                    <p class="booking-note mb-3">
+
+                                        No eligible cinema membership
+                                        discount is available for this booking.
+
+                                        Explore our membership plans
+                                        to discover available benefits.
+
+                                    </p>
+
+                                    <a class="btn btn-outline-light btn-sm"
+                                       th:href="@{/memberships}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+
+                                        Explore Memberships
+
+                                    </a>
+
+                                    <p class="booking-note mt-2 mb-0">
+
+                                        If you purchase a membership,
+                                        reload this booking page to
+                                        refresh your discount.
+
+                                    </p>
+
+                                </div>
+
+                                <!-- GUEST MEMBERSHIP INFORMATION -->
+
+                                <div class="no-membership-box"
+                                     th:unless="${authenticatedBooking}">
+
+                                    <h6 class="fw-bold">
+
+                                        Save with Film Centre Memberships
+
+                                    </h6>
+
+                                    <p class="booking-note mb-0">
+
+                                        Registered customers with eligible
+                                        active memberships can receive
+                                        discounts on cinema bookings.
+
+                                        Log in to access your membership
+                                        benefits.
+
+                                    </p>
+
+                                </div>
+
+                                <!-- ==================
+                                     FINAL TOTAL AMOUNT
+                                     ================== -->
+
+                                <div class="price-total">
+
+                                    <div>
+
+                                        <h4 class="mb-0">
+
+                                            Total Payable
+
+                                        </h4>
+
+                                        <small class="booking-note"
+                                               th:if="${hasMembershipDiscount}">
+
+                                            Including membership discount
+
+                                        </small>
+
+                                    </div>
+
+                                    <div class="text-end">
+
+                                        <!-- ORIGINAL PRICE -->
+
+                                        <div class="original-price"
+                                             th:if="${hasMembershipDiscount}">
+
+                                            €<span th:text="${#numbers.formatDecimal(
+                                                originalAmount, 1, 2
+                                            )}">
+
+                                                10.00
+
+                                            </span>
+
+                                        </div>
+
+                                        <!-- FINAL PRICE -->
+
+                                        <h3 class="fw-bold mb-0 final-price"
+                                            th:classappend="${hasMembershipDiscount ? 'discounted-final-price' : ''}">
+
+                                            €<span th:text="${#numbers.formatDecimal(
+                                                totalAmount, 1, 2
+                                            )}">
+
+                                                10.00
+
+                                            </span>
+
+                                        </h3>
+
+                                    </div>
+
+                                </div>
+
+                                <p class="booking-note mt-3 mb-0"
+                                   th:if="${hasMembershipDiscount}">
+
+                                    Your membership eligibility and final
+                                    price will be checked again when
+                                    your reservation is created.
+
+                                </p>
+
+                            </div>
+
+                            <!-- RESERVATION NOTICE -->
+
+                            <div class="reservation-notice mt-4">
+
+                                <strong>
+
+                                    15-Minute Payment Window
+
+                                </strong>
+
+                                <div class="mt-1">
+
+                                    Once your booking is submitted,
+                                    you will have up to 15 minutes
+                                    to complete checkout, provided
+                                    the screening has not started.
+
+                                </div>
+
+                            </div>
+
+                            <p class="booking-note mt-4">
+
+                                Your booking and selected seats will
+                                be saved with a pending status.
+
+                                Payment is not collected at this stage.
+                                This is not a confirmed ticket.
+
+                            </p>
+
+                            <p class="booking-note"
+                               th:if="${authenticatedBooking}">
+
+                                Your booking will appear in your
+                                customer account under My Bookings.
+
+                            </p>
+
+                            <p class="booking-note"
+                               th:unless="${authenticatedBooking}">
+
+                                Guest booking access depends on your
+                                current browser session. Keep this
+                                session active until checkout is complete.
+
+                            </p>
+
+                            <!-- SUBMIT BOOKING -->
+
+                            <button type="submit"
+                                    id="submitButton"
+                                    class="btn btn-danger w-100 mt-3 py-3 fw-bold">
+
+                                Continue to Payment
+
+                            </button>
+
+                            <div class="text-center mt-3">
+
+                                <small class="booking-note">
+
+                                    Your booking total is calculated
+                                    securely by our system.
+
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     FOOTER
+     ========================================== -->
+
+<footer class="footer">
+
+    <div class="container text-center">
+
+        &copy; 2026 Film Centre.
+        All rights reserved.
+
+    </div>
+
+</footer>
+
+<!-- ==========================================
+     PREVENT ACCIDENTAL DOUBLE SUBMISSION
+     ========================================== -->
+
+<script>
+
+    const bookingForm =
+        document.getElementById("bookingForm");
+
+    const submitButton =
+        document.getElementById("submitButton");
+
+    bookingForm.addEventListener("submit", function () {
+
+        submitButton.disabled = true;
+
+        submitButton.textContent =
+            "Creating Your Booking...";
+
+    });
+
+    // Restore button when returning using browser back
+
+    window.addEventListener("pageshow", function () {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent =
+            "Continue to Payment";
+
+    });
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

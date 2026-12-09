@@ -1,0 +1,1215 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Booking Details | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #0d1016;
+            color: #f5f5f5;
+        }
+
+        .booking-card {
+            background: #191c26;
+            border: 1px solid #343846;
+            border-radius: 18px;
+            padding: 35px;
+            color: white;
+        }
+
+        .booking-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #343846;
+        }
+
+        .detail-label {
+            color: #aeb4c2;
+        }
+
+        .detail-value {
+            text-align: right;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .seat-badge {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            border-radius: 8px;
+            padding: 8px 13px;
+            margin: 4px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .seat-inactive {
+            background: #343846;
+            color: #a5aab5;
+            text-decoration: line-through;
+        }
+
+        .booking-status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: rgba(217, 119, 6, 0.15);
+            color: #fbbf24;
+        }
+
+        .status-confirmed {
+            background: rgba(22, 163, 74, 0.15);
+            color: #4ade80;
+        }
+
+        .status-cancelled {
+            background: rgba(220, 38, 38, 0.15);
+            color: #f87171;
+        }
+
+        .status-expired {
+            background: #343846;
+            color: #d1d5db;
+        }
+
+        .booking-total {
+            background: #11141c;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 25px;
+        }
+
+        .cancelled-message,
+        .expired-message,
+        .info-message,
+        .pending-message,
+        .confirmed-message,
+        .account-box,
+        .guest-box {
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .cancelled-message {
+            background: rgba(220, 38, 38, 0.08);
+            border: 1px solid #7f1d1d;
+            color: #fca5a5;
+        }
+
+        .expired-message {
+            background: #282b35;
+            border: 1px solid #596071;
+            color: #d1d5db;
+        }
+
+        .info-message {
+            background: #11141c;
+            border: 1px solid #343846;
+            color: #cbd5e1;
+        }
+
+        .pending-message {
+            background: rgba(217, 119, 6, 0.08);
+            border: 1px solid #854d0e;
+            color: #fde68a;
+        }
+
+        .confirmed-message {
+            background: rgba(22, 163, 74, 0.08);
+            border: 1px solid #166534;
+            color: #86efac;
+        }
+
+        .status-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            font-size: 40px;
+            margin: 0 auto 20px;
+        }
+
+        .icon-pending {
+            background: #392b18;
+            color: #fbbf24;
+        }
+
+        .icon-confirmed {
+            background: #163b2b;
+            color: #4ade80;
+        }
+
+        .icon-cancelled {
+            background: #451a1a;
+            color: #f87171;
+        }
+
+        .icon-expired {
+            background: #343846;
+            color: #d1d5db;
+        }
+
+        .account-box {
+            background: #14251f;
+            border: 1px solid #245b3b;
+        }
+
+        .guest-box {
+            background: #11141c;
+            border: 1px solid #343846;
+        }
+
+        .account-heading {
+            color: #86efac;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .guest-heading {
+            color: #fbbf24;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .muted-text {
+            color: #aeb4c2;
+        }
+
+        .deadline-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        @media (max-width: 576px) {
+
+            .booking-card {
+                padding: 20px;
+            }
+
+            .booking-detail {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .detail-value {
+                text-align: left;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     NAVIGATION
+     ========================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a class="btn btn-outline-light"
+               th:if="${isCustomer}"
+               th:href="@{/account/bookings}">
+
+                My Bookings
+
+            </a>
+
+            <a class="btn btn-danger"
+               th:href="@{/venues}">
+
+                Explore Venues
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ==========================================
+     BOOKING STATUS CALCULATION
+     ========================================== -->
+
+<main th:with="
+    currentTime=${#temporals.createNow()},
+    expiryDeadline=${booking.expiryTime != null
+        ? booking.expiryTime
+        : booking.bookingDate.plusMinutes(15)},
+    checkoutDeadline=${expiryDeadline.isBefore(
+        booking.eventSession.startTime)
+        ? expiryDeadline
+        : booking.eventSession.startTime},
+    isPending=${booking.bookingStatus == 'PENDING'},
+    isConfirmed=${booking.bookingStatus == 'CONFIRMED'},
+    isCancelled=${booking.bookingStatus == 'CANCELLED'},
+    isExpired=${booking.bookingStatus == 'EXPIRED'
+        or (isPending and !checkoutDeadline.isAfter(currentTime))},
+    canPay=${isPending and !isExpired and !hasInvoice},
+    inactiveBooking=${isCancelled or isExpired}">
+
+    <!-- ======================================
+         BOOKING HEADER
+         ====================================== -->
+
+    <section class="venues-header">
+
+        <div class="container text-center">
+
+            <!-- PENDING BOOKING -->
+
+            <div th:if="${isPending and !isExpired}">
+
+                <div class="status-icon icon-pending">
+
+                    &#9203;
+
+                </div>
+
+                <span class="eyebrow">
+
+                    PAYMENT PENDING
+
+                </span>
+
+                <h1 class="fw-bold mt-3">
+
+                    Booking <span class="accent">Received!</span>
+
+                </h1>
+
+                <p class="venues-subtitle mx-auto">
+
+                    Your booking request has been saved.
+                    Complete checkout to confirm your reservation.
+
+                </p>
+
+            </div>
+
+            <!-- CONFIRMED BOOKING -->
+
+            <div th:if="${isConfirmed}">
+
+                <div class="status-icon icon-confirmed">
+
+                    &#10003;
+
+                </div>
+
+                <span class="eyebrow">
+
+                    BOOKING CONFIRMED
+
+                </span>
+
+                <h1 class="fw-bold mt-3">
+
+                    Booking <span class="accent">Confirmed!</span>
+
+                </h1>
+
+                <p class="venues-subtitle mx-auto">
+
+                    Your reservation has been confirmed.
+
+                </p>
+
+            </div>
+
+            <!-- CANCELLED BOOKING -->
+
+            <div th:if="${isCancelled}">
+
+                <div class="status-icon icon-cancelled">
+
+                    &#10005;
+
+                </div>
+
+                <span class="eyebrow">
+
+                    BOOKING CANCELLED
+
+                </span>
+
+                <h1 class="fw-bold mt-3">
+
+                    Booking <span class="accent">Cancelled</span>
+
+                </h1>
+
+                <p class="venues-subtitle mx-auto">
+
+                    This booking is no longer active.
+
+                </p>
+
+            </div>
+
+            <!-- EXPIRED BOOKING -->
+
+            <div th:if="${isExpired}">
+
+                <div class="status-icon icon-expired">
+
+                    &#9200;
+
+                </div>
+
+                <span class="eyebrow">
+
+                    BOOKING EXPIRED
+
+                </span>
+
+                <h1 class="fw-bold mt-3">
+
+                    Booking <span class="accent">Expired</span>
+
+                </h1>
+
+                <p class="venues-subtitle mx-auto">
+
+                    The checkout deadline has passed.
+                    Please make a new booking.
+
+                </p>
+
+            </div>
+
+            <!-- FALLBACK HEADER -->
+
+            <div th:if="${!isPending and !isConfirmed
+                and !isCancelled and !isExpired}">
+
+                <h1 class="fw-bold mt-3">
+
+                    Booking Details
+
+                </h1>
+
+                <p class="venues-subtitle mx-auto">
+
+                    Review your booking information below.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ======================================
+         BOOKING SUMMARY
+         ====================================== -->
+
+    <section class="section-padding">
+
+        <div class="container">
+
+            <div class="row justify-content-center">
+
+                <div class="col-lg-8">
+
+                    <div class="booking-card">
+
+                        <h3 class="fw-bold mb-4">
+
+                            Booking Summary
+
+                        </h3>
+
+                        <!-- BOOKING REFERENCE -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Booking Reference
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${'#' + booking.bookingId}">
+
+                                #1
+
+                            </span>
+
+                        </div>
+
+                        <!-- CUSTOMER NAME -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Customer
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${booking.customer.firstName
+                                      + ' ' + booking.customer.lastName}">
+
+                                Customer Name
+
+                            </span>
+
+                        </div>
+
+                        <!-- CUSTOMER EMAIL -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Email
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${booking.customer.email}">
+
+                                Customer Email
+
+                            </span>
+
+                        </div>
+
+                        <!-- BOOKING TYPE -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Booking Type
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:if="${isCustomer}"
+                                  style="color: #86efac;">
+
+                                Customer Account
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:unless="${isCustomer}"
+                                  style="color: #fbbf24;">
+
+                                Guest Booking
+
+                            </span>
+
+                        </div>
+
+                        <!-- SCREENING -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Screening
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${booking.eventSession.title}">
+
+                                Film Screening
+
+                            </span>
+
+                        </div>
+
+                        <!-- VENUE -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Venue
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${booking.eventSession.room.venue.name}">
+
+                                Film Centre
+
+                            </span>
+
+                        </div>
+
+                        <!-- VENUE ADDRESS -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Venue Address
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${booking.eventSession.room.venue.address}">
+
+                                Venue Address
+
+                            </span>
+
+                        </div>
+
+                        <!-- CINEMA ROOM -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Cinema Room
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${booking.eventSession.room.name}">
+
+                                Cinema Hall
+
+                            </span>
+
+                        </div>
+
+                        <!-- SCREENING DATE AND TIME -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Date and Time
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${#temporals.format(
+                                      booking.eventSession.startTime,
+                                      'dd MMM yyyy - HH:mm')}">
+
+                                Screening Date
+
+                            </span>
+
+                        </div>
+
+                        <!-- SCREENING END TIME -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Screening End Time
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${#temporals.format(
+                                      booking.eventSession.endTime,
+                                      'dd MMM yyyy - HH:mm')}">
+
+                                Screening End Time
+
+                            </span>
+
+                        </div>
+
+                        <!-- BOOKING DATE -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Booking Date
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${#temporals.format(
+                                      booking.bookingDate,
+                                      'dd MMM yyyy - HH:mm')}">
+
+                                Booking Date
+
+                            </span>
+
+                        </div>
+
+                        <!-- NUMBER OF TICKETS -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Number of Tickets
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${booking.numberOfTickets}">
+
+                                1
+
+                            </span>
+
+                        </div>
+
+                        <!-- ==================================
+                             SELECTED SEATS
+                             ================================== -->
+
+                        <div class="mt-4 mb-4">
+
+                            <h5 class="fw-bold mb-3"
+                                th:text="${inactiveBooking
+                                    ? 'Previously Selected Seats'
+                                    : 'Your Selected Seats'}">
+
+                                Your Selected Seats
+
+                            </h5>
+
+                            <div th:if="${seatLabels != null
+                                and !seatLabels.isEmpty()}">
+
+                                <span class="seat-badge"
+                                      th:each="seatLabel : ${seatLabels}"
+                                      th:classappend="${inactiveBooking
+                                          ? 'seat-inactive' : ''}"
+                                      th:text="${seatLabel}">
+
+                                    A1
+
+                                </span>
+
+                            </div>
+
+                            <p class="muted-text"
+                               th:if="${seatLabels == null
+                                   or seatLabels.isEmpty()}">
+
+                                No individual seats were assigned
+                                to this booking.
+
+                            </p>
+
+                            <p class="muted-text mt-3"
+                               th:if="${isCancelled
+                                   or booking.bookingStatus == 'EXPIRED'}">
+
+                                These seats are no longer reserved
+                                under this booking.
+
+                            </p>
+
+                            <p class="muted-text mt-3"
+                               th:if="${isPending and isExpired}">
+
+                                The checkout deadline has passed.
+                                Your seat hold is awaiting automatic release.
+
+                            </p>
+
+                        </div>
+
+                        <!-- ==================================
+                             BOOKING STATUS
+                             ================================== -->
+
+                        <div class="booking-detail">
+
+                            <span class="detail-label">
+
+                                Booking Status
+
+                            </span>
+
+                            <span class="booking-status"
+                                  th:classappend="${isExpired
+                                      ? 'status-expired'
+                                      : (isConfirmed
+                                      ? 'status-confirmed'
+                                      : (isCancelled
+                                      ? 'status-cancelled'
+                                      : 'status-pending'))}"
+                                  th:text="${isExpired
+                                      ? 'EXPIRED'
+                                      : booking.bookingStatus}">
+
+                                PENDING
+
+                            </span>
+
+                        </div>
+
+                        <!-- CHECKOUT DEADLINE -->
+
+                        <div class="booking-detail"
+                             th:if="${isPending or isExpired}">
+
+                            <span class="detail-label">
+
+                                Checkout Deadline
+
+                            </span>
+
+                            <span class="detail-value"
+                                  th:text="${#temporals.format(
+                                      checkoutDeadline,
+                                      'dd MMM yyyy - HH:mm:ss')}">
+
+                                Checkout Deadline
+
+                            </span>
+
+                        </div>
+
+                        <!-- TOTAL AMOUNT -->
+
+                        <div class="booking-total">
+
+                            <p class="muted-text mb-2"
+                               th:text="${inactiveBooking
+                                   ? 'Original Booking Amount'
+                                   : 'Total Booking Amount'}">
+
+                                Total Booking Amount
+
+                            </p>
+
+                            <h2 class="fw-bold mb-0"
+                                th:text="${'€' + #numbers.formatDecimal(
+                                    booking.totalAmount, 1, 2)}">
+
+                                €10.00
+
+                            </h2>
+
+                        </div>
+
+                        <!-- ==================================
+                             PENDING PAYMENT MESSAGE
+                             ================================== -->
+
+                        <div class="pending-message"
+                             th:if="${isPending and !isExpired}">
+
+                            <h5 class="fw-bold">
+
+                                Payment Pending
+
+                            </h5>
+
+                            <p class="mb-3">
+
+                                Your selected seats are temporarily
+                                reserved while you complete checkout.
+
+                            </p>
+
+                            <small>
+
+                                Complete your booking before:
+
+                            </small>
+
+                            <div class="deadline-value mt-2 mb-3"
+                                 th:text="${#temporals.format(
+                                     checkoutDeadline,
+                                     'dd MMM yyyy - HH:mm:ss')}">
+
+                                Checkout Deadline
+
+                            </div>
+
+                            <p class="mb-0">
+
+                                This booking is not yet a valid
+                                cinema ticket.
+
+                            </p>
+
+                        </div>
+
+                        <!-- ==================================
+                             CONFIRMED BOOKING MESSAGE
+                             ================================== -->
+
+                        <div class="confirmed-message"
+                             th:if="${isConfirmed}">
+
+                            <h5 class="fw-bold">
+
+                                Booking Confirmed
+
+                            </h5>
+
+                            <p class="mb-0">
+
+                                Your reservation has been confirmed.
+                                Please retain your booking reference
+                                and view your invoice for payment
+                                and admission information.
+
+                            </p>
+
+                        </div>
+
+                        <!-- ==================================
+                             CANCELLED BOOKING MESSAGE
+                             ================================== -->
+
+                        <div class="cancelled-message"
+                             th:if="${isCancelled}">
+
+                            <h5 class="fw-bold">
+
+                                Booking Cancelled
+
+                            </h5>
+
+                            <p class="mb-2">
+
+                                Your booking has been cancelled,
+                                and its reserved seats have been
+                                released.
+
+                            </p>
+
+                            <p class="mb-0">
+
+                                This booking is no longer valid
+                                for admission.
+
+                            </p>
+
+                        </div>
+
+                        <!-- ==================================
+                             EXPIRED BOOKING MESSAGE
+                             ================================== -->
+
+                        <div class="expired-message"
+                             th:if="${isExpired}">
+
+                            <h5 class="fw-bold">
+
+                                Booking Expired
+
+                            </h5>
+
+                            <p class="mb-2">
+
+                                Your checkout was not completed
+                                before the reservation deadline.
+
+                            </p>
+
+                            <p class="mb-2">
+
+                                Payment is no longer available
+                                for this booking.
+
+                            </p>
+
+                            <p class="mb-0">
+
+                                Please select another screening
+                                or make a new booking, subject
+                                to seat availability.
+
+                            </p>
+
+                        </div>
+
+                        <!-- ==================================
+                             REGISTERED CUSTOMER INFORMATION
+                             ================================== -->
+
+                        <div class="account-box"
+                             th:if="${isCustomer}">
+
+                            <div class="account-heading">
+
+                                ✓ CUSTOMER ACCOUNT
+
+                            </div>
+
+                            <h5 class="fw-bold mt-3">
+
+                                Booking Linked to Your Account
+
+                            </h5>
+
+                            <p class="muted-text mb-3">
+
+                                This booking is available in your
+                                personal booking history.
+
+                                You can view your booking status,
+                                invoices and applicable cancellation
+                                information from your account.
+
+                            </p>
+
+                            <a class="btn btn-outline-light"
+                               th:href="@{/account/bookings}">
+
+                                View My Bookings
+
+                            </a>
+
+                        </div>
+
+                        <!-- ==================================
+                             GUEST BOOKING INFORMATION
+                             ================================== -->
+
+                        <div class="guest-box"
+                             th:unless="${isCustomer}">
+
+                            <div class="guest-heading">
+
+                                GUEST BOOKING
+
+                            </div>
+
+                            <h5 class="fw-bold mt-3">
+
+                                Keep Your Booking Reference
+
+                            </h5>
+
+                            <p class="muted-text mb-2">
+
+                                You have made this booking
+                                without a registered account.
+
+                            </p>
+
+                            <p class="muted-text mb-2">
+
+                                Save your invoice after completing
+                                checkout, if applicable.
+
+                            </p>
+
+                            <p class="muted-text mb-0">
+
+                                Online access depends on your
+                                authorised browser session.
+
+                                Your booking reference and email
+                                alone cannot restore lost access.
+
+                            </p>
+
+                        </div>
+
+                        <!-- ==================================
+                             ACTION BUTTONS
+                             ================================== -->
+
+                        <div class="row g-3 mt-4">
+
+                            <!-- PROCEED TO PAYMENT -->
+
+                            <div class="col-12"
+                                 th:if="${canPay}">
+
+                                <a class="btn btn-danger w-100 py-3 fw-bold"
+                                   th:href="@{/payments/{id}
+                                       (id=${booking.bookingId})}">
+
+                                    Proceed to Payment
+
+                                </a>
+
+                            </div>
+
+                            <!-- VIEW INVOICE -->
+
+                            <div class="col-12"
+                                 th:if="${hasInvoice}">
+
+                                <a class="btn btn-danger w-100 py-3 fw-bold"
+                                   th:href="@{/invoices/{id}
+                                       (id=${booking.bookingId})}">
+
+                                    View Booking Invoice
+
+                                </a>
+
+                            </div>
+
+                            <!-- MAKE A NEW BOOKING -->
+
+                            <div class="col-12"
+                                 th:if="${inactiveBooking}">
+
+                                <a class="btn btn-danger w-100 py-3 fw-bold"
+                                   th:href="@{/movies}">
+
+                                    Make a New Booking
+
+                                </a>
+
+                            </div>
+
+                            <!-- MY BOOKINGS -->
+
+                            <div class="col-md-6"
+                                 th:if="${isCustomer}">
+
+                                <a class="btn btn-outline-light w-100 py-3"
+                                   th:href="@{/account/bookings}">
+
+                                    Back to My Bookings
+
+                                </a>
+
+                            </div>
+
+                            <!-- CUSTOMER DASHBOARD -->
+
+                            <div class="col-md-6"
+                                 th:if="${isCustomer}">
+
+                                <a class="btn btn-outline-light w-100 py-3"
+                                   th:href="@{/account/dashboard}">
+
+                                    Customer Dashboard
+
+                                </a>
+
+                            </div>
+
+                            <!-- EXPLORE MORE SCREENINGS -->
+
+                            <div class="col-md-6">
+
+                                <a class="btn btn-outline-light w-100 py-3"
+                                   th:href="@{/venues}">
+
+                                    Explore More Film Centres
+
+                                </a>
+
+                            </div>
+
+                            <!-- BROWSE MOVIES -->
+
+                            <div class="col-md-6">
+
+                                <a class="btn btn-outline-light w-100 py-3"
+                                   th:href="@{/movies}">
+
+                                    Browse Movies
+
+                                </a>
+
+                            </div>
+
+                            <!-- RETURN TO HOMEPAGE -->
+
+                            <div class="col-12">
+
+                                <a class="btn btn-outline-light w-100 py-3"
+                                   th:href="@{/}">
+
+                                    Return to Homepage
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- ==========================================
+     FOOTER
+     ========================================== -->
+
+<footer class="footer">
+
+    <div class="container text-center">
+
+        &copy; 2026 Film Centre.
+        All rights reserved.
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

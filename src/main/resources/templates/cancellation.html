@@ -1,0 +1,1006 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Cancel Booking | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #10131b;
+            color: white;
+        }
+
+        .cancellation-section {
+            padding: 60px 0;
+        }
+
+        .cancellation-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 16px;
+            padding: 30px;
+            height: 100%;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 16px 0;
+            border-bottom: 1px solid #343846;
+        }
+
+        .detail-label {
+            color: #aeb4c2;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .seat-badge {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            margin: 4px;
+            font-weight: 700;
+        }
+
+        .form-control,
+        .form-select {
+            background: #11151e;
+            border: 1px solid #343846;
+            color: white;
+            padding: 13px;
+            border-radius: 8px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background: #11151e;
+            color: white;
+            border-color: #dc2626;
+            box-shadow: none;
+        }
+
+        .form-control::placeholder {
+            color: #9298a5;
+        }
+
+        .warning-box {
+            background: #35251b;
+            border: 1px solid #785025;
+            color: #fbbf24;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .refund-box {
+            background: #12161f;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 25px;
+        }
+
+        .cancel-button {
+            background: #dc2626;
+            border: none;
+            color: white;
+            padding: 15px;
+            width: 100%;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .cancel-button:hover {
+            background: #b91c1c;
+        }
+
+        .cancel-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .back-button {
+            display: block;
+            text-align: center;
+            border: 1px solid #596071;
+            border-radius: 10px;
+            color: white;
+            padding: 14px;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+
+        .back-button:hover {
+            background: #343846;
+            color: white;
+        }
+
+        .status-confirmed {
+            color: #4ade80;
+            font-weight: 700;
+        }
+
+        .refund-amount {
+            color: #4ade80;
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .section-description {
+            color: #aeb4c2;
+        }
+
+        .form-check-input:checked {
+            background-color: #dc2626;
+            border-color: #dc2626;
+        }
+
+        /* ACCOUNT VERIFICATION */
+
+        .account-box {
+            background: rgba(22, 101, 52, 0.10);
+            border: 1px solid #166534;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .account-heading {
+            color: #86efac;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .account-email {
+            color: #e5e7eb;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .guest-box {
+            background: #12161f;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .guest-heading {
+            color: #fbbf24;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .security-note {
+            color: #aeb4c2;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 768px) {
+
+            .cancellation-section {
+                padding: 35px 0;
+            }
+
+            .cancellation-card {
+                padding: 20px;
+            }
+
+            .detail-row {
+                gap: 12px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     NAVIGATION
+     ========================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a class="btn btn-outline-light"
+               th:if="${authenticatedBooking}"
+               th:href="@{/account/bookings}">
+
+                My Bookings
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{/movies}">
+
+                Browse Movies
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ==========================================
+     CANCELLATION SECTION
+     ========================================== -->
+
+<section class="cancellation-section">
+
+    <div class="container">
+
+        <div class="mb-5">
+
+            <span class="eyebrow">
+
+                MANAGE YOUR BOOKING
+
+            </span>
+
+            <h1 class="fw-bold mt-3">
+
+                Cancel Your Booking
+
+            </h1>
+
+            <p class="section-description">
+
+                Review your booking details and confirm
+                your cancellation request.
+
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- ==================================
+                 BOOKING SUMMARY
+                 ================================== -->
+
+            <div class="col-lg-6">
+
+                <div class="cancellation-card">
+
+                    <h3 class="fw-bold mb-4">
+
+                        Booking Summary
+
+                    </h3>
+
+                    <!-- BOOKING REFERENCE -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Booking Reference
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:text="${'#' + booking.bookingId}">
+
+                            #12
+
+                        </span>
+
+                    </div>
+
+                    <!-- SCREENING -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Screening
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:text="${booking.eventSession.title}">
+
+                            Movie Title
+
+                        </span>
+
+                    </div>
+
+                    <!-- VENUE -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Venue
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:text="${booking.eventSession.room.venue.name}">
+
+                            Film Centre
+
+                        </span>
+
+                    </div>
+
+                    <!-- CINEMA ROOM -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Cinema Room
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:text="${booking.eventSession.room.name}">
+
+                            Main Cinema Hall
+
+                        </span>
+
+                    </div>
+
+                    <!-- SCREENING DATE -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Screening Date
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:text="${#temporals.format(
+                                  booking.eventSession.startTime,
+                                  'dd MMM yyyy')}">
+
+                            05 Dec 2026
+
+                        </span>
+
+                    </div>
+
+                    <!-- START TIME -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Start Time
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:text="${#temporals.format(
+                                  booking.eventSession.startTime,
+                                  'HH:mm')}">
+
+                            18:00
+
+                        </span>
+
+                    </div>
+
+                    <!-- CUSTOMER -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Customer
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:text="${booking.customer.firstName
+                                  + ' ' + booking.customer.lastName}">
+
+                            Customer Name
+
+                        </span>
+
+                    </div>
+
+                    <!-- BOOKING TYPE -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Booking Type
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:if="${authenticatedBooking}"
+                              style="color: #86efac;">
+
+                            Customer Account
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:unless="${authenticatedBooking}"
+                              style="color: #fbbf24;">
+
+                            Guest Booking
+
+                        </span>
+
+                    </div>
+
+                    <!-- NUMBER OF TICKETS -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Number of Tickets
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:text="${booking.numberOfTickets}">
+
+                            2
+
+                        </span>
+
+                    </div>
+
+                    <!-- BOOKING STATUS -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Booking Status
+
+                        </span>
+
+                        <span class="status-confirmed"
+                              th:text="${booking.bookingStatus}">
+
+                            CONFIRMED
+
+                        </span>
+
+                    </div>
+
+                    <!-- INVOICE STATUS -->
+
+                    <div class="detail-row">
+
+                        <span class="detail-label">
+
+                            Invoice Status
+
+                        </span>
+
+                        <span class="detail-value"
+                              th:text="${invoice.paymentStatus}">
+
+                            PAID
+
+                        </span>
+
+                    </div>
+
+                    <!-- ==================================
+                         SELECTED SEATS
+                         ================================== -->
+
+                    <div class="mt-4">
+
+                        <h5 class="fw-bold">
+
+                            Your Reserved Seats
+
+                        </h5>
+
+                        <span class="seat-badge"
+                              th:each="seatLabel : ${seatLabels}"
+                              th:text="${seatLabel}">
+
+                            B6
+
+                        </span>
+
+                        <p class="security-note mt-3 mb-0">
+
+                            These seats will become available
+                            for other customers once your
+                            cancellation is completed.
+
+                        </p>
+
+                    </div>
+
+                    <!-- ==================================
+                         PAID BOOKING
+                         ================================== -->
+
+                    <div class="refund-box"
+                         th:if="${invoice.paymentStatus == 'PAID'}">
+
+                        <p class="section-description mb-2">
+
+                            Expected Simulated Refund
+
+                        </p>
+
+                        <div class="refund-amount"
+                             th:text="${'€' + #numbers.formatDecimal(
+                                 booking.totalAmount, 1, 2)}">
+
+                            €20.00
+
+                        </div>
+
+                        <p class="section-description mt-2 mb-0">
+
+                            A full simulated refund will be
+                            processed if cancellation succeeds.
+
+                        </p>
+
+                    </div>
+
+                    <!-- ==================================
+                         UNPAID BOOKING
+                         ================================== -->
+
+                    <div class="refund-box"
+                         th:if="${invoice.paymentStatus == 'UNPAID'}">
+
+                        <h5 class="fw-bold">
+
+                            No Refund Required
+
+                        </h5>
+
+                        <p class="section-description mb-0">
+
+                            Your outstanding payment will be
+                            cancelled along with your booking.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ==================================
+                 CANCELLATION FORM
+                 ================================== -->
+
+            <div class="col-lg-6">
+
+                <div class="cancellation-card">
+
+                    <h3 class="fw-bold mb-4">
+
+                        Confirm Cancellation
+
+                    </h3>
+
+                    <!-- WARNING NOTICE -->
+
+                    <div class="warning-box">
+
+                        <strong>Important Notice</strong>
+
+                        <p class="mt-2 mb-0">
+
+                            Cancelling your booking will release
+                            your reserved seats. This action
+                            cannot be reversed.
+
+                        </p>
+
+                    </div>
+
+                    <!-- ==================================
+                         REGISTERED CUSTOMER
+                         ================================== -->
+
+                    <div class="account-box"
+                         th:if="${authenticatedBooking}">
+
+                        <div class="account-heading">
+
+                            ✓ SIGNED-IN CUSTOMER
+
+                        </div>
+
+                        <h5 class="fw-bold mt-3">
+
+                            Booking Ownership Confirmed
+
+                        </h5>
+
+                        <p class="section-description mb-2">
+
+                            This booking belongs to your
+                            authenticated Film Centre account.
+
+                        </p>
+
+                        <div class="account-email"
+                             th:text="${booking.customer.email}">
+
+                            customer@example.com
+
+                        </div>
+
+                        <p class="security-note mt-3 mb-0">
+
+                            You do not need to enter your
+                            email address again.
+
+                            Your cancellation and any applicable
+                            refund details will be available
+                            in your booking history.
+
+                        </p>
+
+                    </div>
+
+                    <!-- ==================================
+                         GUEST CUSTOMER
+                         ================================== -->
+
+                    <div class="guest-box"
+                         th:unless="${authenticatedBooking}">
+
+                        <div class="guest-heading">
+
+                            GUEST BOOKING
+
+                        </div>
+
+                        <h5 class="fw-bold mt-3">
+
+                            Confirm Your Booking Details
+
+                        </h5>
+
+                        <p class="security-note mb-0">
+
+                            Your original booking session
+                            and matching email address are
+                            required to complete cancellation.
+
+                        </p>
+
+                    </div>
+
+                    <!-- ==================================
+                         SUBMISSION FORM
+                         ================================== -->
+
+                    <form th:action="@{/cancellations/process}"
+                          method="post"
+                          id="cancellationForm">
+
+                        <!-- BOOKING ID -->
+
+                        <input type="hidden"
+                               name="bookingId"
+                               th:value="${booking.bookingId}">
+
+                        <!-- ==================================
+                             EMAIL FOR GUEST CUSTOMERS ONLY
+                             ================================== -->
+
+                        <div class="mb-4"
+                             th:unless="${authenticatedBooking}">
+
+                            <label for="email"
+                                   class="form-label fw-semibold">
+
+                                Customer Email Address
+
+                            </label>
+
+                            <input type="email"
+                                   class="form-control"
+                                   id="email"
+                                   name="email"
+                                   maxlength="254"
+                                   autocomplete="email"
+                                   placeholder="Enter your booking email"
+                                   required>
+
+                            <small class="section-description">
+
+                                Enter the same email address
+                                used when making your booking.
+
+                            </small>
+
+                        </div>
+
+                        <!-- ==================================
+                             CANCELLATION REASON
+                             ================================== -->
+
+                        <div class="mb-4">
+
+                            <label for="reason"
+                                   class="form-label fw-semibold">
+
+                                Reason for Cancellation
+
+                            </label>
+
+                            <select class="form-select"
+                                    id="reason"
+                                    name="reason"
+                                    required>
+
+                                <option value="">
+
+                                    Select a reason
+
+                                </option>
+
+                                <option value="Change of plans">
+
+                                    Change of plans
+
+                                </option>
+
+                                <option value="Unable to attend">
+
+                                    Unable to attend
+
+                                </option>
+
+                                <option value="Incorrect booking">
+
+                                    Incorrect booking
+
+                                </option>
+
+                                <option value="Personal reasons">
+
+                                    Personal reasons
+
+                                </option>
+
+                                <option value="Booked another screening">
+
+                                    Booked another screening
+
+                                </option>
+
+                                <option value="Other">
+
+                                    Other
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- ==================================
+                             CONFIRMATION CHECKBOX
+                             ================================== -->
+
+                        <div class="form-check mb-4">
+
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   id="confirmCancellation"
+                                   required>
+
+                            <label class="form-check-label"
+                                   for="confirmCancellation">
+
+                                I understand that my booking
+                                will be cancelled and my reserved
+                                seats will be released.
+
+                            </label>
+
+                        </div>
+
+                        <!-- ==================================
+                             REFUND INFORMATION
+                             ================================== -->
+
+                        <div class="refund-box mb-4"
+                             th:if="${invoice.paymentStatus == 'PAID'}">
+
+                            <h6 class="fw-bold">
+
+                                Refund Information
+
+                            </h6>
+
+                            <p class="security-note mb-0">
+
+                                Your eligible card payment
+                                will be marked as refunded
+                                after successful cancellation.
+
+                                This is a simulated refund.
+
+                            </p>
+
+                        </div>
+
+                        <div class="refund-box mb-4"
+                             th:if="${invoice.paymentStatus == 'UNPAID'}">
+
+                            <h6 class="fw-bold">
+
+                                Outstanding Payment
+
+                            </h6>
+
+                            <p class="security-note mb-0">
+
+                                Your Pay at Venue payment
+                                will be cancelled.
+
+                                No refund is required because
+                                payment has not been collected.
+
+                            </p>
+
+                        </div>
+
+                        <!-- ==================================
+                             CONFIRM CANCELLATION
+                             ================================== -->
+
+                        <button type="submit"
+                                class="cancel-button"
+                                id="cancelButton">
+
+                            Confirm Booking Cancellation
+
+                        </button>
+
+                        <!-- KEEP BOOKING -->
+
+                        <a class="back-button"
+                           th:href="@{/invoices/{id}(id=${booking.bookingId})}">
+
+                            Keep My Booking
+
+                        </a>
+
+                        <!-- CUSTOMER ACCOUNT -->
+
+                        <a class="back-button"
+                           th:if="${authenticatedBooking}"
+                           th:href="@{/account/bookings}">
+
+                            Back to My Bookings
+
+                        </a>
+
+                    </form>
+
+                    <!-- DEMONSTRATION NOTICE -->
+
+                    <p class="section-description small mt-4 mb-0">
+
+                        This is an educational demonstration system.
+
+                        All refunds are simulated.
+                        No real money is transferred.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     FOOTER
+     ========================================== -->
+
+<footer class="footer">
+
+    <div class="container text-center">
+
+        &copy; 2026 Film Centre.
+        All rights reserved.
+
+    </div>
+
+</footer>
+
+<!-- ==========================================
+     PREVENT ACCIDENTAL DOUBLE SUBMISSION
+     ========================================== -->
+
+<script>
+
+    const cancellationForm =
+        document.getElementById("cancellationForm");
+
+    const cancelButton =
+        document.getElementById("cancelButton");
+
+    cancellationForm.addEventListener("submit", function () {
+
+        cancelButton.disabled = true;
+
+        cancelButton.textContent =
+            "Processing Cancellation...";
+
+    });
+
+    window.addEventListener("pageshow", function () {
+
+        cancelButton.disabled = false;
+
+        cancelButton.textContent =
+            "Confirm Booking Cancellation";
+
+    });
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

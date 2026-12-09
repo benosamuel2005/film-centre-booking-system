@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Membership Payment | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .accent {
+            color: #dc2626;
+        }
+
+        .payment-page {
+            padding: 45px 0 70px;
+            min-height: 85vh;
+        }
+
+        .muted-text {
+            color: #aeb4c2;
+            line-height: 1.7;
+        }
+
+        .back-link {
+            color: #aeb4c2;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+        }
+
+        .eyebrow {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .checkout-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px;
+            margin: 25px 0;
+        }
+
+        .checkout-step {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #aeb4c2;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #343846;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .checkout-step.completed {
+            color: #4ade80;
+        }
+
+        .checkout-step.completed .step-number {
+            background: #166534;
+        }
+
+        .checkout-step.active {
+            color: #f87171;
+        }
+
+        .checkout-step.active .step-number {
+            background: #dc2626;
+        }
+
+        .step-line {
+            height: 1px;
+            background: #343846;
+            flex-grow: 1;
+        }
+
+        .countdown-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            background: rgba(234,179,8,0.07);
+            border: 1px solid rgba(234,179,8,0.35);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 30px;
+        }
+
+        .countdown-icon {
+            font-size: 35px;
+        }
+
+        .countdown-title {
+            color: #fde68a;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .countdown {
+            color: #fbbf24;
+            font-size: 42px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .countdown.urgent {
+            color: #f87171;
+        }
+
+        .countdown.expired {
+            font-size: 25px;
+            color: #f87171;
+        }
+
+        .payment-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .card-heading {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .payment-option {
+            display: block;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .payment-option input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .payment-option-content {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: #242936;
+            border: 2px solid #343846;
+            border-radius: 12px;
+            padding: 22px;
+            transition: 0.2s;
+        }
+
+        .payment-option input:checked
+        + .payment-option-content {
+            border-color: #dc2626;
+            background: rgba(220,38,38,0.08);
+        }
+
+        .payment-option input:focus-visible
+        + .payment-option-content {
+            outline: 2px solid #ffffff;
+            outline-offset: 3px;
+        }
+
+        .payment-icon {
+            font-size: 32px;
+        }
+
+        .membership-header {
+            background: radial-gradient(
+                    ellipse at top right,
+                    #3a1720,
+                    #242936 70%
+            );
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .membership-type {
+            display: inline-block;
+            background: rgba(220,38,38,0.12);
+            color: #f87171;
+            border-radius: 6px;
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .venue-type {
+            color: #fbbf24;
+            background: rgba(234,179,8,0.12);
+        }
+
+        .membership-name {
+            font-size: 26px;
+            font-weight: 800;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .information-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 14px 0;
+            border-bottom: 1px solid #343846;
+            font-size: 14px;
+        }
+
+        .information-row span:first-child {
+            color: #aeb4c2;
+        }
+
+        .information-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+            min-width: 0;
+        }
+
+        .pending-status {
+            color: #fbbf24;
+            background: rgba(234,179,8,0.12);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .total-section {
+            background: #242936;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px;
+            margin: 22px 0;
+        }
+
+        .total-price {
+            font-size: 38px;
+            font-weight: 800;
+        }
+
+        .payment-button {
+            width: 100%;
+            padding: 15px;
+            font-weight: 700;
+            border-radius: 9px;
+        }
+
+        .payment-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .notice {
+            background: rgba(234,179,8,0.08);
+            border: 1px solid rgba(234,179,8,0.3);
+            border-radius: 10px;
+            padding: 16px;
+            color: #fde68a;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .information-notice {
+            background: rgba(59,130,246,0.08);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 10px;
+            padding: 16px;
+            color: #bfdbfe;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .summary-panel {
+            position: sticky;
+            top: 25px;
+        }
+
+        .cancel-link {
+            color: #f87171;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .cancel-link:hover {
+            color: #ffffff;
+        }
+
+        .footer {
+            border-top: 1px solid #343846;
+        }
+
+        @media (max-width: 991px) {
+            .summary-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .payment-page {
+                padding-top: 25px;
+            }
+
+            .payment-card {
+                padding: 20px;
+            }
+
+            .checkout-steps {
+                padding: 15px;
+                gap: 8px;
+            }
+
+            .checkout-step {
+                flex-direction: column;
+                text-align: center;
+                font-size: 11px;
+            }
+
+            .step-line {
+                display: none;
+            }
+
+            .countdown-panel {
+                padding: 18px;
+            }
+
+            .countdown {
+                font-size: 32px;
+            }
+
+            .countdown-icon {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+            FILM<span class="accent">CENTRE</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-3">
+
+            <span class="muted-text d-none d-md-inline">
+                🔒 Membership Payment
+            </span>
+
+            <a class="btn btn-outline-light btn-sm"
+               th:href="@{/memberships/my-memberships}">
+                My Memberships
+            </a>
+
+        </div>
+
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+
+<main class="payment-page">
+
+    <div class="container">
+
+        <a class="back-link"
+           th:href="@{/memberships/subscription/{id}(id=${subscriptionId})}">
+            ← Back to Membership Details
+        </a>
+
+        <!-- CHECKOUT PROGRESS -->
+
+        <div class="checkout-steps">
+
+            <div class="checkout-step completed">
+                <span class="step-number">✓</span>
+                <span>Select Plan</span>
+            </div>
+
+            <div class="step-line"></div>
+
+            <div class="checkout-step completed">
+                <span class="step-number">✓</span>
+                <span>Checkout</span>
+            </div>
+
+            <div class="step-line"></div>
+
+            <div class="checkout-step active">
+                <span class="step-number">3</span>
+                <span>Payment</span>
+            </div>
+
+            <div class="step-line"></div>
+
+            <div class="checkout-step">
+                <span class="step-number">4</span>
+                <span>Confirmation</span>
+            </div>
+
+        </div>
+
+        <!-- PAGE HEADER -->
+
+        <div class="mb-4">
+
+            <span class="eyebrow">
+                MEMBERSHIP PAYMENT
+            </span>
+
+            <h1 class="fw-bold mt-2">
+                Complete Your Payment
+            </h1>
+
+            <p class="muted-text">
+                Select a payment method to activate
+                your Film Centre membership.
+            </p>
+
+        </div>
+
+        <!-- NOTIFICATIONS -->
+
+        <div class="alert alert-success"
+             th:if="${successMessage != null}"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="alert alert-danger"
+             th:if="${errorMessage != null}"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- PAYMENT COUNTDOWN -->
+
+        <section class="countdown-panel">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="countdown-icon">⏱️</div>
+
+                <div>
+
+                    <div class="countdown-title">
+                        Payment Window
+                    </div>
+
+                    <small class="muted-text"
+                           id="countdownMessage">
+                        Complete payment before
+                        your reservation expires.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="countdown"
+                 id="paymentCountdown"
+                 th:attr="data-remaining-seconds=${remainingSeconds}">
+                --:--
+            </div>
+
+        </section>
+
+        <!-- EXPIRED PAYMENT MESSAGE -->
+
+        <div class="alert alert-danger d-none"
+             id="expiredMessage"
+             role="alert">
+
+            <h5>Payment Window Expired</h5>
+
+            <p>
+                Your pending membership payment window
+                has expired. Return to your membership
+                details to check its current status.
+            </p>
+
+            <a class="btn btn-outline-danger"
+               th:href="@{/memberships/subscription/{id}(id=${subscriptionId})}">
+                View Membership Status
+            </a>
+
+        </div>
+
+        <!-- PAYMENT CONTENT -->
+
+        <div class="row g-4">
+
+            <!-- LEFT COLUMN -->
+
+            <div class="col-lg-7">
+
+                <!-- CUSTOMER INFORMATION -->
+
+                <section class="payment-card">
+
+                    <h3 class="card-heading">
+                        Customer Information
+                    </h3>
+
+                    <div class="information-row">
+
+                        <span>Account email</span>
+
+                        <strong th:text="${customer.email}">
+                            Customer email
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Subscription reference</span>
+
+                        <strong th:text="${'MEM-' + subscriptionId}">
+                            MEM-001
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Membership status</span>
+
+                        <span class="pending-status"
+                              th:text="${subscriptionStatus}">
+                            PENDING
+                        </span>
+
+                    </div>
+
+                </section>
+
+                <!-- PAYMENT METHOD -->
+
+                <section class="payment-card">
+
+                    <h3 class="card-heading">
+                        Select Payment Method
+                    </h3>
+
+                    <p class="muted-text">
+                        Choose one of the available
+                        simulated payment methods.
+                    </p>
+
+                    <!-- NO AVAILABLE METHODS -->
+
+                    <div class="notice"
+                         th:if="${#lists.isEmpty(paymentMethods)}">
+
+                        No payment methods are currently available.
+                        Please try again later.
+
+                    </div>
+
+                    <!-- PAYMENT FORM -->
+
+                    <form th:action="@{/memberships/payment/process}"
+                          method="post"
+                          id="paymentForm">
+
+                        <input type="hidden"
+                               name="subscriptionId"
+                               th:value="${subscriptionId}">
+
+                        <label class="payment-option"
+                               th:each="method : ${paymentMethods}">
+
+                            <input type="radio"
+                                   name="paymentMethodId"
+                                   th:value="${method.paymentMethodId}"
+                                   required>
+
+                            <div class="payment-option-content">
+
+                                <div class="payment-icon">
+                                    💳
+                                </div>
+
+                                <div>
+
+                                    <!-- CORRECTED PAYMENT METHOD NAME -->
+
+                                    <h6 class="fw-bold mb-1"
+                                        th:text="${method.name}">
+                                        Payment Method
+                                    </h6>
+
+                                    <small class="muted-text">
+                                        Simulated card payment
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </label>
+
+                    </form>
+
+                    <div class="information-notice mt-3">
+
+                        🔒 Your payment method selection
+                        is used only for this demonstration.
+                        No real card details are required.
+
+                    </div>
+
+                </section>
+
+                <!-- PAYMENT INFORMATION -->
+
+                <section class="payment-card">
+
+                    <h3 class="card-heading">
+                        Important Payment Information
+                    </h3>
+
+                    <ul class="muted-text mb-0">
+
+                        <li class="mb-3">
+                            Membership activation requires
+                            successful payment.
+                        </li>
+
+                        <li class="mb-3">
+                            Membership payments must be completed
+                            within the allocated payment window.
+                        </li>
+
+                        <li class="mb-3">
+                            Pay at Venue is not available
+                            for membership purchases.
+                        </li>
+
+                        <li class="mb-3">
+                            Your membership dates will be
+                            finalised after successful payment.
+                        </li>
+
+                        <li class="mb-3">
+                            Automatic renewal is not available.
+                        </li>
+
+                        <li>
+                            This is a simulated payment system.
+                            No real financial transaction occurs.
+                        </li>
+
+                    </ul>
+
+                </section>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+
+            <div class="col-lg-5">
+
+                <div class="summary-panel">
+
+                    <section class="payment-card">
+
+                        <h3 class="card-heading">
+                            Payment Summary
+                        </h3>
+
+                        <div class="membership-header">
+
+                            <span class="membership-type"
+                                  th:classappend="${venueMembership ? 'venue-type' : ''}"
+                                  th:text="${membershipType + ' MEMBERSHIP'}">
+                                PLATFORM MEMBERSHIP
+                            </span>
+
+                            <h2 class="membership-name"
+                                th:text="${membershipName}">
+                                Membership Name
+                            </h2>
+
+                            <div style="color: #fbbf24;"
+                                 th:if="${venueMembership and venue != null}">
+
+                                📍 <span th:text="${venue.name}">
+                                    Venue Name
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Billing cycle</span>
+
+                            <strong th:text="${billingCycle == 'ANNUAL' ? 'Annual' : 'Monthly'}">
+                                Monthly
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Duration</span>
+
+                            <strong th:text="${billingCycle == 'ANNUAL' ? '12 months' : '1 month'}">
+                                1 month
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Renewal</span>
+
+                            <strong>Manual</strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Membership price</span>
+
+                            <strong>
+                                €<span th:text="${#numbers.formatDecimal(totalAmount, 1, 2)}">
+                                    0.00
+                                </span>
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Payment deadline</span>
+
+                            <strong th:text="${#temporals.format(expiryTime, 'dd MMM yyyy, HH:mm:ss')}">
+                                Payment deadline
+                            </strong>
+
+                        </div>
+
+                        <!-- TOTAL PAYABLE -->
+
+                        <div class="total-section">
+
+                            <span class="muted-text">
+                                Total Payable
+                            </span>
+
+                            <div class="total-price">
+
+                                €<span th:text="${#numbers.formatDecimal(totalAmount, 1, 2)}">
+                                    0.00
+                                </span>
+
+                            </div>
+
+                            <small class="muted-text">
+                                One-time simulated payment
+                            </small>
+
+                        </div>
+
+                        <!-- PAYMENT BUTTON -->
+
+                        <button type="submit"
+                                form="paymentForm"
+                                class="btn btn-danger payment-button"
+                                id="payButton"
+                                th:disabled="${!paymentAvailable or #lists.isEmpty(paymentMethods)}">
+
+                            Pay €<span th:text="${#numbers.formatDecimal(totalAmount, 1, 2)}">
+                                0.00
+                            </span>
+
+                        </button>
+
+                        <div class="notice mt-3">
+
+                            By continuing, you confirm
+                            the final membership price shown above.
+
+                            This payment is simulated.
+
+                        </div>
+
+                        <!-- CANCEL PENDING MEMBERSHIP -->
+
+                        <div class="text-center mt-4"
+                             th:if="${cancellationEligible}">
+
+                            <a class="cancel-link"
+                               th:href="@{/memberships/cancellation/{id}(id=${subscriptionId})}">
+                                Cancel Pending Membership
+                            </a>
+
+                        </div>
+
+                    </section>
+
+                    <a class="btn btn-outline-light w-100"
+                       th:href="@{/memberships/my-memberships}">
+                        View My Memberships
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <div class="container d-flex flex-wrap
+                justify-content-between gap-3">
+
+        <span class="fw-bold">
+            FILM<span class="accent">CENTRE</span>
+        </span>
+
+        <span>
+            &copy; 2026 Film Centre. All rights reserved.
+        </span>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<!-- PAYMENT COUNTDOWN AND VALIDATION -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const countdown =
+            document.getElementById("paymentCountdown");
+
+        const countdownMessage =
+            document.getElementById("countdownMessage");
+
+        const expiredMessage =
+            document.getElementById("expiredMessage");
+
+        const paymentForm =
+            document.getElementById("paymentForm");
+
+        const payButton =
+            document.getElementById("payButton");
+
+        const paymentMethods =
+            document.querySelectorAll(
+                'input[name="paymentMethodId"]'
+            );
+
+        const serverPaymentAvailable =
+            !payButton.disabled;
+
+        const initialSeconds =
+            Number(countdown.dataset.remainingSeconds);
+
+        const originalButtonText =
+            payButton.textContent.trim();
+
+        const deadline =
+            Date.now() +
+            Math.max(
+                0,
+                Number.isFinite(initialSeconds)
+                    ? initialSeconds
+                    : 0
+            ) * 1000;
+
+        let expired = false;
+
+        let submitting = false;
+
+        let timer = null;
+
+        // ENABLE PAYMENT ONLY WHEN VALID
+
+        function updatePaymentButton() {
+
+            const selectedMethod =
+                document.querySelector(
+                    'input[name="paymentMethodId"]:checked'
+                );
+
+            payButton.disabled =
+                !serverPaymentAvailable ||
+                expired ||
+                submitting ||
+                !selectedMethod;
+        }
+
+        // HANDLE PAYMENT EXPIRATION
+
+        function expirePayment() {
+
+            expired = true;
+
+            countdown.textContent = "Expired";
+
+            countdown.classList.add("expired");
+
+            countdownMessage.textContent =
+                "The payment window has ended.";
+
+            expiredMessage.classList.remove("d-none");
+
+            paymentMethods.forEach(function (method) {
+                method.disabled = true;
+            });
+
+            updatePaymentButton();
+
+            if (timer !== null) {
+                clearInterval(timer);
+            }
+        }
+
+        // UPDATE PAYMENT COUNTDOWN
+
+        function updateCountdown() {
+
+            const remainingSeconds =
+                Math.max(
+                    0,
+                    Math.ceil(
+                        (deadline - Date.now()) / 1000
+                    )
+                );
+
+            if (remainingSeconds <= 0) {
+
+                expirePayment();
+
+                return;
+            }
+
+            const minutes =
+                Math.floor(remainingSeconds / 60);
+
+            const seconds =
+                remainingSeconds % 60;
+
+            countdown.textContent =
+                String(minutes).padStart(2, "0")
+                + ":"
+                + String(seconds).padStart(2, "0");
+
+            if (remainingSeconds <= 60) {
+                countdown.classList.add("urgent");
+            }
+        }
+
+        // PAYMENT METHOD SELECTION
+
+        paymentMethods.forEach(function (method) {
+
+            method.addEventListener(
+                "change",
+                updatePaymentButton
+            );
+
+        });
+
+        // PREVENT INVALID OR DUPLICATE SUBMISSION
+
+        paymentForm.addEventListener(
+            "submit",
+            function (event) {
+
+                updateCountdown();
+
+                const selectedMethod =
+                    document.querySelector(
+                        'input[name="paymentMethodId"]:checked'
+                    );
+
+                if (
+                    expired ||
+                    submitting ||
+                    !serverPaymentAvailable ||
+                    !selectedMethod
+                ) {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                submitting = true;
+
+                payButton.textContent =
+                    "Processing Payment...";
+
+                updatePaymentButton();
+
+            }
+        );
+
+        // RESTORE BUTTON WHEN RETURNING TO PAGE
+
+        window.addEventListener(
+            "pageshow",
+            function () {
+
+                submitting = false;
+
+                payButton.textContent =
+                    originalButtonText;
+
+                updateCountdown();
+
+                updatePaymentButton();
+
+            }
+        );
+
+        // INITIALISE PAYMENT PAGE
+
+        updateCountdown();
+
+        updatePaymentButton();
+
+        if (!expired) {
+
+            timer = setInterval(
+                updateCountdown,
+                1000
+            );
+
+        }
+
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Studio Rentals | FILMCENTRE</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+
+  <style>
+
+    body {
+      background: #10131b;
+      color: #ffffff;
+    }
+
+    .navbar {
+      background: #0b0e14;
+      border-bottom: 1px solid #303541;
+    }
+
+    .navbar-brand {
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .studio-hero {
+      padding: 85px 0;
+      background: linear-gradient(
+              120deg,
+              #181c27,
+              #10131b,
+              #35151c
+      );
+      border-bottom: 1px solid #303541;
+    }
+
+    .hero-label {
+      color: #ef4444;
+      font-weight: 700;
+      letter-spacing: 3px;
+      font-size: 13px;
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 6vw, 58px);
+      font-weight: 800;
+    }
+
+    .muted-text {
+      color: #aeb4c2;
+    }
+
+    .filter-panel {
+      background: #191d27;
+      border: 1px solid #343846;
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: #10131b;
+      border: 1px solid #343846;
+      color: white;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background-color: #10131b;
+      color: white;
+      border-color: #dc2626;
+      box-shadow: none;
+    }
+
+    .form-control::placeholder {
+      color: #8c94a5;
+    }
+
+    .form-select {
+      color-scheme: dark;
+    }
+
+    .studio-card {
+      background: #191d27;
+      border: 1px solid #343846;
+      border-radius: 14px;
+      overflow: hidden;
+      height: 100%;
+      transition: transform 0.25s,
+      border-color 0.25s;
+    }
+
+    .studio-card:hover {
+      transform: translateY(-5px);
+      border-color: #dc2626;
+    }
+
+    .studio-image {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+    }
+
+    .image-placeholder {
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(
+              135deg,
+              #303541,
+              #191d27
+      );
+      color: #aeb4c2;
+      letter-spacing: 3px;
+      font-weight: 700;
+    }
+
+    .studio-content {
+      padding: 22px;
+    }
+
+    .studio-category {
+      color: #f87171;
+      background: rgba(220, 38, 38, 0.12);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .studio-information {
+      background: #10131b;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    .price-label {
+      font-size: 12px;
+      color: #aeb4c2;
+    }
+
+    .studio-price {
+      font-size: 23px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+
+    .empty-state {
+      background: #191d27;
+      border: 1px dashed #343846;
+      border-radius: 14px;
+      padding: 65px 20px;
+      text-align: center;
+    }
+
+    .feature-box {
+      height: 100%;
+      background: #191d27;
+      border: 1px solid #343846;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    footer {
+      background: #0b0e14;
+      border-top: 1px solid #303541;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+  <div class="container">
+
+    <a class="navbar-brand" th:href="@{/}">
+      FILM<span class="text-danger">CENTRE</span>
+    </a>
+
+    <button class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNav"
+            aria-controls="mainNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
+
+      <span class="navbar-toggler-icon"></span>
+
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+
+      <ul class="navbar-nav me-auto">
+
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/}">
+            Home
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/movies}">
+            Movies
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/venues}">
+            Explore Venues
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link active"
+             th:href="@{/studio-rentals}">
+            Studio Rentals
+          </a>
+        </li>
+
+      </ul>
+
+      <div class="d-flex gap-2"
+           th:if="${!loggedIn}">
+
+        <a class="btn btn-outline-light"
+           th:href="@{/login}">
+          Login
+        </a>
+
+        <a class="btn btn-danger"
+           th:href="@{/register}">
+          Register
+        </a>
+
+      </div>
+
+      <div class="dropdown" th:if="${loggedIn}">
+
+        <button class="btn btn-outline-light dropdown-toggle"
+                data-bs-toggle="dropdown">
+
+          My Account
+
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+
+          <li>
+                        <span class="dropdown-item-text"
+                              th:text="${currentUser}">
+                            Customer
+                        </span>
+          </li>
+
+          <li><hr class="dropdown-divider"></li>
+
+          <li th:if="${isCustomer}">
+            <a class="dropdown-item"
+               th:href="@{/account/dashboard}">
+              Dashboard
+            </a>
+          </li>
+
+          <li th:if="${isCustomer}">
+            <a class="dropdown-item"
+               th:href="@{/account/bookings}">
+              My Bookings
+            </a>
+          </li>
+
+          <li th:if="${isCustomer}">
+            <a class="dropdown-item"
+               th:href="@{/studio-rentals/my-rentals}">
+              My Studio Rentals
+            </a>
+          </li>
+
+          <li th:if="${isCustomer}">
+            <a class="dropdown-item"
+               th:href="@{/account/profile}">
+              My Profile
+            </a>
+          </li>
+
+          <li><hr class="dropdown-divider"></li>
+
+          <li>
+
+            <form th:action="@{/logout}"
+                  method="post">
+
+              <button type="submit"
+                      class="dropdown-item text-danger">
+                Logout
+              </button>
+
+            </form>
+
+          </li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</nav>
+
+<!-- HERO SECTION -->
+
+<section class="studio-hero">
+
+  <div class="container">
+
+    <p class="hero-label">
+      CREATE. PRODUCE. INSPIRE.
+    </p>
+
+    <h1 class="hero-title">
+      Professional
+      <span class="text-danger">Studio Rentals</span>
+    </h1>
+
+    <p class="muted-text fs-5 mt-3"
+       style="max-width: 720px;">
+
+      Discover creative spaces for filmmaking,
+      photography, recording, rehearsals and
+      professional production.
+
+    </p>
+
+    <div class="d-flex flex-wrap gap-3 mt-4">
+
+      <a href="#studioCatalogue"
+         class="btn btn-danger btn-lg">
+
+        Explore Studios
+
+      </a>
+
+      <a th:if="${isCustomer}"
+         th:href="@{/studio-rentals/my-rentals}"
+         class="btn btn-outline-light btn-lg">
+
+        My Rentals
+
+      </a>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- MAIN CONTENT -->
+
+<main class="container py-5" id="studioCatalogue">
+
+  <!-- SEARCH AND FILTERS -->
+
+  <div class="filter-panel mb-5">
+
+    <h4 class="fw-bold mb-4">
+      Find Your Perfect Studio
+    </h4>
+
+    <form th:action="@{/studio-rentals}" method="get">
+
+      <input type="hidden"
+             name="venueId"
+             th:value="${selectedVenueId}"
+             th:if="${selectedVenueId != null}">
+
+      <div class="row g-3 align-items-end">
+
+        <div class="col-lg-4 col-md-6">
+
+          <label class="form-label"
+                 for="search">
+            Search studios
+          </label>
+
+          <input type="text"
+                 id="search"
+                 name="search"
+                 class="form-control"
+                 placeholder="Studio name or location"
+                 th:value="${search}">
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+          <label class="form-label"
+                 for="studioType">
+            Studio type
+          </label>
+
+          <select class="form-select"
+                  id="studioType"
+                  name="studioType">
+
+            <option value="ALL">
+              All studio types
+            </option>
+
+            <option th:each="type : ${studioTypes}"
+                    th:value="${type}"
+                    th:text="${type}"
+                    th:selected="${type == selectedStudioType}">
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="col-lg-2 col-md-6">
+
+          <label class="form-label"
+                 for="capacity">
+            Minimum capacity
+          </label>
+
+          <input type="number"
+                 id="capacity"
+                 name="capacity"
+                 min="1"
+                 class="form-control"
+                 placeholder="People"
+                 th:value="${selectedCapacity}">
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+          <label class="form-label"
+                 for="maxPrice">
+            Max hourly price (€)
+          </label>
+
+          <input type="number"
+                 id="maxPrice"
+                 name="maxPrice"
+                 min="0"
+                 step="0.01"
+                 class="form-control"
+                 placeholder="Any price"
+                 th:value="${selectedMaxPrice}">
+
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+
+          <button class="btn btn-danger px-4"
+                  type="submit">
+            Search Studios
+          </button>
+
+          <a class="btn btn-outline-secondary"
+             th:href="@{/studio-rentals}">
+            Clear Filters
+          </a>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- STUDIO CATALOGUE HEADER -->
+
+  <div class="d-flex flex-wrap
+                justify-content-between
+                align-items-center mb-4">
+
+    <div>
+
+      <h2 class="fw-bold">
+        Explore Our Studios
+      </h2>
+
+      <p class="muted-text mb-0">
+
+        Find the right space for your next project.
+
+      </p>
+
+    </div>
+
+    <span class="muted-text"
+          th:text="${totalStudios + ' studios found'}">
+            0 studios found
+        </span>
+
+  </div>
+
+  <!-- STUDIO CARDS -->
+
+  <div class="row g-4">
+
+    <div class="col-xl-4 col-md-6"
+         th:each="studio : ${studios}">
+
+      <article class="studio-card d-flex flex-column">
+
+        <img th:if="${studio.imageUrl != null
+                            and !#strings.isEmpty(studio.imageUrl)}"
+             th:src="${studio.imageUrl}"
+             th:alt="${studio.name}"
+             class="studio-image"
+             loading="lazy"
+             onerror="this.style.display='none';this.nextElementSibling.classList.remove('d-none');">
+
+        <div class="image-placeholder"
+             th:classappend="${studio.imageUrl != null
+                         and !#strings.isEmpty(studio.imageUrl)
+                         ? 'd-none' : ''}">
+
+          FILMCENTRE STUDIO
+
+        </div>
+
+        <div class="studio-content d-flex flex-column flex-grow-1">
+
+          <div class="mb-3">
+
+                        <span class="studio-category"
+                              th:text="${studio.studioType != null
+                                  ? studio.studioType
+                                  : 'Production Studio'}">
+
+                            Studio Type
+
+                        </span>
+
+          </div>
+
+          <h4 class="fw-bold"
+              th:text="${studio.name}">
+            Studio Name
+          </h4>
+
+          <p class="muted-text"
+             th:text="${studio.location}">
+            Studio Location
+          </p>
+
+          <p class="muted-text"
+             th:text="${studio.description != null
+                           ? #strings.abbreviate(studio.description, 140)
+                           : 'Professional creative space available for rental.'}">
+
+            Studio description
+
+          </p>
+
+          <div class="studio-information mb-3">
+
+            <div class="d-flex justify-content-between">
+
+                            <span class="muted-text">
+                                Listed capacity
+                            </span>
+
+              <strong th:text="${studio.capacity + ' people'}">
+                20 people
+              </strong>
+
+            </div>
+
+            <div class="d-flex justify-content-between mt-2"
+                 th:if="${studio.floorArea != null}">
+
+                            <span class="muted-text">
+                                Floor area
+                            </span>
+
+              <strong th:text="${studio.floorArea + ' m²'}">
+                100 m²
+              </strong>
+
+            </div>
+
+          </div>
+
+          <div class="mb-4"
+               th:if="${studio.venue != null}">
+
+                        <span class="muted-text">
+                            Venue:
+                        </span>
+
+            <span th:text="${studio.venue.name}">
+                            Film Centre
+                        </span>
+
+          </div>
+
+          <!-- PRICING -->
+
+          <div class="row mb-4 mt-auto">
+
+            <div class="col-6">
+
+              <div class="price-label">
+                HOURLY RATE
+              </div>
+
+              <div class="studio-price"
+                   th:if="${studio.hourlyRate != null}"
+                   th:text="${'€' + #numbers.formatDecimal(
+                                     studio.hourlyRate, 1, 2)}">
+
+                €50.00
+
+              </div>
+
+              <span class="muted-text"
+                    th:if="${studio.hourlyRate == null}">
+                                Not available
+                            </span>
+
+            </div>
+
+            <div class="col-6">
+
+              <div class="price-label">
+                DAILY RATE
+              </div>
+
+              <div class="studio-price"
+                   th:if="${studio.dailyRate != null}"
+                   th:text="${'€' + #numbers.formatDecimal(
+                                     studio.dailyRate, 1, 2)}">
+
+                €350.00
+
+              </div>
+
+              <span class="muted-text"
+                    th:if="${studio.dailyRate == null}">
+                                Not available
+                            </span>
+
+            </div>
+
+          </div>
+
+          <a class="btn btn-danger w-100"
+             th:href="@{/studio-rentals/{id}(id=${studio.id})}">
+
+            View Studio &amp; Check Availability
+
+          </a>
+
+        </div>
+
+      </article>
+
+    </div>
+
+  </div>
+
+  <!-- EMPTY STATE -->
+
+  <div class="empty-state"
+       th:if="${#lists.isEmpty(studios)}">
+
+    <h3>No studios found</h3>
+
+    <p class="muted-text">
+
+      No studio listings match your current filters,
+      or studios have not yet been configured.
+
+    </p>
+
+    <a th:href="@{/studio-rentals}"
+       class="btn btn-danger">
+
+      View All Studios
+
+    </a>
+
+  </div>
+
+  <!-- RENTAL BENEFITS -->
+
+  <section class="mt-5 pt-4">
+
+    <h2 class="fw-bold text-center mb-4">
+      Why Rent With FILMCENTRE?
+    </h2>
+
+    <div class="row g-4">
+
+      <div class="col-md-4">
+
+        <div class="feature-box">
+
+          <h5 class="fw-bold text-danger">
+            Flexible Rental Options
+          </h5>
+
+          <p class="muted-text mb-0">
+
+            Choose hourly or full-day rentals
+            according to your production needs.
+
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="col-md-4">
+
+        <div class="feature-box">
+
+          <h5 class="fw-bold text-danger">
+            Professional Spaces
+          </h5>
+
+          <p class="muted-text mb-0">
+
+            Explore creative environments for
+            different types of productions.
+
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="col-md-4">
+
+        <div class="feature-box">
+
+          <h5 class="fw-bold text-danger">
+            Online Availability
+          </h5>
+
+          <p class="muted-text mb-0">
+
+            Check rental availability and
+            manage your studio reservations online.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="py-4 mt-5">
+
+  <div class="container text-center">
+
+    <h5 class="fw-bold">
+
+      FILM<span class="text-danger">CENTRE</span>
+
+    </h5>
+
+    <p class="muted-text mb-0">
+
+      Film Screenings | Studio Rentals |
+      Equipment Rentals | Memberships
+
+    </p>
+
+    <p class="muted-text small mt-3 mb-0">
+
+      &copy; 2026 FILMCENTRE. All rights reserved.
+
+    </p>
+
+  </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

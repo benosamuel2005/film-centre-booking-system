@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Explore Film Centres | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        /* ACCOUNT NAVIGATION */
+
+        .account-dropdown {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 8px;
+            min-width: 220px;
+        }
+
+        .account-dropdown .dropdown-item {
+            color: #d1d5db;
+            padding: 11px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .account-dropdown .dropdown-item:hover {
+            background: #292e3a;
+            color: #ffffff;
+        }
+
+        .account-dropdown .dropdown-divider {
+            border-color: #343846;
+        }
+
+        .account-dropdown .logout-item {
+            color: #f87171;
+        }
+
+        .account-dropdown .logout-item:hover {
+            background: rgba(220,38,38,0.15);
+            color: #f87171;
+        }
+
+        .account-heading {
+            color: #aeb4c2;
+            font-size: 12px;
+            padding: 8px 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .btn-login {
+            color: #ffffff;
+            border: 1px solid #dc2626;
+            border-radius: 8px;
+            padding: 9px 18px;
+        }
+
+        .btn-login:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .account-button {
+            border-radius: 8px;
+            padding: 9px 18px;
+        }
+
+        /* VENUE SEARCH */
+
+        .venue-search {
+            max-width: 650px;
+        }
+
+        .venue-search .form-control {
+            background: #191d27;
+            color: #ffffff;
+            border: 1px solid #414653;
+            border-radius: 10px;
+            padding: 15px 20px;
+        }
+
+        .venue-search .form-control::placeholder {
+            color: #aeb4c2;
+        }
+
+        .venue-search .form-control:focus {
+            background: #191d27;
+            color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220,38,38,0.15);
+        }
+
+        .venue-results-count {
+            color: #aeb4c2;
+            font-size: 14px;
+        }
+
+        /* VENUE PHOTOS */
+
+        .venue-card-image {
+            width: 100%;
+            height: 260px;
+            overflow: hidden;
+            position: relative;
+            background: #191d27;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .venue-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .venue-card:hover .venue-photo {
+            transform: scale(1.05);
+        }
+
+        .venue-image-icon {
+            font-size: 55px;
+        }
+
+        /* RESPONSIVE NAVIGATION */
+
+        @media (max-width: 991px) {
+
+            .navbar-nav {
+                padding-top: 15px;
+                padding-bottom: 15px;
+                gap: 10px;
+            }
+
+            .account-dropdown {
+                margin-top: 10px;
+            }
+
+            .account-button,
+            .btn-login {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 576px) {
+
+            .venue-card-image {
+                height: 220px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     MAIN NAVIGATION
+     ========================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <!-- MOBILE NAVIGATION -->
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse"
+             id="mainNav">
+
+            <div class="navbar-nav ms-auto
+                        align-items-lg-center gap-lg-3">
+
+                <a class="nav-link"
+                   th:href="@{/}">
+
+                    Home
+
+                </a>
+
+                <a class="nav-link"
+                   th:href="@{/movies}">
+
+                    Movies
+
+                </a>
+
+                <a class="nav-link active"
+                   th:href="@{/venues}"
+                   aria-current="page">
+
+                    Explore Venues
+
+                </a>
+
+                <a class="nav-link"
+                   th:href="@{/#about}">
+
+                    About
+
+                </a>
+
+                <!-- ==================================
+                     VISITOR NAVIGATION
+                     ================================== -->
+
+                <th:block th:unless="${loggedIn}">
+
+                    <a class="btn btn-login ms-lg-2"
+                       th:href="@{/login}">
+
+                        Login
+
+                    </a>
+
+                    <a class="btn btn-danger account-button"
+                       th:href="@{/register}">
+
+                        Register
+
+                    </a>
+
+                </th:block>
+
+                <!-- ==================================
+                     AUTHENTICATED ACCOUNT NAVIGATION
+                     ================================== -->
+
+                <div class="dropdown"
+                     th:if="${loggedIn}">
+
+                    <button class="btn btn-danger
+                                   dropdown-toggle account-button"
+                            type="button"
+                            id="accountDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+
+                        My Account
+
+                    </button>
+
+                    <ul class="dropdown-menu
+                               dropdown-menu-end
+                               account-dropdown"
+                        aria-labelledby="accountDropdown">
+
+                        <!-- ACCOUNT EMAIL -->
+
+                        <li>
+
+                            <div class="account-heading"
+                                 th:text="${currentUser}">
+
+                                Customer Email
+
+                            </div>
+
+                        </li>
+
+                        <li>
+
+                            <hr class="dropdown-divider">
+
+                        </li>
+
+                        <!-- CUSTOMER ACCOUNT LINKS -->
+
+                        <th:block th:if="${isCustomer}">
+
+                            <li>
+
+                                <a class="dropdown-item"
+                                   th:href="@{/account/dashboard}">
+
+                                    Dashboard
+
+                                </a>
+
+                            </li>
+
+                            <li>
+
+                                <a class="dropdown-item"
+                                   th:href="@{/account/bookings}">
+
+                                    My Bookings
+
+                                </a>
+
+                            </li>
+
+                            <li>
+
+                                <a class="dropdown-item"
+                                   th:href="@{/account/profile}">
+
+                                    My Profile
+
+                                </a>
+
+                            </li>
+
+                            <li>
+
+                                <hr class="dropdown-divider">
+
+                            </li>
+
+                        </th:block>
+
+                        <!-- SECURE LOGOUT -->
+
+                        <li>
+
+                            <form th:action="@{/logout}"
+                                  method="post"
+                                  class="m-0">
+
+                                <button type="submit"
+                                        class="dropdown-item logout-item">
+
+                                    Logout
+
+                                </button>
+
+                            </form>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ==========================================
+     PAGE HEADER
+     ========================================== -->
+
+<section class="venues-header">
+
+    <div class="container text-center">
+
+        <span class="eyebrow">
+
+            DISCOVER CREATIVE SPACES
+
+        </span>
+
+        <h1 class="fw-bold mt-3">
+
+            Explore <span class="accent">Film Centres</span>
+
+        </h1>
+
+        <p class="venues-subtitle mx-auto">
+
+            Find film centres, discover creative spaces,
+            and explore venues for your next experience.
+
+        </p>
+
+        <!-- SEARCH BAR -->
+
+        <div class="venue-search mx-auto mt-4">
+
+            <input type="search"
+                   id="venueSearch"
+                   class="form-control"
+                   placeholder="Search film centres by name or location..."
+                   aria-label="Search film centres">
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     VENUE LIST
+     ========================================== -->
+
+<section class="section-padding">
+
+    <div class="container">
+
+        <!-- VENUE RESULTS HEADER -->
+
+        <div class="d-flex flex-wrap
+                    justify-content-between
+                    align-items-center mb-4">
+
+            <h2 class="fw-bold">
+
+                Available Film Centres
+
+            </h2>
+
+            <span class="venue-results-count"
+                  id="venueResultsCount"
+                  aria-live="polite"
+                  th:text="${#lists.size(venues)} + ' Film Centres'">
+
+                0 Film Centres
+
+            </span>
+
+        </div>
+
+        <div class="row g-4"
+             id="venueGrid">
+
+            <!-- VENUES FROM POSTGRESQL -->
+
+            <div class="col-md-6 col-lg-4 venue-item"
+                 th:each="venue : ${venues}">
+
+                <div class="venue-card">
+
+                    <!-- ==================================
+                         VENUE IMAGE FROM DATABASE
+                         ================================== -->
+
+                    <div class="venue-card-image">
+
+                        <img th:if="${venue.imageUrl != null
+                                     and !#strings.isEmpty(venue.imageUrl)}"
+                             th:src="@{${venue.imageUrl}}"
+                             th:alt="${venue.name} + ' photo'"
+                             class="venue-photo"
+                             loading="lazy"
+                             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none');">
+
+                        <!-- FALLBACK ICON -->
+
+                        <span class="venue-image-icon"
+                              th:classappend="${venue.imageUrl != null
+                              and !#strings.isEmpty(venue.imageUrl)}
+                              ? 'd-none' : ''">
+
+                            🎬
+
+                        </span>
+
+                    </div>
+
+                    <!-- VENUE INFORMATION -->
+
+                    <div class="venue-card-body">
+
+                        <h3 class="venue-name"
+                            th:text="${venue.name}">
+
+                            Film Centre Name
+
+                        </h3>
+
+                        <p class="venue-location"
+                           th:text="${venue.address}">
+
+                            Venue Location
+
+                        </p>
+
+                        <span class="venue-category">
+
+                            Film Centre
+
+                        </span>
+
+                        <!-- VIEW VENUE DETAILS -->
+
+                        <div class="mt-4">
+
+                            <a th:href="@{/venues/{id}(id=${venue.venueId})}"
+                               class="btn btn-danger w-100">
+
+                                View Venue Details
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==================================
+             EMPTY DATABASE MESSAGE
+             ================================== -->
+
+        <div class="text-center py-5"
+             th:if="${#lists.isEmpty(venues)}">
+
+            <h3>
+
+                No Film Centres Available Yet
+
+            </h3>
+
+            <p class="text-secondary">
+
+                Once venues are added to the database,
+                they will appear here automatically.
+
+            </p>
+
+            <a class="btn btn-outline-light mt-3"
+               th:href="@{/}">
+
+                Back to Home
+
+            </a>
+
+        </div>
+
+        <!-- ==================================
+             NO SEARCH RESULTS
+             ================================== -->
+
+        <div class="text-center py-5 d-none"
+             id="noSearchResults">
+
+            <h3>
+
+                No Matching Film Centres
+
+            </h3>
+
+            <p class="text-secondary">
+
+                Try searching with another name
+                or location.
+
+            </p>
+
+            <button type="button"
+                    id="clearSearch"
+                    class="btn btn-outline-light mt-3">
+
+                Clear Search
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     FOOTER
+     ========================================== -->
+
+<footer class="footer">
+
+    <div class="container d-flex flex-wrap
+                justify-content-between gap-3">
+
+        <span class="fw-bold">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </span>
+
+        <span>
+
+            &copy; 2026 Film Centre.
+            All rights reserved.
+
+        </span>
+
+    </div>
+
+</footer>
+
+<!-- ==========================================
+     VENUE SEARCH FUNCTIONALITY
+     ========================================== -->
+
+<script>
+
+    const searchInput =
+        document.getElementById("venueSearch");
+
+    const venueItems =
+        document.querySelectorAll(".venue-item");
+
+    const noSearchResults =
+        document.getElementById("noSearchResults");
+
+    const venueResultsCount =
+        document.getElementById("venueResultsCount");
+
+    const clearSearch =
+        document.getElementById("clearSearch");
+
+    function filterVenues() {
+
+        const searchText =
+            searchInput.value.toLowerCase().trim();
+
+        let visibleCount = 0;
+
+        venueItems.forEach(function (item) {
+
+            const venueName =
+                item.querySelector(".venue-name")
+                    .textContent.toLowerCase();
+
+            const venueLocation =
+                item.querySelector(".venue-location")
+                    .textContent.toLowerCase();
+
+            const venueText =
+                venueName + " " + venueLocation;
+
+            const matches =
+                venueText.includes(searchText);
+
+            item.classList.toggle(
+                "d-none",
+                !matches
+            );
+
+            if (matches) {
+
+                visibleCount++;
+
+            }
+
+        });
+
+        noSearchResults.classList.toggle(
+            "d-none",
+            visibleCount > 0 || venueItems.length === 0
+        );
+
+        if (searchText === "") {
+
+            venueResultsCount.textContent =
+                venueItems.length + " Film Centres";
+
+        } else {
+
+            venueResultsCount.textContent =
+                visibleCount + " of " +
+                venueItems.length + " Film Centres";
+
+        }
+
+    }
+
+    searchInput.addEventListener(
+        "input",
+        filterVenues
+    );
+
+    clearSearch.addEventListener(
+        "click",
+        function () {
+
+            searchInput.value = "";
+
+            filterVenues();
+
+            searchInput.focus();
+
+        }
+    );
+
+    filterVenues();
+
+</script>
+
+<!-- BOOTSTRAP JAVASCRIPT -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Payment | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #0d1016;
+            color: #f5f5f5;
+        }
+
+        .payment-container {
+            max-width: 1100px;
+            margin: 60px auto;
+        }
+
+        .checkout-card {
+            background: #181c25;
+            border: 1px solid #303644;
+            border-radius: 18px;
+            padding: 30px;
+            height: 100%;
+        }
+
+        .checkout-subtitle {
+            color: #a5aab5;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 15px 0;
+            border-bottom: 1px solid #303644;
+        }
+
+        .summary-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .summary-label {
+            color: #a5aab5;
+        }
+
+        .seat-badge {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 4px;
+            font-weight: bold;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #11151d;
+            border: 1px solid #303644;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .payment-option:hover {
+            border-color: #dc2626;
+        }
+
+        .payment-option:has(input:checked) {
+            border-color: #dc2626;
+            background: #28191f;
+        }
+
+        .payment-option:has(input:disabled) {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .payment-option input {
+            accent-color: #dc2626;
+            width: 18px;
+            height: 18px;
+        }
+
+        .payment-icon {
+            font-size: 28px;
+        }
+
+        .payment-description {
+            color: #a5aab5;
+            font-size: 14px;
+        }
+
+        .total-box {
+            background: #11151d;
+            padding: 22px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .total-price {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .pay-button {
+            background: #dc2626;
+            border: none;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .pay-button:hover {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .pay-button:disabled {
+            background: #4b3035;
+            color: #a5aab5;
+            cursor: not-allowed;
+        }
+
+        .demo-notice {
+            background: #22252e;
+            border-radius: 10px;
+            padding: 15px;
+            color: #b5bac5;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+
+        /* CHECKOUT PROGRESS */
+
+        .checkout-progress {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .checkout-step {
+            background: #181c25;
+            border: 1px solid #303644;
+            border-radius: 8px;
+            padding: 10px 18px;
+            color: #a5aab5;
+            font-size: 14px;
+        }
+
+        .checkout-step.completed {
+            color: #4ade80;
+            border-color: #166534;
+        }
+
+        .checkout-step.active {
+            color: white;
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        /* BOOKING EXPIRY COUNTDOWN */
+
+        .timer-box {
+            background: #292319;
+            border: 1px solid #785a20;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .timer-label {
+            color: #fbbf24;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .timer-value {
+            color: #fbbf24;
+            font-size: 36px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+        }
+
+        .timer-description {
+            color: #d1c5a6;
+            font-size: 14px;
+        }
+
+        .timer-track {
+            height: 7px;
+            background: #4b402c;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 18px;
+        }
+
+        .timer-progress {
+            width: 100%;
+            height: 100%;
+            background: #fbbf24;
+            transition: width 1s linear;
+        }
+
+        .timer-box.urgent {
+            background: #321c22;
+            border-color: #dc2626;
+        }
+
+        .timer-box.urgent .timer-value,
+        .timer-box.urgent .timer-label {
+            color: #f87171;
+        }
+
+        .timer-box.urgent .timer-progress {
+            background: #dc2626;
+        }
+
+        /* ACCOUNT RECOGNITION */
+
+        .account-box {
+            background: #14251f;
+            border: 1px solid #245b3b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .account-heading {
+            color: #86efac;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .guest-box {
+            background: #11151d;
+            border: 1px solid #303644;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .guest-heading {
+            color: #fbbf24;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .account-email {
+            color: #e5e7eb;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .security-note {
+            color: #a5aab5;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* MEMBERSHIP DISCOUNT */
+
+        .membership-box {
+            background: #14251f;
+            border: 1px solid #166534;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .membership-heading {
+            color: #86efac;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .membership-description {
+            color: #a5aab5;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .membership-reference {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.10);
+            border: 1px solid #166534;
+            color: #86efac;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .discount-value {
+            color: #86efac;
+            font-weight: 700;
+        }
+
+        .membership-savings {
+            background: rgba(34, 197, 94, 0.08);
+            border-radius: 8px;
+            padding: 13px;
+            color: #86efac;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .original-price {
+            color: #a5aab5;
+            font-size: 17px;
+            text-decoration: line-through;
+        }
+
+        .discounted-price {
+            color: #86efac;
+        }
+
+        .pricing-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        /* EXPIRED CHECKOUT */
+
+        .expired-box {
+            background: #321c22;
+            border: 1px solid #7f1d1d;
+            color: #fca5a5;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .secondary-button {
+            display: block;
+            text-align: center;
+            color: white;
+            border: 1px solid #596071;
+            border-radius: 10px;
+            padding: 13px 20px;
+            text-decoration: none;
+            margin-top: 12px;
+        }
+
+        .secondary-button:hover {
+            background: #303644;
+            color: white;
+        }
+
+        .booking-button {
+            display: block;
+            background: #dc2626;
+            color: white;
+            text-align: center;
+            border-radius: 10px;
+            padding: 13px 20px;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .booking-button:hover {
+            background: #b91c1c;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+
+            .payment-container {
+                margin: 30px auto;
+            }
+
+            .checkout-card {
+                padding: 20px;
+            }
+
+            .timer-value {
+                font-size: 30px;
+            }
+
+            .checkout-step {
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+
+            .summary-row {
+                gap: 12px;
+            }
+
+            .membership-box {
+                padding: 15px;
+            }
+
+            .total-price {
+                font-size: 30px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     NAVIGATION
+     ========================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a class="btn btn-outline-light"
+               th:if="${authenticatedBooking}"
+               th:href="@{/account/bookings}">
+
+                My Bookings
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{/venues}">
+
+                Explore Venues
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ==========================================
+     PAYMENT SECTION
+     ========================================== -->
+
+<main class="container payment-container"
+      th:with="
+        currentTime=${#temporals.createNow()},
+        expiryDeadline=${booking.expiryTime != null
+            ? booking.expiryTime
+            : booking.bookingDate.plusMinutes(15)},
+        checkoutDeadline=${expiryDeadline.isBefore(
+            booking.eventSession.startTime)
+            ? expiryDeadline
+            : booking.eventSession.startTime},
+        checkoutAvailable=${booking.bookingStatus == 'PENDING'
+            and checkoutDeadline.isAfter(currentTime)}">
+
+    <!-- PAGE HEADING -->
+
+    <div class="text-center mb-4">
+
+        <span class="eyebrow">
+
+            FINAL STEP
+
+        </span>
+
+        <h1 class="fw-bold mt-3">
+
+            Complete Your Booking
+
+        </h1>
+
+        <p class="checkout-subtitle">
+
+            Review your booking and select a payment method.
+
+        </p>
+
+    </div>
+
+    <!-- ======================================
+         CHECKOUT PROGRESS
+         ====================================== -->
+
+    <div class="checkout-progress">
+
+        <div class="checkout-step completed">
+
+            ✓ Select Screening
+
+        </div>
+
+        <div class="checkout-step completed">
+
+            ✓ Select Seats
+
+        </div>
+
+        <div class="checkout-step completed">
+
+            ✓ Customer Details
+
+        </div>
+
+        <div class="checkout-step active">
+
+            4. Payment
+
+        </div>
+
+    </div>
+
+    <!-- ======================================
+         BOOKING COUNTDOWN
+         ====================================== -->
+
+    <div class="timer-box"
+         id="timerBox"
+         th:if="${checkoutAvailable}"
+         th:attr="
+            data-deadline=${checkoutDeadline},
+            data-server-now=${currentTime}">
+
+        <div class="d-flex flex-wrap
+                    justify-content-between
+                    align-items-center gap-3">
+
+            <div>
+
+                <div class="timer-label"
+                     id="timerLabel">
+
+                    SEAT RESERVATION TIMER
+
+                </div>
+
+                <h5 class="fw-bold mt-2">
+
+                    Complete your checkout before time runs out
+
+                </h5>
+
+                <p class="timer-description mb-0">
+
+                    Your selected seats are temporarily reserved.
+
+                    Complete your booking before the checkout
+                    deadline.
+
+                </p>
+
+            </div>
+
+            <div class="text-end">
+
+                <div class="timer-value"
+                     id="countdownTimer"
+                     role="timer"
+                     aria-label="Time remaining">
+
+                    --:--
+
+                </div>
+
+                <small class="timer-description">
+
+                    Time Remaining
+
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="timer-track">
+
+            <div class="timer-progress"
+                 id="timerProgress">
+
+            </div>
+
+        </div>
+
+        <div class="timer-description mt-3">
+
+            Checkout deadline:
+
+            <strong th:text="${#temporals.format(
+                checkoutDeadline,
+                'dd MMM yyyy, HH:mm:ss')}">
+
+                Deadline
+
+            </strong>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================
+         EXPIRED OR UNAVAILABLE CHECKOUT
+         ====================================== -->
+
+    <div class="expired-box"
+         id="expiredBox"
+         th:classappend="${checkoutAvailable ? 'd-none' : ''}"
+         role="alert">
+
+        <h4 class="fw-bold">
+
+            Checkout No Longer Available
+
+        </h4>
+
+        <p>
+
+            The payment window has expired, the screening
+            has started, or this booking is no longer pending.
+
+            Please return to your booking details or
+            select another screening.
+
+        </p>
+
+        <div class="d-flex flex-wrap gap-3">
+
+            <a class="booking-button"
+               th:href="@{/movies}">
+
+                Book Another Movie
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:if="${authenticatedBooking}"
+               th:href="@{/account/bookings}">
+
+                My Bookings
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{/bookings/confirmation/{id}
+                   (id=${booking.bookingId})}">
+
+                View Booking
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- ==================================
+             BOOKING SUMMARY
+             ================================== -->
+
+        <div class="col-lg-6">
+
+            <div class="checkout-card">
+
+                <h3 class="fw-bold mb-4">
+
+                    Booking Summary
+
+                </h3>
+
+                <!-- BOOKING REFERENCE -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Booking Reference
+
+                    </span>
+
+                    <strong th:text="${'#' + booking.bookingId}">
+
+                        #1
+
+                    </strong>
+
+                </div>
+
+                <!-- SCREENING -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Screening
+
+                    </span>
+
+                    <strong th:text="${booking.eventSession.title}">
+
+                        Film Title
+
+                    </strong>
+
+                </div>
+
+                <!-- VENUE -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Venue
+
+                    </span>
+
+                    <strong th:text="${booking.eventSession.room.venue.name}">
+
+                        Film Centre
+
+                    </strong>
+
+                </div>
+
+                <!-- CINEMA ROOM -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Cinema Room
+
+                    </span>
+
+                    <strong th:text="${booking.eventSession.room.name}">
+
+                        Main Cinema Hall
+
+                    </strong>
+
+                </div>
+
+                <!-- SCREENING DATE -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Date
+
+                    </span>
+
+                    <strong th:text="${#temporals.format(
+                        booking.eventSession.startTime,
+                        'dd MMM yyyy')}">
+
+                        Screening Date
+
+                    </strong>
+
+                </div>
+
+                <!-- SCREENING TIME -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Time
+
+                    </span>
+
+                    <strong th:text="${#temporals.format(
+                        booking.eventSession.startTime,
+                        'HH:mm')}">
+
+                        Screening Time
+
+                    </strong>
+
+                </div>
+
+                <!-- CUSTOMER -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Customer
+
+                    </span>
+
+                    <strong th:text="${booking.customer.firstName
+                        + ' ' + booking.customer.lastName}">
+
+                        Customer Name
+
+                    </strong>
+
+                </div>
+
+                <!-- CUSTOMER EMAIL -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Email Address
+
+                    </span>
+
+                    <strong th:text="${booking.customer.email}">
+
+                        customer@example.com
+
+                    </strong>
+
+                </div>
+
+                <!-- BOOKING TYPE -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Booking Type
+
+                    </span>
+
+                    <strong th:if="${authenticatedBooking}"
+                            style="color: #86efac;">
+
+                        Customer Account
+
+                    </strong>
+
+                    <strong th:unless="${authenticatedBooking}"
+                            style="color: #fbbf24;">
+
+                        Guest Booking
+
+                    </strong>
+
+                </div>
+
+                <!-- BOOKING STATUS -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Booking Status
+
+                    </span>
+
+                    <strong style="color: #fbbf24;"
+                            th:text="${booking.bookingStatus}">
+
+                        PENDING
+
+                    </strong>
+
+                </div>
+
+                <!-- NUMBER OF TICKETS -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Number of Tickets
+
+                    </span>
+
+                    <strong th:text="${booking.numberOfTickets}">
+
+                        2
+
+                    </strong>
+
+                </div>
+
+                <!-- ==================================
+                     SELECTED SEATS
+                     ================================== -->
+
+                <div class="mt-4">
+
+                    <h5 class="fw-bold">
+
+                        Your Selected Seats
+
+                    </h5>
+
+                    <span class="seat-badge"
+                          th:each="seatLabel : ${seatLabels}"
+                          th:text="${seatLabel}">
+
+                        A1
+
+                    </span>
+
+                </div>
+
+                <!-- ==================================
+                     MEMBERSHIP DISCOUNT
+                     ================================== -->
+
+                <div class="membership-box"
+                     th:if="${hasMembershipDiscount}">
+
+                    <div class="membership-heading">
+
+                        ✓ MEMBERSHIP DISCOUNT APPLIED
+
+                    </div>
+
+                    <h5 class="fw-bold mt-3">
+
+                        Cinema Membership Benefit
+
+                    </h5>
+
+                    <span class="membership-reference"
+                          th:if="${membershipSubscriptionId != null}">
+
+                        Membership Reference:
+
+                        <span th:text="${'MEM-' + membershipSubscriptionId}">
+
+                            MEM-2
+
+                        </span>
+
+                    </span>
+
+                    <p class="membership-description mt-3">
+
+                        Your eligible membership discount has
+                        been applied to this reservation.
+
+                        The discount is included in your final
+                        payable amount.
+
+                    </p>
+
+                    <!-- ORIGINAL AMOUNT -->
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+
+                            Original Booking Amount
+
+                        </span>
+
+                        <strong>
+
+                            €<span th:text="${#numbers.formatDecimal(
+                                originalAmount, 1, 2)}">
+
+                                20.00
+
+                            </span>
+
+                        </strong>
+
+                    </div>
+
+                    <!-- DISCOUNT PERCENTAGE -->
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+
+                            Cinema Discount
+
+                        </span>
+
+                        <strong class="discount-value">
+
+                            <span th:text="${#numbers.formatDecimal(
+                                discountPercentage, 1, 2)}">
+
+                                5.00
+
+                            </span>%
+
+                        </strong>
+
+                    </div>
+
+                    <!-- DISCOUNT AMOUNT -->
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+
+                            Membership Savings
+
+                        </span>
+
+                        <strong class="discount-value">
+
+                            −€<span th:text="${#numbers.formatDecimal(
+                                discountAmount, 1, 2)}">
+
+                                1.00
+
+                            </span>
+
+                        </strong>
+
+                    </div>
+
+                    <div class="membership-savings">
+
+                        You save
+
+                        €<span th:text="${#numbers.formatDecimal(
+                            discountAmount, 1, 2)}">
+
+                            1.00
+
+                        </span>
+
+                        on this booking!
+
+                    </div>
+
+                </div>
+
+                <!-- ==================================
+                     TOTAL BOOKING AMOUNT
+                     ================================== -->
+
+                <div class="total-box">
+
+                    <div class="summary-label">
+
+                        Total Booking Amount
+
+                    </div>
+
+                    <div class="original-price mt-2"
+                         th:if="${hasMembershipDiscount}">
+
+                        €<span th:text="${#numbers.formatDecimal(
+                            originalAmount, 1, 2)}">
+
+                            20.00
+
+                        </span>
+
+                    </div>
+
+                    <div class="total-price"
+                         th:classappend="${hasMembershipDiscount
+                             ? 'discounted-price' : ''}"
+                         th:text="${'€' + #numbers.formatDecimal(
+                             totalAmount, 1, 2)}">
+
+                        €19.00
+
+                    </div>
+
+                    <p class="security-note mb-0"
+                       th:if="${hasMembershipDiscount}">
+
+                        Including your membership discount.
+
+                    </p>
+
+                    <p class="security-note mb-0"
+                       th:unless="${hasMembershipDiscount}">
+
+                        Standard booking price.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==================================
+             PAYMENT METHODS
+             ================================== -->
+
+        <div class="col-lg-6">
+
+            <div class="checkout-card">
+
+                <h3 class="fw-bold mb-4">
+
+                    Payment Method
+
+                </h3>
+
+                <!-- ==================================
+                     REGISTERED CUSTOMER
+                     ================================== -->
+
+                <div class="account-box"
+                     th:if="${authenticatedBooking}">
+
+                    <div class="account-heading">
+
+                        ✓ SIGNED-IN CUSTOMER
+
+                    </div>
+
+                    <h5 class="fw-bold mt-3">
+
+                        Booking Linked to Your Account
+
+                    </h5>
+
+                    <div class="account-email"
+                         th:text="${booking.customer.email}">
+
+                        customer@example.com
+
+                    </div>
+
+                    <p class="security-note mt-3 mb-0">
+
+                        Your booking, payment information
+                        and invoice will be available in
+                        your personal booking history.
+
+                    </p>
+
+                </div>
+
+                <!-- ==================================
+                     GUEST CUSTOMER
+                     ================================== -->
+
+                <div class="guest-box"
+                     th:unless="${authenticatedBooking}">
+
+                    <div class="guest-heading">
+
+                        GUEST CHECKOUT
+
+                    </div>
+
+                    <h5 class="fw-bold mt-3">
+
+                        Continue as a Guest
+
+                    </h5>
+
+                    <p class="security-note mb-0">
+
+                        You can complete this booking without
+                        creating an account.
+
+                        Save your invoice after checkout and
+                        retain your authorised browser session
+                        to access your booking online.
+
+                    </p>
+
+                </div>
+
+                <p class="checkout-subtitle">
+
+                    Choose your preferred payment option.
+
+                </p>
+
+                <!-- ==================================
+                     PAYMENT FORM
+                     ================================== -->
+
+                <form th:action="@{/payments/process}"
+                      method="post"
+                      id="paymentForm"
+                      th:attr="
+                        data-checkout-available=${checkoutAvailable},
+                        data-payable-amount=${'€' + #numbers.formatDecimal(
+                            totalAmount, 1, 2)}">
+
+                    <!-- BOOKING ID -->
+
+                    <input type="hidden"
+                           name="bookingId"
+                           th:value="${booking.bookingId}">
+
+                    <!-- PAYMENT OPTIONS FROM DATABASE -->
+
+                    <label class="payment-option"
+                           th:each="method : ${paymentMethods}">
+
+                        <input type="radio"
+                               name="paymentMethodId"
+                               th:value="${method.paymentMethodId}"
+                               th:attr="data-method=${method.name}"
+                               th:disabled="${!checkoutAvailable}"
+                               required>
+
+                        <span class="payment-icon"
+                              th:text="${method.name == 'Pay at Venue'
+                                  ? '💶' : '💳'}">
+
+                            💳
+
+                        </span>
+
+                        <div>
+
+                            <div class="fw-bold"
+                                 th:text="${method.name}">
+
+                                Debit Card
+
+                            </div>
+
+                            <div class="payment-description"
+                                 th:text="${method.description}">
+
+                                Payment description
+
+                            </div>
+
+                        </div>
+
+                    </label>
+
+                    <!-- NO PAYMENT METHODS -->
+
+                    <div class="alert alert-warning"
+                         th:if="${#lists.isEmpty(paymentMethods)}">
+
+                        No payment methods are currently available.
+
+                    </div>
+
+                    <!-- ==================================
+                         PAYMENT TOTAL
+                         ================================== -->
+
+                    <div class="total-box mb-4">
+
+                        <h5 class="fw-bold mb-3">
+
+                            Payment Summary
+
+                        </h5>
+
+                        <!-- ORIGINAL PRICE -->
+
+                        <div class="pricing-row">
+
+                            <span class="summary-label">
+
+                                Original Amount
+
+                            </span>
+
+                            <strong>
+
+                                €<span th:text="${#numbers.formatDecimal(
+                                    originalAmount, 1, 2)}">
+
+                                    20.00
+
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                        <!-- MEMBERSHIP DISCOUNT -->
+
+                        <div class="pricing-row"
+                             th:if="${hasMembershipDiscount}">
+
+                            <span class="summary-label">
+
+                                Membership Discount
+
+                                (<span th:text="${#numbers.formatDecimal(
+                                    discountPercentage, 1, 2)}">
+
+                                    5.00
+
+                                </span>%)
+
+                            </span>
+
+                            <strong class="discount-value">
+
+                                −€<span th:text="${#numbers.formatDecimal(
+                                    discountAmount, 1, 2)}">
+
+                                    1.00
+
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                        <hr style="border-color: #303644;">
+
+                        <!-- FINAL AMOUNT -->
+
+                        <div class="summary-label">
+
+                            Total Payable
+
+                        </div>
+
+                        <div class="total-price"
+                             th:classappend="${hasMembershipDiscount
+                                 ? 'discounted-price' : ''}"
+                             th:text="${'€' + #numbers.formatDecimal(
+                                 totalAmount, 1, 2)}">
+
+                            €19.00
+
+                        </div>
+
+                        <div class="membership-savings"
+                             th:if="${hasMembershipDiscount}">
+
+                            ✓ Membership discount included
+
+                        </div>
+
+                        <p class="security-note mt-3 mb-0"
+                           th:if="${hasMembershipDiscount}">
+
+                            Your membership eligibility will
+                            be checked again before the
+                            booking is confirmed.
+
+                        </p>
+
+                        <p class="security-note mt-2 mb-0"
+                           id="paymentExplanation">
+
+                            Select a payment method to continue.
+
+                        </p>
+
+                    </div>
+
+                    <!-- PAYMENT BUTTON -->
+
+                    <button type="submit"
+                            id="paymentButton"
+                            class="pay-button"
+                            disabled>
+
+                        Select a Payment Method
+
+                    </button>
+
+                    <noscript>
+
+                        <p class="text-warning mt-3">
+
+                            Please enable JavaScript to use
+                            the checkout countdown and payment form.
+
+                        </p>
+
+                    </noscript>
+
+                    <!-- ==================================
+                         DEMONSTRATION NOTICE
+                         ================================== -->
+
+                    <div class="demo-notice">
+
+                        <strong>
+
+                            Demonstration Payment System
+
+                        </strong>
+
+                        <p class="mb-0 mt-2">
+
+                            Debit and credit card payments
+                            are simulated for educational purposes.
+
+                            No real money or card details
+                            are collected.
+
+                        </p>
+
+                        <p class="mb-0 mt-2">
+
+                            If you select Pay at Venue,
+                            your reservation will be confirmed
+                            with payment outstanding.
+
+                        </p>
+
+                        <p class="mb-0 mt-2"
+                           th:if="${hasMembershipDiscount}">
+
+                            Your membership discount is included
+                            in the displayed amount for either
+                            payment option.
+
+                        </p>
+
+                    </div>
+
+                </form>
+
+                <!-- ==================================
+                     ADDITIONAL NAVIGATION
+                     ================================== -->
+
+                <a class="secondary-button"
+                   th:if="${authenticatedBooking}"
+                   th:href="@{/account/bookings}">
+
+                    Return to My Bookings
+
+                </a>
+
+                <a class="secondary-button"
+                   th:href="@{/bookings/confirmation/{id}
+                       (id=${booking.bookingId})}">
+
+                    View Booking Details
+
+                </a>
+
+                <a class="secondary-button"
+                   th:href="@{/movies}">
+
+                    Continue Browsing Movies
+
+                </a>
+
+                <p class="security-note mt-3 mb-0">
+
+                    Leaving this page does not immediately
+                    cancel your pending booking.
+
+                    You may return before the checkout
+                    deadline, subject to booking availability.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- ==========================================
+     FOOTER
+     ========================================== -->
+
+<footer class="footer">
+
+    <div class="container text-center">
+
+        &copy; 2026 Film Centre.
+        All rights reserved.
+
+    </div>
+
+</footer>
+
+<!-- ==========================================
+     PAYMENT AND COUNTDOWN JAVASCRIPT
+     ========================================== -->
+
+<script>
+
+    const paymentForm =
+        document.getElementById("paymentForm");
+
+    const paymentButton =
+        document.getElementById("paymentButton");
+
+    const paymentExplanation =
+        document.getElementById("paymentExplanation");
+
+    const paymentOptions =
+        document.querySelectorAll(
+            'input[name="paymentMethodId"]'
+        );
+
+    const timerBox =
+        document.getElementById("timerBox");
+
+    const countdownTimer =
+        document.getElementById("countdownTimer");
+
+    const timerProgress =
+        document.getElementById("timerProgress");
+
+    const timerLabel =
+        document.getElementById("timerLabel");
+
+    const expiredBox =
+        document.getElementById("expiredBox");
+
+    // Display-only amount from the server.
+    // The backend controls the actual payment amount.
+
+    const payableAmount =
+        paymentForm.dataset.payableAmount || "";
+
+    let checkoutExpired =
+        paymentForm.dataset.checkoutAvailable !== "true";
+
+    let submitting = false;
+
+    let countdownInterval = null;
+
+    let remainingAtLoad = 0;
+
+    const pageLoadedAt = Date.now();
+
+    // Convert server-local date and time to a comparable
+    // numeric value without relying on the browser timezone.
+
+    function parseServerTime(value) {
+
+        if (!value) {
+
+            return NaN;
+
+        }
+
+        const normalised = value.replace(
+            /(\.\d{3})\d+/,
+            "$1"
+        );
+
+        return Date.parse(normalised + "Z");
+
+    }
+
+    // ======================================
+    // CHECKOUT EXPIRY
+    // ======================================
+
+    function getRemainingTime() {
+
+        const elapsed = Math.max(
+            0,
+            Date.now() - pageLoadedAt
+        );
+
+        return Math.max(
+            0,
+            remainingAtLoad - elapsed
+        );
+
+    }
+
+    function expireCheckout() {
+
+        checkoutExpired = true;
+
+        if (countdownInterval !== null) {
+
+            clearInterval(countdownInterval);
+
+        }
+
+        if (countdownTimer) {
+
+            countdownTimer.textContent = "00:00";
+
+        }
+
+        if (timerProgress) {
+
+            timerProgress.style.width = "0%";
+
+        }
+
+        if (timerBox) {
+
+            timerBox.classList.add("urgent");
+
+        }
+
+        if (timerLabel) {
+
+            timerLabel.textContent =
+                "CHECKOUT TIME EXPIRED";
+
+        }
+
+        expiredBox.classList.remove("d-none");
+
+        paymentOptions.forEach(option => {
+
+            option.disabled = true;
+
+        });
+
+        paymentButton.disabled = true;
+
+        paymentButton.textContent =
+            "Checkout Unavailable";
+
+        paymentExplanation.textContent =
+            "Please select another screening or view your booking.";
+
+    }
+
+    // ======================================
+    // PAYMENT METHOD SELECTION
+    // ======================================
+
+    function updatePaymentButton() {
+
+        if (checkoutExpired || submitting) {
+
+            paymentButton.disabled = true;
+
+            return;
+
+        }
+
+        const selectedMethod =
+            document.querySelector(
+                'input[name="paymentMethodId"]:checked'
+            );
+
+        if (!selectedMethod) {
+
+            paymentButton.disabled = true;
+
+            paymentButton.textContent =
+                "Select a Payment Method";
+
+            paymentExplanation.textContent =
+                "Select a payment method to continue.";
+
+            return;
+
+        }
+
+        paymentButton.disabled = false;
+
+        const methodName =
+            (selectedMethod.dataset.method || "")
+                .toLowerCase();
+
+        if (methodName === "pay at venue") {
+
+            paymentButton.textContent =
+                "Confirm Reservation — " + payableAmount;
+
+            paymentExplanation.textContent =
+                "Your booking will be confirmed with "
+                + payableAmount
+                + " payable at the venue.";
+
+        } else {
+
+            paymentButton.textContent =
+                "Complete Simulated Payment — "
+                + payableAmount;
+
+            paymentExplanation.textContent =
+                "Simulated payment amount: "
+                + payableAmount
+                + ". No real money will be charged.";
+
+        }
+
+    }
+
+    paymentOptions.forEach(option => {
+
+        option.addEventListener(
+            "change",
+            updatePaymentButton
+        );
+
+    });
+
+    // ======================================
+    // LIVE COUNTDOWN
+    // ======================================
+
+    function updateCountdown() {
+
+        if (checkoutExpired || submitting) {
+
+            return;
+
+        }
+
+        const remaining = getRemainingTime();
+
+        if (remaining <= 0) {
+
+            expireCheckout();
+
+            return;
+
+        }
+
+        const totalSeconds =
+            Math.ceil(remaining / 1000);
+
+        const minutes =
+            Math.floor(totalSeconds / 60);
+
+        const seconds =
+            totalSeconds % 60;
+
+        countdownTimer.textContent =
+            String(minutes).padStart(2, "0")
+            + ":"
+            + String(seconds).padStart(2, "0");
+
+        const percentage = Math.min(
+            100,
+            Math.max(
+                0,
+                remaining / (15 * 60 * 1000) * 100
+            )
+        );
+
+        timerProgress.style.width =
+            percentage + "%";
+
+        // Warning when less than two minutes remain.
+
+        if (remaining <= 120000) {
+
+            timerBox.classList.add("urgent");
+
+            timerLabel.textContent =
+                "CHECKOUT TIME RUNNING OUT";
+
+        }
+
+    }
+
+    // ======================================
+    // INITIALISE CHECKOUT
+    // ======================================
+
+    if (timerBox && !checkoutExpired) {
+
+        const deadline =
+            parseServerTime(
+                timerBox.dataset.deadline
+            );
+
+        const serverNow =
+            parseServerTime(
+                timerBox.dataset.serverNow
+            );
+
+        if (
+            Number.isFinite(deadline)
+            && Number.isFinite(serverNow)
+        ) {
+
+            remainingAtLoad = Math.max(
+                0,
+                deadline - serverNow
+            );
+
+            updateCountdown();
+
+            if (!checkoutExpired) {
+
+                countdownInterval =
+                    setInterval(
+                        updateCountdown,
+                        1000
+                    );
+
+            }
+
+        } else {
+
+            expireCheckout();
+
+        }
+
+    } else {
+
+        expireCheckout();
+
+    }
+
+    // ======================================
+    // PREVENT DOUBLE SUBMISSION
+    // ======================================
+
+    paymentForm.addEventListener(
+        "submit",
+        function (event) {
+
+            if (
+                checkoutExpired
+                || getRemainingTime() <= 0
+            ) {
+
+                event.preventDefault();
+
+                expireCheckout();
+
+                return;
+
+            }
+
+            if (submitting) {
+
+                event.preventDefault();
+
+                return;
+
+            }
+
+            const selectedMethod =
+                document.querySelector(
+                    'input[name="paymentMethodId"]:checked'
+                );
+
+            if (!selectedMethod) {
+
+                event.preventDefault();
+
+                return;
+
+            }
+
+            submitting = true;
+
+            paymentButton.disabled = true;
+
+            const methodName =
+                (selectedMethod.dataset.method || "")
+                    .toLowerCase();
+
+            if (methodName === "pay at venue") {
+
+                paymentButton.textContent =
+                    "Confirming Reservation...";
+
+            } else {
+
+                paymentButton.textContent =
+                    "Processing Simulated Payment...";
+
+            }
+
+        }
+    );
+
+    // Recheck expiry when returning through browser history.
+
+    window.addEventListener(
+        "pageshow",
+        function () {
+
+            submitting = false;
+
+            if (
+                checkoutExpired
+                || getRemainingTime() <= 0
+            ) {
+
+                expireCheckout();
+
+            } else {
+
+                updateCountdown();
+
+                updatePaymentButton();
+
+            }
+
+        }
+    );
+
+    document.addEventListener(
+        "visibilitychange",
+        function () {
+
+            if (!document.hidden) {
+
+                updateCountdown();
+
+            }
+
+        }
+    );
+
+    updatePaymentButton();
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

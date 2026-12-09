@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Studio Rental Checkout | FILMCENTRE</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: #0b0e14;
+            border-bottom: 1px solid #303541;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .muted-text {
+            color: #aeb4c2;
+        }
+
+        .page-header {
+            padding: 40px 0;
+            background: linear-gradient(
+                    120deg,
+                    #181c27,
+                    #10131b,
+                    #35151c
+            );
+            border-bottom: 1px solid #303541;
+        }
+
+        .checkout-panel {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            color: #aeb4c2;
+            font-size: 13px;
+        }
+
+        .step-circle {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #303541;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 10px;
+            font-weight: 700;
+        }
+
+        .step-completed .step-circle {
+            background: #15803d;
+            color: white;
+        }
+
+        .step-active .step-circle {
+            background: #dc2626;
+            color: white;
+        }
+
+        .step-active {
+            color: white;
+            font-weight: 700;
+        }
+
+        .countdown-panel {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid #b45309;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .countdown-time {
+            font-size: 32px;
+            font-weight: 800;
+            color: #fbbf24;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .payment-option {
+            display: block;
+            position: relative;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .payment-option input {
+            position: absolute;
+            top: 24px;
+            left: 18px;
+            accent-color: #dc2626;
+        }
+
+        .payment-card {
+            background: #10131b;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 20px 20px 20px 50px;
+            transition: all 0.2s;
+        }
+
+        .payment-option input:checked + .payment-card {
+            border-color: #dc2626;
+            background: rgba(220, 38, 38, 0.08);
+        }
+
+        .payment-option input:focus-visible + .payment-card {
+            outline: 2px solid #ffffff;
+            outline-offset: 3px;
+        }
+
+        .payment-card:hover {
+            border-color: #dc2626;
+        }
+
+        .studio-image {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .image-placeholder {
+            height: 210px;
+            background: linear-gradient(
+                    135deg,
+                    #303541,
+                    #191d27
+            );
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #aeb4c2;
+            font-weight: 700;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #343846;
+        }
+
+        .summary-label {
+            color: #aeb4c2;
+            font-size: 14px;
+        }
+
+        .summary-value {
+            text-align: right;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .total-price {
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+        }
+
+        .btn-danger:disabled {
+            background: #555;
+            border-color: #555;
+        }
+
+        .information-box {
+            background: #10131b;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        footer {
+            background: #0b0e14;
+            border-top: 1px solid #303541;
+        }
+
+        @media (max-width: 767px) {
+
+            .checkout-panel {
+                padding: 18px;
+            }
+
+            .progress-step {
+                font-size: 11px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand" th:href="@{/}">
+
+            FILM<span class="text-danger">CENTRE</span>
+
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+
+            <ul class="navbar-nav me-auto">
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/movies}">
+                        Movies
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/venues}">
+                        Explore Venues
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       th:href="@{/studio-rentals}">
+                        Studio Rentals
+                    </a>
+                </li>
+
+            </ul>
+
+            <div class="dropdown">
+
+                <button class="btn btn-outline-light dropdown-toggle"
+                        data-bs-toggle="dropdown">
+
+                    My Account
+
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+
+                    <li>
+                        <span class="dropdown-item-text"
+                              th:text="${currentUser}">
+                            Customer
+                        </span>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/account/dashboard}">
+                            Dashboard
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/account/bookings}">
+                            My Bookings
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/studio-rentals/my-rentals}">
+                            My Studio Rentals
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/account/profile}">
+                            My Profile
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+
+                        <form th:action="@{/logout}"
+                              method="post">
+
+                            <button type="submit"
+                                    class="dropdown-item text-danger">
+                                Logout
+                            </button>
+
+                        </form>
+
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- PAGE HEADER -->
+
+<header class="page-header">
+
+    <div class="container">
+
+        <p class="text-danger fw-bold small">
+
+            STUDIO RENTAL CHECKOUT
+
+        </p>
+
+        <h1 class="fw-bold">
+
+            Complete Your Reservation
+
+        </h1>
+
+        <p class="muted-text mb-0">
+
+            Select your preferred payment method
+            and confirm your studio rental.
+
+        </p>
+
+    </div>
+
+</header>
+
+<!-- MAIN CONTENT -->
+
+<main class="container py-5">
+
+    <a class="btn btn-outline-light mb-4"
+       th:href="@{/studio-rentals/reservation/{id}
+           (id=${rental.rentalId})}">
+
+        &larr; Back to Reservation
+
+    </a>
+
+    <!-- CHECKOUT PROGRESS -->
+
+    <div class="checkout-panel">
+
+        <div class="d-flex justify-content-between">
+
+            <div class="progress-step step-completed">
+
+                <div class="step-circle">1</div>
+
+                Select Studio
+
+            </div>
+
+            <div class="progress-step step-completed">
+
+                <div class="step-circle">2</div>
+
+                Reservation
+
+            </div>
+
+            <div class="progress-step step-active">
+
+                <div class="step-circle">3</div>
+
+                Payment
+
+            </div>
+
+            <div class="progress-step">
+
+                <div class="step-circle">4</div>
+
+                Confirmation
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ERROR MESSAGE -->
+
+    <div class="alert alert-danger"
+         th:if="${errorMessage != null}"
+         th:text="${errorMessage}">
+
+    </div>
+
+    <!-- PAYMENT COUNTDOWN -->
+
+    <div class="countdown-panel mb-4"
+         id="countdownPanel"
+         th:attr="data-expiry=${expiryTime}">
+
+        <div class="d-flex flex-wrap
+                    justify-content-between
+                    align-items-center gap-3">
+
+            <div>
+
+                <h5 class="fw-bold text-warning">
+
+                    Reservation Hold
+
+                </h5>
+
+                <p class="muted-text mb-0"
+                   id="countdownMessage">
+
+                    Complete checkout before
+                    your reservation expires.
+
+                </p>
+
+            </div>
+
+            <div class="countdown-time"
+                 id="countdown">
+
+                --:--
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- LEFT COLUMN -->
+
+        <div class="col-lg-7">
+
+            <!-- CUSTOMER INFORMATION -->
+
+            <section class="checkout-panel">
+
+                <h4 class="fw-bold mb-4">
+
+                    Customer Information
+
+                </h4>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-1">
+
+                                FULL NAME
+
+                            </p>
+
+                            <strong th:text="${customer.fullName}">
+
+                                Customer Name
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-1">
+
+                                EMAIL ADDRESS
+
+                            </p>
+
+                            <strong class="text-break"
+                                    th:text="${customer.email}">
+
+                                customer@example.com
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-1">
+
+                                PHONE NUMBER
+
+                            </p>
+
+                            <strong th:text="${customer.phoneNumber != null
+                                ? customer.phoneNumber
+                                : 'Not provided'}">
+
+                                Phone Number
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-1">
+
+                                RESERVATION REFERENCE
+
+                            </p>
+
+                            <strong th:text="${'SR-' + rental.rentalId}">
+
+                                SR-1
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- PAYMENT METHOD SELECTION -->
+
+            <section class="checkout-panel">
+
+                <h4 class="fw-bold mb-2">
+
+                    Payment Method
+
+                </h4>
+
+                <p class="muted-text mb-4">
+
+                    Choose how you would like to pay.
+
+                </p>
+
+                <form th:action="@{/studio-rentals/payment/process}"
+                      method="post"
+                      id="paymentForm">
+
+                    <input type="hidden"
+                           name="rentalId"
+                           th:value="${rental.rentalId}">
+
+                    <label class="payment-option"
+                           th:each="method : ${paymentMethods}">
+
+                        <input type="radio"
+                               name="paymentMethodId"
+                               th:value="${method.paymentMethodId}"
+                               th:attr="data-method=${method.name}"
+                               required>
+
+                        <div class="payment-card">
+
+                            <div class="d-flex
+                                        justify-content-between
+                                        align-items-center gap-2">
+
+                                <h5 class="fw-bold mb-2"
+                                    th:text="${method.name}">
+
+                                    Payment Method
+
+                                </h5>
+
+                                <span class="badge text-bg-secondary"
+                                      th:if="${method.name == 'Debit Card'
+                                          or method.name == 'Credit Card'}">
+
+                                    SIMULATED
+
+                                </span>
+
+                                <span class="badge text-bg-warning"
+                                      th:if="${method.name == 'Pay at Venue'}">
+
+                                    PAY LATER
+
+                                </span>
+
+                            </div>
+
+                            <p class="muted-text small mb-0"
+                               th:text="${method.name == 'Pay at Venue'
+                                   ? 'Confirm your reservation now and pay at the venue.'
+                                   : 'Complete a simulated card payment. No real money will be charged.'}">
+
+                                Payment information
+
+                            </p>
+
+                        </div>
+
+                    </label>
+
+                    <!-- SIMULATED PAYMENT NOTICE -->
+
+                    <div class="alert alert-info mt-4">
+
+                        <strong>Demonstration Payment System</strong>
+
+                        <p class="small mb-0 mt-2">
+
+                            This platform uses simulated payments
+                            for demonstration purposes.
+
+                            No card number, CVV or banking
+                            information is required.
+
+                            No real money will be charged.
+
+                        </p>
+
+                    </div>
+
+                    <!-- PAYMENT BUTTON -->
+
+                    <button type="submit"
+                            class="btn btn-danger btn-lg w-100 mt-3"
+                            id="paymentButton">
+
+                        Confirm Reservation
+
+                    </button>
+
+                    <p class="muted-text small text-center mt-3 mb-0">
+
+                        Your reservation and payment records
+                        will be saved after successful checkout.
+
+                    </p>
+
+                </form>
+
+            </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+
+        <div class="col-lg-5">
+
+            <section class="checkout-panel">
+
+                <h4 class="fw-bold mb-4">
+
+                    Reservation Summary
+
+                </h4>
+
+                <!-- STUDIO IMAGE -->
+
+                <img th:if="${studio != null
+                            and studio.imageUrl != null
+                            and !#strings.isEmpty(studio.imageUrl)}"
+                     th:src="${studio.imageUrl}"
+                     th:alt="${studio.name}"
+                     class="studio-image mb-3"
+                     onerror="this.style.display='none';this.nextElementSibling.classList.remove('d-none');">
+
+                <div class="image-placeholder mb-3"
+                     th:classappend="${studio != null
+                         and studio.imageUrl != null
+                         and !#strings.isEmpty(studio.imageUrl)
+                         ? 'd-none' : ''}">
+
+                    FILMCENTRE STUDIO
+
+                </div>
+
+                <h4 class="fw-bold"
+                    th:text="${studio != null
+                        ? studio.name
+                        : room.name}">
+
+                    Studio Name
+
+                </h4>
+
+                <p class="muted-text"
+                   th:text="${venue.name}">
+
+                    Venue Name
+
+                </p>
+
+                <!-- RESERVATION DETAILS -->
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Reservation ID
+
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${'SR-' + rental.rentalId}">
+
+                        SR-1
+
+                    </span>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Studio Type
+
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${studio != null
+                              and studio.studioType != null
+                              ? studio.studioType
+                              : 'Studio Rental'}">
+
+                        Production Studio
+
+                    </span>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Room
+
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${room.name}">
+
+                        Studio Room
+
+                    </span>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Rental Date
+
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${#temporals.format(
+                              rental.startTime,
+                              'dd MMM yyyy')}">
+
+                        Rental Date
+
+                    </span>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Start Time
+
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${#temporals.format(
+                              rental.startTime,
+                              'HH:mm')}">
+
+                        09:00
+
+                    </span>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        End Time
+
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${#temporals.format(
+                              rental.endTime,
+                              'HH:mm')}">
+
+                        12:00
+
+                    </span>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Rental Type
+
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${rental.rentalType != null
+                              ? rental.rentalType
+                              : 'Room Rental'}">
+
+                        HOURLY
+
+                    </span>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span class="summary-label">
+
+                        Number of People
+
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${rental.numberOfPeople != null
+                              ? rental.numberOfPeople
+                              : 'Not specified'}">
+
+                        5
+
+                    </span>
+
+                </div>
+
+                <!-- HOURLY RATE -->
+
+                <div class="summary-row"
+                     th:if="${rental.rentalType == 'HOURLY'
+                         and rental.hourlyRate != null}">
+
+                    <span class="summary-label">
+
+                        Hourly Rate
+
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${'€' + #numbers.formatDecimal(
+                              rental.hourlyRate, 1, 2)}">
+
+                        €75.00
+
+                    </span>
+
+                </div>
+
+                <!-- DAILY RATE -->
+
+                <div class="summary-row"
+                     th:if="${rental.rentalType == 'DAILY'
+                         and rental.dailyRate != null}">
+
+                    <span class="summary-label">
+
+                        Daily Rate
+
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${'€' + #numbers.formatDecimal(
+                              rental.dailyRate, 1, 2)}">
+
+                        €350.00
+
+                    </span>
+
+                </div>
+
+                <!-- SPECIAL REQUIREMENTS -->
+
+                <div class="information-box mt-4"
+                     th:if="${rental.specialRequirements != null
+                         and !#strings.isEmpty(
+                             rental.specialRequirements)}">
+
+                    <p class="muted-text small mb-2">
+
+                        SPECIAL REQUIREMENTS
+
+                    </p>
+
+                    <p class="mb-0 text-break"
+                       th:text="${rental.specialRequirements}">
+
+                        Special requirements
+
+                    </p>
+
+                </div>
+
+                <!-- TOTAL AMOUNT -->
+
+                <div class="mt-4">
+
+                    <p class="muted-text mb-1">
+
+                        TOTAL RENTAL PRICE
+
+                    </p>
+
+                    <div class="total-price"
+                         id="totalPrice"
+                         th:text="${'€' + #numbers.formatDecimal(
+                             totalAmount, 1, 2)}">
+
+                        €225.00
+
+                    </div>
+
+                    <p class="muted-text small mt-2 mb-0"
+                       id="paymentDescription">
+
+                        Select a payment method to continue.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- RESERVATION INFORMATION -->
+
+            <section class="checkout-panel">
+
+                <h5 class="fw-bold mb-3">
+
+                    Reservation Information
+
+                </h5>
+
+                <p class="muted-text small">
+
+                    Your selected studio and rental time
+                    are temporarily reserved during checkout.
+
+                </p>
+
+                <p class="muted-text small">
+
+                    Once checkout is successfully completed,
+                    your reservation will be confirmed.
+
+                </p>
+
+                <p class="muted-text small mb-0">
+
+                    Your invoice will be available
+                    in your customer account.
+
+                </p>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="py-4 mt-5">
+
+    <div class="container text-center">
+
+        <h5 class="fw-bold">
+
+            FILM<span class="text-danger">CENTRE</span>
+
+        </h5>
+
+        <p class="muted-text mb-0">
+
+            Film Screenings | Studio Rentals |
+            Equipment Rentals | Memberships
+
+        </p>
+
+        <p class="muted-text small mt-3 mb-0">
+
+            &copy; 2026 FILMCENTRE. All rights reserved.
+
+        </p>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const paymentForm =
+            document.getElementById("paymentForm");
+
+        const paymentButton =
+            document.getElementById("paymentButton");
+
+        const paymentDescription =
+            document.getElementById("paymentDescription");
+
+        const totalPrice =
+            document.getElementById("totalPrice");
+
+        const countdownPanel =
+            document.getElementById("countdownPanel");
+
+        const countdown =
+            document.getElementById("countdown");
+
+        const countdownMessage =
+            document.getElementById("countdownMessage");
+
+        const paymentMethods =
+            document.querySelectorAll(
+                'input[name="paymentMethodId"]'
+            );
+
+        let expired = false;
+
+        let submitted = false;
+
+        // ======================================
+        // PAYMENT METHOD SELECTION
+        // ======================================
+
+        paymentMethods.forEach(function (method) {
+
+            method.addEventListener("change", function () {
+
+                if (expired || submitted) {
+                    return;
+                }
+
+                const selectedMethod =
+                    this.dataset.method.toLowerCase();
+
+                if (selectedMethod === "pay at venue") {
+
+                    paymentButton.textContent =
+                        "Confirm & Pay at Venue";
+
+                    paymentDescription.textContent =
+                        "Payment is due at the venue.";
+
+                } else {
+
+                    paymentButton.textContent =
+                        "Simulate Payment of "
+                        + totalPrice.textContent.trim();
+
+                    paymentDescription.textContent =
+                        "Simulated card payment. "
+                        + "No real money will be charged.";
+
+                }
+
+            });
+
+        });
+
+        // ======================================
+        // PAYMENT COUNTDOWN
+        // ======================================
+
+        const expiryValue =
+            countdownPanel.dataset.expiry;
+
+        const expiryDate = expiryValue
+            ? new Date(
+                expiryValue.replace(/\.\d+$/, "")
+            ).getTime()
+            : NaN;
+
+        let timer = null;
+
+        function disableCheckout(message) {
+
+            expired = true;
+
+            countdown.textContent = "00:00";
+
+            countdown.style.color = "#f87171";
+
+            countdownMessage.textContent = message;
+
+            paymentButton.disabled = true;
+
+            paymentButton.textContent =
+                "Reservation Unavailable";
+
+            paymentMethods.forEach(function (method) {
+
+                method.disabled = true;
+
+            });
+
+            if (timer !== null) {
+
+                clearInterval(timer);
+
+            }
+
+        }
+
+        function updateCountdown() {
+
+            if (submitted) {
+                return;
+            }
+
+            if (!Number.isFinite(expiryDate)) {
+
+                disableCheckout(
+                    "Unable to verify the payment deadline. "
+                    + "Please return to your reservation."
+                );
+
+                return;
+
+            }
+
+            const remaining =
+                expiryDate - Date.now();
+
+            if (remaining <= 0) {
+
+                disableCheckout(
+                    "Your reservation hold has expired. "
+                    + "Please create a new reservation."
+                );
+
+                return;
+
+            }
+
+            const totalSeconds =
+                Math.ceil(remaining / 1000);
+
+            const minutes =
+                Math.floor(totalSeconds / 60);
+
+            const seconds =
+                totalSeconds % 60;
+
+            countdown.textContent =
+                String(minutes).padStart(2, "0")
+                + ":"
+                + String(seconds).padStart(2, "0");
+
+            if (remaining <= 60000) {
+
+                countdown.style.color = "#f87171";
+
+            }
+
+        }
+
+        updateCountdown();
+
+        if (!expired) {
+
+            timer = setInterval(
+                updateCountdown,
+                1000
+            );
+
+        }
+
+        // ======================================
+        // PREVENT DUPLICATE FORM SUBMISSION
+        // ======================================
+
+        paymentForm.addEventListener("submit", function (event) {
+
+            if (expired
+                || submitted
+                || !Number.isFinite(expiryDate)
+                || Date.now() >= expiryDate) {
+
+                event.preventDefault();
+
+                if (!submitted) {
+
+                    disableCheckout(
+                        "The reservation payment window has expired."
+                    );
+
+                }
+
+                return;
+
+            }
+
+            const selectedMethod =
+                document.querySelector(
+                    'input[name="paymentMethodId"]:checked'
+                );
+
+            if (!selectedMethod) {
+
+                event.preventDefault();
+
+                return;
+
+            }
+
+            submitted = true;
+
+            paymentButton.disabled = true;
+
+            paymentButton.textContent =
+                "Processing Reservation...";
+
+            if (timer !== null) {
+
+                clearInterval(timer);
+
+            }
+
+        });
+
+    });
+
+</script>
+
+</body>
+
+</html>

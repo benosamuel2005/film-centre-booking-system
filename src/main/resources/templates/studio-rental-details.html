@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title th:text="${studio.name + ' | FILMCENTRE'}">
+        Studio Details | FILMCENTRE
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: #0b0e14;
+            border-bottom: 1px solid #303541;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .muted-text {
+            color: #aeb4c2;
+        }
+
+        .studio-image {
+            width: 100%;
+            height: 420px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+
+        .image-placeholder {
+            height: 420px;
+            background: linear-gradient(
+                    135deg,
+                    #303541,
+                    #191d27
+            );
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aeb4c2;
+            letter-spacing: 3px;
+            font-weight: 700;
+        }
+
+        .content-panel {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 14px;
+            padding: 26px;
+        }
+
+        .category-label {
+            color: #f87171;
+            background: rgba(220, 38, 38, 0.12);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .studio-title {
+            font-size: clamp(30px, 5vw, 46px);
+            font-weight: 800;
+        }
+
+        .information-box {
+            background: #10131b;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 18px;
+            height: 100%;
+        }
+
+        .form-control,
+        .form-select {
+            background: #10131b;
+            border: 1px solid #343846;
+            color: #ffffff;
+            color-scheme: dark;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background: #10131b;
+            color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: none;
+        }
+
+        .form-control::placeholder {
+            color: #8c94a5;
+        }
+
+        .price-value {
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .price-summary {
+            background: #10131b;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .booking-panel {
+            position: sticky;
+            top: 24px;
+        }
+
+        .facility-description {
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            background: #0b0e14;
+            border-top: 1px solid #303541;
+        }
+
+        @media (max-width: 991px) {
+
+            .booking-panel {
+                position: static;
+            }
+
+            .studio-image,
+            .image-placeholder {
+                height: 280px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand" th:href="@{/}">
+
+            FILM<span class="text-danger">CENTRE</span>
+
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+
+            <ul class="navbar-nav me-auto">
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/movies}">
+                        Movies
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/venues}">
+                        Explore Venues
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link active"
+                       th:href="@{/studio-rentals}">
+                        Studio Rentals
+                    </a>
+                </li>
+
+            </ul>
+
+            <div class="d-flex gap-2"
+                 th:if="${!loggedIn}">
+
+                <a class="btn btn-outline-light"
+                   th:href="@{/login}">
+                    Login
+                </a>
+
+                <a class="btn btn-danger"
+                   th:href="@{/register}">
+                    Register
+                </a>
+
+            </div>
+
+            <div class="dropdown" th:if="${loggedIn}">
+
+                <button class="btn btn-outline-light dropdown-toggle"
+                        data-bs-toggle="dropdown">
+
+                    My Account
+
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+
+                    <li>
+                        <span class="dropdown-item-text"
+                              th:text="${currentUser}">
+                            Customer
+                        </span>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li th:if="${isCustomer}">
+                        <a class="dropdown-item"
+                           th:href="@{/account/dashboard}">
+                            Dashboard
+                        </a>
+                    </li>
+
+                    <li th:if="${isCustomer}">
+                        <a class="dropdown-item"
+                           th:href="@{/account/bookings}">
+                            My Bookings
+                        </a>
+                    </li>
+
+                    <li th:if="${isCustomer}">
+                        <a class="dropdown-item"
+                           th:href="@{/studio-rentals/my-rentals}">
+                            My Studio Rentals
+                        </a>
+                    </li>
+
+                    <li th:if="${isCustomer}">
+                        <a class="dropdown-item"
+                           th:href="@{/account/profile}">
+                            My Profile
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+
+                        <form th:action="@{/logout}"
+                              method="post">
+
+                            <button type="submit"
+                                    class="dropdown-item text-danger">
+
+                                Logout
+
+                            </button>
+
+                        </form>
+
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- MAIN CONTENT -->
+
+<main class="container py-5">
+
+    <!-- BACK NAVIGATION -->
+
+    <a class="btn btn-outline-light mb-4"
+       th:href="@{/studio-rentals}">
+
+        &larr; Back to Studio Rentals
+
+    </a>
+
+    <!-- STUDIO HEADER -->
+
+    <div class="mb-4">
+
+        <span class="category-label"
+              th:text="${studio.studioType != null
+                  ? studio.studioType
+                  : 'Production Studio'}">
+
+            Studio Type
+
+        </span>
+
+        <h1 class="studio-title mt-3"
+            th:text="${studio.name}">
+
+            Studio Name
+
+        </h1>
+
+        <p class="muted-text fs-5 mb-0"
+           th:text="${studio.location}">
+
+            Studio Location
+
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- LEFT COLUMN -->
+
+        <div class="col-lg-7">
+
+            <!-- STUDIO IMAGE -->
+
+            <img th:if="${studio.imageUrl != null
+                        and !#strings.isEmpty(studio.imageUrl)}"
+                 th:src="${studio.imageUrl}"
+                 th:alt="${studio.name}"
+                 class="studio-image mb-4"
+                 onerror="this.style.display='none';this.nextElementSibling.classList.remove('d-none');">
+
+            <div class="image-placeholder mb-4"
+                 th:classappend="${studio.imageUrl != null
+                     and !#strings.isEmpty(studio.imageUrl)
+                     ? 'd-none' : ''}">
+
+                FILMCENTRE STUDIO
+
+            </div>
+
+            <!-- ABOUT STUDIO -->
+
+            <section class="content-panel mb-4">
+
+                <h2 class="section-title">
+
+                    About This Studio
+
+                </h2>
+
+                <p class="muted-text facility-description"
+                   th:text="${studio.description != null
+                       ? studio.description
+                       : 'A professional creative space for your next production.'}">
+
+                    Studio description
+
+                </p>
+
+                <div class="row g-3 mt-2">
+
+                    <div class="col-md-6">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-2">
+                                MAXIMUM CAPACITY
+                            </p>
+
+                            <h5 class="fw-bold mb-0"
+                                th:text="${maximumCapacity + ' people'}">
+
+                                20 people
+
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6"
+                         th:if="${studio.floorArea != null}">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-2">
+                                FLOOR AREA
+                            </p>
+
+                            <h5 class="fw-bold mb-0"
+                                th:text="${studio.floorArea + ' m²'}">
+
+                                100 m²
+
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-2">
+                                VENUE
+                            </p>
+
+                            <h5 class="fw-bold mb-0"
+                                th:text="${venue.name}">
+
+                                Film Centre
+
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-2">
+                                RENTAL SPACE
+                            </p>
+
+                            <h5 class="fw-bold mb-0"
+                                th:text="${room.name}">
+
+                                Studio Room
+
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FACILITIES -->
+
+            <section class="content-panel mb-4">
+
+                <h2 class="section-title">
+
+                    Studio Facilities
+
+                </h2>
+
+                <p class="muted-text facility-description mb-0"
+                   th:text="${studio.facilities != null
+                       ? studio.facilities
+                       : 'Facility information will be available soon.'}">
+
+                    Studio facilities
+
+                </p>
+
+            </section>
+
+            <!-- VENUE INFORMATION -->
+
+            <section class="content-panel mb-4">
+
+                <h2 class="section-title">
+
+                    Venue Information
+
+                </h2>
+
+                <h5 th:text="${venue.name}">
+                    Venue Name
+                </h5>
+
+                <p class="muted-text"
+                   th:text="${venue.address}">
+
+                    Venue Address
+
+                </p>
+
+                <a class="btn btn-outline-light"
+                   th:href="@{/venues/{id}(id=${venue.venueId})}">
+
+                    Explore Venue
+
+                </a>
+
+            </section>
+
+            <!-- RENTAL GUIDELINES -->
+
+            <section class="content-panel">
+
+                <h2 class="section-title">
+
+                    Rental Guidelines
+
+                </h2>
+
+                <ul class="muted-text mb-0">
+
+                    <li class="mb-2">
+                        Minimum rental duration is one hour.
+                    </li>
+
+                    <li class="mb-2">
+                        Rentals must be within venue operating hours.
+                    </li>
+
+                    <li class="mb-2">
+                        Daily rentals cover the full operating day.
+                    </li>
+
+                    <li class="mb-2">
+                        Overnight rentals are not currently supported.
+                    </li>
+
+                    <li class="mb-2">
+                        A registered customer account is required
+                        to create a reservation.
+                    </li>
+
+                    <li>
+                        Pending reservations have a payment window
+                        of up to 15 minutes.
+                    </li>
+
+                </ul>
+
+            </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+
+        <div class="col-lg-5">
+
+            <div class="content-panel booking-panel">
+
+                <h2 class="section-title">
+
+                    Reserve This Studio
+
+                </h2>
+
+                <!-- RENTAL PRICES -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-6">
+
+                        <div class="information-box">
+
+                            <div class="muted-text small">
+                                HOURLY RATE
+                            </div>
+
+                            <div class="price-value"
+                                 th:if="${studio.hourlyRate != null}"
+                                 th:text="${'€' + #numbers.formatDecimal(
+                                     studio.hourlyRate, 1, 2)}">
+
+                                €50.00
+
+                            </div>
+
+                            <p class="muted-text mb-0"
+                               th:if="${studio.hourlyRate == null}">
+
+                                Not available
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-6">
+
+                        <div class="information-box">
+
+                            <div class="muted-text small">
+                                DAILY RATE
+                            </div>
+
+                            <div class="price-value"
+                                 th:if="${studio.dailyRate != null}"
+                                 th:text="${'€' + #numbers.formatDecimal(
+                                     studio.dailyRate, 1, 2)}">
+
+                                €350.00
+
+                            </div>
+
+                            <p class="muted-text mb-0"
+                               th:if="${studio.dailyRate == null}">
+
+                                Not available
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ERROR MESSAGE -->
+
+                <div class="alert alert-danger"
+                     th:if="${errorMessage != null}"
+                     th:text="${errorMessage}">
+
+                    Error message
+
+                </div>
+
+                <!-- AVAILABILITY FORM -->
+
+                <form id="availabilityForm"
+                      th:action="@{/studio-rentals/{id}/availability(id=${studio.id})}"
+                      method="post">
+
+                    <div class="mb-3">
+
+                        <label for="rentalType"
+                               class="form-label">
+
+                            Rental Type
+
+                        </label>
+
+                        <select id="rentalType"
+                                name="rentalType"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Select rental type
+                            </option>
+
+                            <option value="HOURLY"
+                                    th:disabled="${studio.hourlyRate == null
+                                        or studio.hourlyRate <= 0}"
+                                    th:selected="${rentalType == 'HOURLY'}">
+
+                                Hourly Rental
+
+                            </option>
+
+                            <option value="DAILY"
+                                    th:disabled="${studio.dailyRate == null
+                                        or studio.dailyRate <= 0}"
+                                    th:selected="${rentalType == 'DAILY'}">
+
+                                Full-Day Rental
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div id="dailyNotice"
+                         class="alert alert-info d-none">
+
+                        Full-day rentals must begin at the venue's
+                        opening time and finish at its closing time.
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label for="rentalDate"
+                               class="form-label">
+
+                            Rental Date
+
+                        </label>
+
+                        <input type="date"
+                               id="rentalDate"
+                               class="form-control"
+                               th:min="${minimumDate}"
+                               th:value="${startTime != null
+                                   ? #temporals.format(startTime, 'yyyy-MM-dd')
+                                   : ''}"
+                               required>
+
+                    </div>
+
+                    <div class="row g-3 mb-3">
+
+                        <div class="col-6">
+
+                            <label for="startClock"
+                                   class="form-label">
+
+                                Start Time
+
+                            </label>
+
+                            <input type="time"
+                                   id="startClock"
+                                   class="form-control"
+                                   th:value="${startTime != null
+                                       ? #temporals.format(startTime, 'HH:mm')
+                                       : ''}"
+                                   required>
+
+                        </div>
+
+                        <div class="col-6">
+
+                            <label for="endClock"
+                                   class="form-label">
+
+                                End Time
+
+                            </label>
+
+                            <input type="time"
+                                   id="endClock"
+                                   class="form-control"
+                                   th:value="${endTime != null
+                                       ? #temporals.format(endTime, 'HH:mm')
+                                       : ''}"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- COMBINED DATE AND TIME -->
+
+                    <input type="hidden"
+                           id="startTime"
+                           name="startTime">
+
+                    <input type="hidden"
+                           id="endTime"
+                           name="endTime">
+
+                    <div class="mb-4">
+
+                        <label for="numberOfPeople"
+                               class="form-label">
+
+                            Number of People
+
+                        </label>
+
+                        <input type="number"
+                               id="numberOfPeople"
+                               name="numberOfPeople"
+                               class="form-control"
+                               min="1"
+                               th:max="${maximumCapacity}"
+                               th:value="${numberOfPeople != null
+                                   ? numberOfPeople : 1}"
+                               required>
+
+                        <small class="muted-text"
+                               th:text="${'Maximum capacity: '
+                                   + maximumCapacity + ' people'}">
+
+                            Maximum capacity: 20 people
+
+                        </small>
+
+                    </div>
+
+                    <div id="formError"
+                         class="alert alert-danger d-none">
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-danger btn-lg w-100">
+
+                        Check Availability
+
+                    </button>
+
+                </form>
+
+                <!-- AVAILABILITY RESULT -->
+
+                <div id="availabilityResult"
+                     th:if="${availabilityChecked and rentalAvailable}"
+                     class="mt-4">
+
+                    <div class="alert alert-success">
+
+                        <strong>Studio Available!</strong>
+
+                        <p class="mb-0 mt-1">
+
+                            Your selected rental period is available.
+
+                        </p>
+
+                    </div>
+
+                    <!-- PRICE SUMMARY -->
+
+                    <div class="price-summary mb-4">
+
+                        <h5 class="fw-bold mb-3">
+
+                            Reservation Summary
+
+                        </h5>
+
+                        <div class="d-flex justify-content-between mb-2">
+
+                            <span class="muted-text">
+                                Rental Type
+                            </span>
+
+                            <strong th:text="${rentalType}">
+                                HOURLY
+                            </strong>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+
+                            <span class="muted-text">
+                                Date
+                            </span>
+
+                            <strong th:text="${#temporals.format(
+                                startTime, 'dd MMM yyyy')}">
+
+                                Rental Date
+
+                            </strong>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+
+                            <span class="muted-text">
+                                Start
+                            </span>
+
+                            <strong th:text="${#temporals.format(
+                                startTime, 'HH:mm')}">
+
+                                09:00
+
+                            </strong>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+
+                            <span class="muted-text">
+                                End
+                            </span>
+
+                            <strong th:text="${#temporals.format(
+                                endTime, 'HH:mm')}">
+
+                                12:00
+
+                            </strong>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+
+                            <span class="muted-text">
+                                People
+                            </span>
+
+                            <strong th:text="${numberOfPeople}">
+                                5
+                            </strong>
+
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between
+                                    align-items-center">
+
+                            <span class="fw-bold">
+                                Total Price
+                            </span>
+
+                            <span class="price-value text-success"
+                                  th:text="${'€' + #numbers.formatDecimal(
+                                      totalPrice, 1, 2)}">
+
+                                €150.00
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- REGISTERED CUSTOMER RESERVATION -->
+
+                    <form id="reservationForm"
+                          th:if="${isCustomer}"
+                          th:action="@{/studio-rentals/{id}/book(id=${studio.id})}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="startTime"
+                               th:value="${#temporals.format(
+                                   startTime, 'yyyy-MM-dd''T''HH:mm:ss')}">
+
+                        <input type="hidden"
+                               name="endTime"
+                               th:value="${#temporals.format(
+                                   endTime, 'yyyy-MM-dd''T''HH:mm:ss')}">
+
+                        <input type="hidden"
+                               name="rentalType"
+                               th:value="${rentalType}">
+
+                        <input type="hidden"
+                               name="numberOfPeople"
+                               th:value="${numberOfPeople}">
+
+                        <div class="mb-3">
+
+                            <label for="specialRequirements"
+                                   class="form-label">
+
+                                Special Requirements
+
+                            </label>
+
+                            <textarea id="specialRequirements"
+                                      name="specialRequirements"
+                                      class="form-control"
+                                      rows="4"
+                                      maxlength="2000"
+                                      placeholder="Tell us about any specific production requirements (optional)."></textarea>
+
+                        </div>
+
+                        <p class="muted-text small">
+
+                            Availability and pricing will be
+                            checked again when your reservation
+                            is created.
+
+                        </p>
+
+                        <button id="reserveButton"
+                                type="submit"
+                                class="btn btn-danger btn-lg w-100">
+
+                            Create Reservation
+
+                        </button>
+
+                    </form>
+
+                    <!-- GUEST LOGIN NOTICE -->
+
+                    <div th:if="${!loggedIn}">
+
+                        <div class="alert alert-warning">
+
+                            Please log in or create a customer
+                            account to reserve this studio.
+
+                            You may need to select your rental
+                            details again after signing in.
+
+                        </div>
+
+                        <div class="d-grid gap-2">
+
+                            <a class="btn btn-danger"
+                               th:href="@{/login}">
+
+                                Login to Reserve
+
+                            </a>
+
+                            <a class="btn btn-outline-light"
+                               th:href="@{/register}">
+
+                                Create Account
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <div class="alert alert-warning"
+                         th:if="${loggedIn and !isCustomer}">
+
+                        A customer account is required to
+                        create a studio reservation.
+
+                    </div>
+
+                </div>
+
+                <!-- INFORMATION NOTICE -->
+
+                <div class="mt-4 pt-3 border-top border-secondary">
+
+                    <p class="muted-text small mb-0">
+
+                        Checking availability does not reserve
+                        the studio. Your reservation is only
+                        created after selecting Create Reservation.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="py-4 mt-5">
+
+    <div class="container text-center">
+
+        <h5 class="fw-bold">
+
+            FILM<span class="text-danger">CENTRE</span>
+
+        </h5>
+
+        <p class="muted-text mb-0">
+
+            Film Screenings | Studio Rentals |
+            Equipment Rentals | Memberships
+
+        </p>
+
+        <p class="muted-text small mt-3 mb-0">
+
+            &copy; 2026 FILMCENTRE. All rights reserved.
+
+        </p>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+
+    const availabilityForm =
+        document.getElementById("availabilityForm");
+
+    const rentalType =
+        document.getElementById("rentalType");
+
+    const rentalDate =
+        document.getElementById("rentalDate");
+
+    const startClock =
+        document.getElementById("startClock");
+
+    const endClock =
+        document.getElementById("endClock");
+
+    const dailyNotice =
+        document.getElementById("dailyNotice");
+
+    const formError =
+        document.getElementById("formError");
+
+    const availabilityResult =
+        document.getElementById("availabilityResult");
+
+    function updateRentalType() {
+
+        dailyNotice.classList.toggle(
+            "d-none",
+            rentalType.value !== "DAILY"
+        );
+
+    }
+
+    function invalidateAvailability() {
+
+        if (availabilityResult) {
+
+            availabilityResult.classList.add("d-none");
+
+        }
+
+        formError.classList.add("d-none");
+
+    }
+
+    rentalType.addEventListener("change", function () {
+
+        updateRentalType();
+
+        invalidateAvailability();
+
+    });
+
+    availabilityForm
+        .querySelectorAll("input:not([type='hidden'])")
+        .forEach(function (input) {
+
+            input.addEventListener(
+                "input",
+                invalidateAvailability
+            );
+
+        });
+
+    availabilityForm.addEventListener(
+        "submit",
+        function (event) {
+
+            formError.classList.add("d-none");
+
+            const date = rentalDate.value;
+
+            const start = startClock.value;
+
+            const end = endClock.value;
+
+            if (!date || !start || !end) {
+
+                event.preventDefault();
+
+                formError.textContent =
+                    "Please select a date and rental times.";
+
+                formError.classList.remove("d-none");
+
+                return;
+
+            }
+
+            const startDateTime =
+                new Date(date + "T" + start);
+
+            const endDateTime =
+                new Date(date + "T" + end);
+
+            if (startDateTime <= new Date()) {
+
+                event.preventDefault();
+
+                formError.textContent =
+                    "The rental start time must be in the future.";
+
+                formError.classList.remove("d-none");
+
+                return;
+
+            }
+
+            if (endDateTime <= startDateTime) {
+
+                event.preventDefault();
+
+                formError.textContent =
+                    "End time must be after start time.";
+
+                formError.classList.remove("d-none");
+
+                return;
+
+            }
+
+            const durationMinutes =
+                (endDateTime - startDateTime) / 60000;
+
+            if (durationMinutes < 60) {
+
+                event.preventDefault();
+
+                formError.textContent =
+                    "The minimum rental duration is one hour.";
+
+                formError.classList.remove("d-none");
+
+                return;
+
+            }
+
+            document.getElementById("startTime").value =
+                date + "T" + start + ":00";
+
+            document.getElementById("endTime").value =
+                date + "T" + end + ":00";
+
+        }
+    );
+
+    const reservationForm =
+        document.getElementById("reservationForm");
+
+    const reserveButton =
+        document.getElementById("reserveButton");
+
+    if (reservationForm && reserveButton) {
+
+        reservationForm.addEventListener(
+            "submit",
+            function () {
+
+                reserveButton.disabled = true;
+
+                reserveButton.textContent =
+                    "Creating Reservation...";
+
+            }
+        );
+
+        window.addEventListener("pageshow", function () {
+
+            reserveButton.disabled = false;
+
+            reserveButton.textContent =
+                "Create Reservation";
+
+        });
+
+    }
+
+    updateRentalType();
+
+</script>
+
+</body>
+
+</html>

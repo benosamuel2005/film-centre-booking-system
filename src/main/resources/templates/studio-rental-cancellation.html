@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Cancel Studio Reservation | FILMCENTRE</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+
+  <style>
+
+    body {
+      background: #10131b;
+      color: #ffffff;
+    }
+
+    .navbar {
+      background: #0b0e14;
+      border-bottom: 1px solid #303541;
+    }
+
+    .navbar-brand {
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .muted-text {
+      color: #aeb4c2;
+    }
+
+    .page-header {
+      padding: 45px 0;
+      background: linear-gradient(
+              120deg,
+              #181c27,
+              #10131b,
+              #35151c
+      );
+      border-bottom: 1px solid #303541;
+    }
+
+    .content-card {
+      background: #191d27;
+      border: 1px solid #343846;
+      border-radius: 14px;
+      padding: 25px;
+      margin-bottom: 24px;
+    }
+
+    .card-heading {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .warning-panel {
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid #7f3434;
+      border-radius: 12px;
+      padding: 20px;
+      color: #fca5a5;
+    }
+
+    .studio-image {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .image-placeholder {
+      height: 230px;
+      background: linear-gradient(
+              135deg,
+              #303541,
+              #191d27
+      );
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #aeb4c2;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 15px;
+      padding: 13px 0;
+      border-bottom: 1px solid #343846;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-row strong {
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .status-label {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-PENDING,
+    .status-UNPAID {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    .status-CONFIRMED,
+    .status-PAID {
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .status-NOT_CREATED {
+      color: #aeb4c2;
+      background: #303541;
+    }
+
+    .refund-panel {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid #166534;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .refund-amount {
+      color: #4ade80;
+      font-size: 36px;
+      font-weight: 800;
+    }
+
+    .policy-panel {
+      background: #10131b;
+      border: 1px solid #343846;
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .form-control {
+      background: #10131b;
+      color: #ffffff;
+      border: 1px solid #454956;
+      border-radius: 8px;
+    }
+
+    .form-control:focus {
+      background: #10131b;
+      color: #ffffff;
+      border-color: #dc2626;
+      box-shadow: 0 0 0 0.2rem
+      rgba(220, 38, 38, 0.15);
+    }
+
+    .form-control::placeholder {
+      color: #858b99;
+    }
+
+    .form-check-input {
+      background-color: #10131b;
+      border-color: #666b78;
+    }
+
+    .form-check-input:checked {
+      background-color: #dc2626;
+      border-color: #dc2626;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+
+    .btn-danger:disabled {
+      background: #7f1d1d;
+      border-color: #7f1d1d;
+    }
+
+    footer {
+      background: #0b0e14;
+      border-top: 1px solid #303541;
+    }
+
+    @media (max-width: 767px) {
+
+      .content-card {
+        padding: 18px;
+      }
+
+      .studio-image,
+      .image-placeholder {
+        height: 190px;
+      }
+
+      .refund-amount {
+        font-size: 30px;
+      }
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+  <div class="container">
+
+    <a class="navbar-brand" th:href="@{/}">
+
+      FILM<span class="text-danger">CENTRE</span>
+
+    </a>
+
+    <button class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNav"
+            aria-controls="mainNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
+
+      <span class="navbar-toggler-icon"></span>
+
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+
+      <ul class="navbar-nav me-auto">
+
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/}">
+            Home
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/movies}">
+            Movies
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" th:href="@{/venues}">
+            Explore Venues
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link"
+             th:href="@{/studio-rentals}">
+
+            Studio Rentals
+
+          </a>
+        </li>
+
+      </ul>
+
+      <div class="dropdown">
+
+        <button class="btn btn-outline-light dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown">
+
+          My Account
+
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+
+          <li>
+                        <span class="dropdown-item-text"
+                              th:text="${currentUser}">
+
+                            Customer
+
+                        </span>
+          </li>
+
+          <li><hr class="dropdown-divider"></li>
+
+          <li>
+            <a class="dropdown-item"
+               th:href="@{/account/dashboard}">
+
+              Dashboard
+
+            </a>
+          </li>
+
+          <li>
+            <a class="dropdown-item"
+               th:href="@{/account/bookings}">
+
+              My Bookings
+
+            </a>
+          </li>
+
+          <li>
+            <a class="dropdown-item"
+               th:href="@{/studio-rentals/my-rentals}">
+
+              My Studio Rentals
+
+            </a>
+          </li>
+
+          <li>
+            <a class="dropdown-item"
+               th:href="@{/account/profile}">
+
+              My Profile
+
+            </a>
+          </li>
+
+          <li><hr class="dropdown-divider"></li>
+
+          <li>
+
+            <form th:action="@{/logout}"
+                  method="post">
+
+              <button type="submit"
+                      class="dropdown-item text-danger">
+
+                Logout
+
+              </button>
+
+            </form>
+
+          </li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</nav>
+
+<!-- PAGE HEADER -->
+
+<header class="page-header">
+
+  <div class="container">
+
+    <p class="text-danger fw-bold small">
+
+      STUDIO RENTAL MANAGEMENT
+
+    </p>
+
+    <h1 class="fw-bold">
+
+      Cancel Studio Reservation
+
+    </h1>
+
+    <p class="muted-text mb-0">
+
+      Review your reservation, cancellation policy
+      and refund details before proceeding.
+
+    </p>
+
+  </div>
+
+</header>
+
+<!-- MAIN CONTENT -->
+
+<main class="container py-5">
+
+  <a class="btn btn-outline-light mb-4"
+     th:href="@{/studio-rentals/reservation/{id}
+           (id=${rental.rentalId})}">
+
+    &larr; Back to Reservation
+
+  </a>
+
+  <!-- ERROR MESSAGE -->
+
+  <div class="alert alert-danger"
+       th:if="${errorMessage != null}"
+       th:text="${errorMessage}">
+  </div>
+
+  <!-- WARNING -->
+
+  <div class="warning-panel mb-4">
+
+    <h5 class="fw-bold">
+
+      Important Cancellation Notice
+
+    </h5>
+
+    <p class="mb-1">
+
+      Cancelling this reservation cannot be undone.
+
+    </p>
+
+    <p class="mb-0">
+
+      Your reserved studio time slot will be released
+      and may become available to other customers.
+
+    </p>
+
+  </div>
+
+  <div class="row g-4">
+
+    <!-- LEFT COLUMN -->
+
+    <div class="col-lg-7">
+
+      <!-- RESERVATION INFORMATION -->
+
+      <section class="content-card">
+
+        <h4 class="card-heading">
+
+          Reservation Information
+
+        </h4>
+
+        <img th:if="${studio != null
+                            and studio.imageUrl != null
+                            and !#strings.isEmpty(studio.imageUrl)}"
+             th:src="${studio.imageUrl}"
+             th:alt="${studio.name}"
+             class="studio-image"
+             onerror="this.style.display='none';this.nextElementSibling.classList.remove('d-none');">
+
+        <div class="image-placeholder"
+             th:classappend="${studio != null
+                         and studio.imageUrl != null
+                         and !#strings.isEmpty(studio.imageUrl)
+                         ? 'd-none' : ''}">
+
+          FILMCENTRE STUDIO
+
+        </div>
+
+        <p class="muted-text small mb-1"
+           th:text="${'RESERVATION SR-' + rental.rentalId}">
+
+          RESERVATION SR-1
+
+        </p>
+
+        <h3 class="fw-bold"
+            th:text="${studio != null
+                        ? studio.name
+                        : room.name}">
+
+          Studio Name
+
+        </h3>
+
+        <p class="muted-text"
+           th:text="${venue.name}">
+
+          Venue Name
+
+        </p>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        Venue
+                    </span>
+
+          <strong th:text="${venue.name}">
+
+            Film Centre
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        Room
+                    </span>
+
+          <strong th:text="${room.name}">
+
+            Studio Room
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        Rental Date
+                    </span>
+
+          <strong th:text="${#temporals.format(
+                        rental.startTime,
+                        'dd MMM yyyy')}">
+
+            10 December 2026
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        Start Time
+                    </span>
+
+          <strong th:text="${#temporals.format(
+                        rental.startTime,
+                        'HH:mm')}">
+
+            10:00
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        End Time
+                    </span>
+
+          <strong th:text="${#temporals.format(
+                        rental.endTime,
+                        'HH:mm')}">
+
+            13:00
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        Rental Type
+                    </span>
+
+          <strong th:text="${rental.rentalType != null
+                        ? rental.rentalType
+                        : 'Room Rental'}">
+
+            HOURLY
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        Number of People
+                    </span>
+
+          <strong th:text="${rental.numberOfPeople != null
+                        ? rental.numberOfPeople
+                        : 'Not specified'}">
+
+            5
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        Reservation Status
+                    </span>
+
+          <span class="status-label"
+                th:classappend="${'status-' + rental.status}"
+                th:text="${rental.status}">
+
+                        CONFIRMED
+
+                    </span>
+
+        </div>
+
+        <div class="detail-row"
+             th:if="${rental.specialRequirements != null
+                         and !#strings.isEmpty(
+                             rental.specialRequirements)}">
+
+                    <span class="muted-text">
+
+                        Special Requirements
+
+                    </span>
+
+          <strong th:text="${rental.specialRequirements}">
+
+            Additional equipment
+
+          </strong>
+
+        </div>
+
+      </section>
+
+      <!-- CUSTOMER INFORMATION -->
+
+      <section class="content-card">
+
+        <h4 class="card-heading">
+
+          Customer Information
+
+        </h4>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        Customer Name
+                    </span>
+
+          <strong th:text="${customer.fullName}">
+
+            Customer Name
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        Email Address
+                    </span>
+
+          <strong th:text="${customer.email}">
+
+            customer@example.com
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+                        Phone Number
+                    </span>
+
+          <strong th:text="${customer.phoneNumber != null
+                        ? customer.phoneNumber
+                        : 'Not provided'}">
+
+            Phone Number
+
+          </strong>
+
+        </div>
+
+      </section>
+
+      <!-- CANCELLATION POLICY -->
+
+      <section class="content-card">
+
+        <h4 class="card-heading">
+
+          Cancellation Policy
+
+        </h4>
+
+        <div class="policy-panel">
+
+          <ul class="muted-text mb-0">
+
+            <li class="mb-2">
+
+              Reservations must be cancelled
+              before the scheduled start time.
+
+            </li>
+
+            <li class="mb-2">
+
+              Pending reservations can be cancelled
+              during the active checkout window.
+
+            </li>
+
+            <li class="mb-2">
+
+              Eligible paid reservations receive
+              a full simulated refund.
+
+            </li>
+
+            <li class="mb-2">
+
+              Pay at Venue reservations have their
+              outstanding payment cancelled.
+
+            </li>
+
+            <li class="mb-2">
+
+              No cancellation fee is applied
+              under the current demonstration policy.
+
+            </li>
+
+            <li>
+
+              Completed, expired and previously
+              cancelled reservations cannot be cancelled.
+
+            </li>
+
+          </ul>
+
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+
+    <div class="col-lg-5">
+
+      <!-- PAYMENT AND REFUND SUMMARY -->
+
+      <section class="content-card">
+
+        <h4 class="card-heading">
+
+          Payment and Refund Summary
+
+        </h4>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+
+                        Total Rental Price
+
+                    </span>
+
+          <strong th:text="${totalAmount != null
+                        ? '€' + #numbers.formatDecimal(
+                            totalAmount, 1, 2)
+                        : 'Not available'}">
+
+            €150.00
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row"
+             th:if="${hasInvoice}">
+
+                    <span class="muted-text">
+
+                        Invoice Reference
+
+                    </span>
+
+          <strong th:text="${'INV-' + invoice.invoiceId}">
+
+            INV-1
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+                    <span class="muted-text">
+
+                        Payment Status
+
+                    </span>
+
+          <span class="status-label"
+                th:classappend="${'status-' + paymentStatus}"
+                th:text="${paymentStatus == 'NOT_CREATED'
+                              ? 'NO PAYMENT'
+                              : paymentStatus}">
+
+                        PAID
+
+                    </span>
+
+        </div>
+
+        <!-- PAID RESERVATION -->
+
+        <div th:if="${isPaid}">
+
+          <div class="detail-row">
+
+                        <span class="muted-text">
+
+                            Simulated Amount Paid
+
+                        </span>
+
+            <strong th:text="${totalAmount != null
+                            ? '€' + #numbers.formatDecimal(
+                                totalAmount, 1, 2)
+                            : 'Not available'}">
+
+              €150.00
+
+            </strong>
+
+          </div>
+
+          <div class="detail-row">
+
+                        <span class="muted-text">
+
+                            Cancellation Fee
+
+                        </span>
+
+            <strong>
+
+              €0.00
+
+            </strong>
+
+          </div>
+
+        </div>
+
+        <!-- UNPAID RESERVATION -->
+
+        <div th:if="${isUnpaid}">
+
+          <div class="detail-row">
+
+                        <span class="muted-text">
+
+                            Outstanding Balance
+
+                        </span>
+
+            <strong class="text-warning"
+                    th:text="${outstandingBalance != null
+                                    ? '€' + #numbers.formatDecimal(
+                                        outstandingBalance, 1, 2)
+                                    : 'Not available'}">
+
+              €150.00
+
+            </strong>
+
+          </div>
+
+          <div class="detail-row">
+
+                        <span class="muted-text">
+
+                            Balance After Cancellation
+
+                        </span>
+
+            <strong class="text-success">
+
+              €0.00
+
+            </strong>
+
+          </div>
+
+        </div>
+
+        <!-- REFUND AMOUNT -->
+
+        <div class="refund-panel">
+
+          <p class="muted-text small fw-bold mb-1">
+
+            ESTIMATED SIMULATED REFUND
+
+          </p>
+
+          <div class="refund-amount"
+               th:text="${'€' + #numbers.formatDecimal(
+                             refundAmount, 1, 2)}">
+
+            €150.00
+
+          </div>
+
+          <p class="muted-text small mb-0"
+             th:if="${refundAvailable}">
+
+            A full simulated refund will be recorded
+            if your cancellation is approved.
+
+          </p>
+
+          <p class="muted-text small mb-0"
+             th:if="${!refundAvailable}">
+
+            No refund payment is required
+            for this reservation.
+
+          </p>
+
+        </div>
+
+        <!-- PAID NOTICE -->
+
+        <div class="alert alert-success mt-3 mb-0"
+             th:if="${isPaid}">
+
+          <strong>Full Simulated Refund</strong>
+
+          <p class="small mb-0 mt-1">
+
+            Your eligible simulated card payment
+            will be marked as refunded.
+
+          </p>
+
+        </div>
+
+        <!-- PAY AT VENUE NOTICE -->
+
+        <div class="alert alert-warning mt-3 mb-0"
+             th:if="${isUnpaid}">
+
+          <strong>Pay at Venue</strong>
+
+          <p class="small mb-0 mt-1">
+
+            Your outstanding payment will be cancelled.
+            No refund transaction is necessary.
+
+          </p>
+
+        </div>
+
+        <!-- PENDING NOTICE -->
+
+        <div class="alert alert-info mt-3 mb-0"
+             th:if="${isPending}">
+
+          <strong>Pending Reservation</strong>
+
+          <p class="small mb-0 mt-1">
+
+            No payment has been recorded.
+            Your reserved studio time slot will be released.
+
+          </p>
+
+        </div>
+
+        <p class="muted-text small mt-3 mb-0">
+
+          This is a demonstration payment system.
+          No real money will be transferred.
+
+        </p>
+
+      </section>
+
+      <!-- CANCELLATION FORM -->
+
+      <section class="content-card"
+               th:if="${cancellationEligible}">
+
+        <h4 class="card-heading">
+
+          Confirm Cancellation
+
+        </h4>
+
+        <form id="cancellationForm"
+              th:action="@{/studio-rentals/cancellation/process}"
+              method="post">
+
+          <input type="hidden"
+                 name="rentalId"
+                 th:value="${rental.rentalId}">
+
+          <div class="mb-4">
+
+            <label for="reason"
+                   class="form-label fw-bold">
+
+              Cancellation Reason
+              <span class="text-danger">*</span>
+
+            </label>
+
+            <textarea id="reason"
+                      name="reason"
+                      class="form-control"
+                      rows="5"
+                      maxlength="255"
+                      placeholder="Please explain why you are cancelling your reservation..."
+                      required></textarea>
+
+            <div class="d-flex justify-content-between mt-2">
+
+              <small class="muted-text">
+
+                Maximum 255 characters
+
+              </small>
+
+              <small class="muted-text"
+                     id="characterCount">
+
+                0 / 255
+
+              </small>
+
+            </div>
+
+          </div>
+
+          <!-- CONFIRMATION CHECKBOX -->
+
+          <div class="form-check mb-4">
+
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="confirmCancellation"
+                   required>
+
+            <label class="form-check-label"
+                   for="confirmCancellation">
+
+              I understand that cancelling this
+              reservation cannot be undone and
+              my reserved studio time slot will
+              be released.
+
+            </label>
+
+          </div>
+
+          <!-- VALIDATION MESSAGE -->
+
+          <div id="validationMessage"
+               class="alert alert-danger d-none"
+               role="alert">
+
+            Please provide a valid cancellation
+            reason and confirm your cancellation.
+
+          </div>
+
+          <!-- FORM ACTIONS -->
+
+          <div class="d-grid gap-3">
+
+            <button type="submit"
+                    id="cancelButton"
+                    class="btn btn-danger btn-lg">
+
+              Confirm Cancellation
+
+            </button>
+
+            <a class="btn btn-outline-light"
+               th:href="@{/studio-rentals/reservation/{id}
+                               (id=${rental.rentalId})}">
+
+              Keep Reservation
+
+            </a>
+
+          </div>
+
+        </form>
+
+      </section>
+
+      <!-- CANCELLATION NOT AVAILABLE -->
+
+      <section class="content-card"
+               th:unless="${cancellationEligible}">
+
+        <h4 class="text-danger fw-bold">
+
+          Cancellation Unavailable
+
+        </h4>
+
+        <p class="muted-text">
+
+          This reservation is no longer eligible
+          for cancellation.
+
+        </p>
+
+        <a class="btn btn-outline-light w-100"
+           th:href="@{/studio-rentals/my-rentals}">
+
+          Return to My Studio Rentals
+
+        </a>
+
+      </section>
+
+    </div>
+
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="py-4 mt-5">
+
+  <div class="container text-center">
+
+    <h5 class="fw-bold">
+
+      FILM<span class="text-danger">CENTRE</span>
+
+    </h5>
+
+    <p class="muted-text mb-0">
+
+      Film Screenings | Studio Rentals |
+      Equipment Rentals | Memberships
+
+    </p>
+
+    <p class="muted-text small mt-3 mb-0">
+
+      &copy; 2026 FILMCENTRE. All rights reserved.
+
+    </p>
+
+  </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const cancellationForm =
+            document.getElementById("cancellationForm");
+
+    const reason =
+            document.getElementById("reason");
+
+    const characterCount =
+            document.getElementById("characterCount");
+
+    const confirmCancellation =
+            document.getElementById("confirmCancellation");
+
+    const cancelButton =
+            document.getElementById("cancelButton");
+
+    const validationMessage =
+            document.getElementById("validationMessage");
+
+    if (!cancellationForm) {
+      return;
+    }
+
+    let submitting = false;
+
+    // Update character counter.
+
+    function updateCharacterCount() {
+
+      characterCount.textContent =
+              reason.value.length + " / 255";
+    }
+
+    reason.addEventListener("input", function () {
+
+      updateCharacterCount();
+
+      validationMessage.classList.add("d-none");
+    });
+
+    confirmCancellation.addEventListener(
+            "change",
+            function () {
+
+              validationMessage.classList.add("d-none");
+            }
+    );
+
+    updateCharacterCount();
+
+    // Validate cancellation form.
+
+    cancellationForm.addEventListener(
+            "submit",
+            function (event) {
+
+              if (submitting) {
+
+                event.preventDefault();
+
+                return;
+              }
+
+              const cancellationReason =
+                      reason.value.trim();
+
+              if (cancellationReason.length === 0
+                      || cancellationReason.length > 255
+                      || !confirmCancellation.checked) {
+
+                event.preventDefault();
+
+                validationMessage.classList.remove(
+                        "d-none"
+                );
+
+                return;
+              }
+
+              // Final confirmation.
+
+              const confirmed = window.confirm(
+                      "Are you sure you want to cancel "
+                      + "this studio reservation? "
+                      + "This action cannot be undone."
+              );
+
+              if (!confirmed) {
+
+                event.preventDefault();
+
+                return;
+              }
+
+              reason.value = cancellationReason;
+
+              submitting = true;
+
+              cancelButton.disabled = true;
+
+              cancelButton.textContent =
+                      "Processing Cancellation...";
+
+            }
+    );
+
+    // Restore button when returning through browser history.
+
+    window.addEventListener("pageshow", function () {
+
+      submitting = false;
+
+      cancelButton.disabled = false;
+
+      cancelButton.textContent =
+              "Confirm Cancellation";
+    });
+
+  });
+
+</script>
+
+</body>
+
+</html>

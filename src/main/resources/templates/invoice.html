@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Booking Invoice | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #0d1016;
+            color: #f5f5f5;
+        }
+
+        .invoice-container {
+            max-width: 850px;
+            margin: 60px auto;
+        }
+
+        .invoice-card {
+            background: #181c25;
+            border: 1px solid #303644;
+            border-radius: 20px;
+            padding: 35px;
+        }
+
+        .success-icon,
+        .cancelled-icon {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+            margin: 0 auto 20px;
+        }
+
+        .success-icon {
+            background: #163b2b;
+            color: #22c55e;
+        }
+
+        .cancelled-icon {
+            background: #451a1a;
+            color: #f87171;
+        }
+
+        .muted-text {
+            color: #a5aab5;
+        }
+
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 17px 0;
+            border-bottom: 1px solid #303644;
+        }
+
+        .invoice-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .invoice-label {
+            color: #a5aab5;
+        }
+
+        .status-confirmed,
+        .status-pending,
+        .status-cancelled {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .status-confirmed {
+            background: #163b2b;
+            color: #4ade80;
+        }
+
+        .status-pending {
+            background: #392b18;
+            color: #fbbf24;
+        }
+
+        .status-cancelled {
+            background: #451a1a;
+            color: #f87171;
+        }
+
+        .seat-badge {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 10px 15px;
+            margin: 4px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .seat-cancelled {
+            background: #343846;
+            color: #a5aab5;
+            text-decoration: line-through;
+        }
+
+        .ticket-box {
+            background: #11151d;
+            border: 1px dashed #555b68;
+            border-radius: 14px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .ticket-cancelled {
+            border: 1px dashed #dc2626;
+        }
+
+        .total-box {
+            background: #11151d;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .total-price {
+            font-size: 38px;
+            font-weight: bold;
+        }
+
+        .payment-notice {
+            background: #22252e;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 20px;
+        }
+
+        .refund-notice {
+            background: #12291f;
+            border: 1px solid #245b3b;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .transaction-reference {
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .payment-record {
+            background: #11151d;
+            border: 1px solid #303644;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* CUSTOMER ACCOUNT */
+
+        .account-box {
+            background: #14251f;
+            border: 1px solid #245b3b;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 25px;
+        }
+
+        .guest-box {
+            background: #11151d;
+            border: 1px solid #303644;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 25px;
+        }
+
+        .account-heading {
+            color: #86efac;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .guest-heading {
+            color: #fbbf24;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .account-link {
+            color: #f87171;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .account-link:hover {
+            color: white;
+        }
+
+        .demo-label {
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: #a5aab5;
+            font-weight: 600;
+        }
+
+        /* MEMBERSHIP DISCOUNT */
+
+        .membership-box {
+            background: #14251f;
+            border: 1px solid #245b3b;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .membership-heading {
+            color: #86efac;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .membership-reference {
+            display: inline-block;
+            color: #86efac;
+            background: rgba(34, 197, 94, 0.10);
+            border: 1px solid #245b3b;
+            border-radius: 7px;
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .discount-value {
+            color: #86efac;
+            font-weight: 700;
+        }
+
+        .membership-savings {
+            background: rgba(34, 197, 94, 0.08);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #86efac;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .original-price {
+            color: #a5aab5;
+            text-decoration: line-through;
+            font-size: 18px;
+        }
+
+        .discounted-price {
+            color: #86efac;
+        }
+
+        .pricing-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+
+            .invoice-container {
+                margin: 30px auto;
+            }
+
+            .invoice-card {
+                padding: 20px;
+            }
+
+            .ticket-box,
+            .payment-record,
+            .membership-box {
+                padding: 18px;
+            }
+
+            .invoice-row {
+                gap: 12px;
+            }
+
+            .total-price {
+                font-size: 30px;
+            }
+        }
+
+        /* PRINT DESIGN */
+
+        @media print {
+
+            body {
+                background: white !important;
+                color: black !important;
+            }
+
+            .navbar,
+            .footer,
+            .no-print {
+                display: none !important;
+            }
+
+            .invoice-container {
+                margin: 0;
+                max-width: 100%;
+            }
+
+            .invoice-card,
+            .ticket-box,
+            .total-box,
+            .payment-notice,
+            .refund-notice,
+            .payment-record,
+            .membership-box,
+            .membership-savings {
+                background: white !important;
+                color: black !important;
+                border: 1px solid #cccccc;
+            }
+
+            .ticket-box,
+            .payment-record,
+            .total-box,
+            .refund-notice,
+            .membership-box {
+                break-inside: avoid;
+            }
+
+            .muted-text,
+            .invoice-label,
+            .demo-label,
+            .original-price {
+                color: #444444 !important;
+            }
+
+            .invoice-row {
+                border-bottom: 1px solid #dddddd;
+            }
+
+            .seat-badge {
+                color: black !important;
+                background: white !important;
+                border: 1px solid black;
+            }
+
+            .status-confirmed,
+            .status-pending,
+            .status-cancelled,
+            .membership-reference {
+                color: black !important;
+                background: white !important;
+            }
+
+            .payment-notice strong,
+            .refund-notice h4,
+            .membership-heading,
+            .discount-value,
+            .discounted-price,
+            .membership-savings {
+                color: black !important;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     NAVIGATION
+     ========================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a class="btn btn-outline-light"
+               th:if="${authenticatedBooking}"
+               th:href="@{/account/bookings}">
+
+                My Bookings
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{/venues}">
+
+                Explore Venues
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ==========================================
+     INVOICE SECTION
+     ========================================== -->
+
+<main class="container invoice-container">
+
+    <div class="invoice-card">
+
+        <!-- BOOKING CONFIRMATION -->
+
+        <div class="text-center mb-5">
+
+            <div class="success-icon"
+                 th:if="${booking.bookingStatus == 'CONFIRMED'}">
+
+                &#10003;
+
+            </div>
+
+            <div class="cancelled-icon"
+                 th:if="${isCancelled}">
+
+                &#10005;
+
+            </div>
+
+            <div class="demo-label mb-2">
+
+                FILM CENTRE — DEMONSTRATION INVOICE
+
+            </div>
+
+            <h1 class="fw-bold"
+                th:text="${booking.bookingStatus == 'CONFIRMED'
+                    ? 'Booking Confirmed!'
+                    : (isCancelled
+                    ? 'Booking Cancelled'
+                    : 'Booking Details')}">
+
+                Booking Confirmed!
+
+            </h1>
+
+            <p class="muted-text"
+               th:if="${booking.bookingStatus == 'CONFIRMED'}">
+
+                Thank you for booking with Film Centre.
+                Your reservation has been confirmed.
+
+            </p>
+
+            <p class="muted-text"
+               th:if="${isCancelled}">
+
+                Your booking has been cancelled.
+                Your previous ticket is no longer valid
+                for admission.
+
+            </p>
+
+        </div>
+
+        <!-- ==================================
+             INVOICE DETAILS
+             ================================== -->
+
+        <h3 class="fw-bold mb-3">
+
+            Invoice Details
+
+        </h3>
+
+        <!-- INVOICE NUMBER -->
+
+        <div class="invoice-row">
+
+            <span class="invoice-label">
+
+                Invoice Number
+
+            </span>
+
+            <strong th:text="${'INV-' + invoice.invoiceId}">
+
+                INV-1
+
+            </strong>
+
+        </div>
+
+        <!-- BOOKING REFERENCE -->
+
+        <div class="invoice-row">
+
+            <span class="invoice-label">
+
+                Booking Reference
+
+            </span>
+
+            <strong th:text="${'#' + booking.bookingId}">
+
+                #1
+
+            </strong>
+
+        </div>
+
+        <!-- INVOICE DATE -->
+
+        <div class="invoice-row">
+
+            <span class="invoice-label">
+
+                Invoice Date
+
+            </span>
+
+            <strong th:text="${#temporals.format(
+                invoice.invoiceDate,
+                'dd MMM yyyy - HH:mm')}">
+
+                Invoice Date
+
+            </strong>
+
+        </div>
+
+        <!-- CUSTOMER NAME -->
+
+        <div class="invoice-row">
+
+            <span class="invoice-label">
+
+                Customer
+
+            </span>
+
+            <strong th:text="${booking.customer.firstName
+                + ' ' + booking.customer.lastName}">
+
+                Customer Name
+
+            </strong>
+
+        </div>
+
+        <!-- CUSTOMER EMAIL -->
+
+        <div class="invoice-row">
+
+            <span class="invoice-label">
+
+                Email
+
+            </span>
+
+            <strong th:text="${booking.customer.email}">
+
+                Customer Email
+
+            </strong>
+
+        </div>
+
+        <!-- BOOKING TYPE -->
+
+        <div class="invoice-row">
+
+            <span class="invoice-label">
+
+                Booking Type
+
+            </span>
+
+            <strong th:if="${authenticatedBooking}">
+
+                Customer Account
+
+            </strong>
+
+            <strong th:unless="${authenticatedBooking}">
+
+                Guest Booking
+
+            </strong>
+
+        </div>
+
+        <!-- ==================================
+             DIGITAL CINEMA TICKET
+             ================================== -->
+
+        <div class="ticket-box"
+             th:classappend="${isCancelled
+                 ? 'ticket-cancelled' : ''}">
+
+            <div class="text-center mb-4">
+
+                <div style="font-size: 40px;">
+
+                    🎟
+
+                </div>
+
+                <h3 class="fw-bold mt-2"
+                    th:text="${isCancelled
+                        ? 'Cancelled Cinema Ticket'
+                        : (booking.bookingStatus == 'CONFIRMED'
+                        ? 'Your Cinema Ticket'
+                        : 'Cinema Booking Details')}">
+
+                    Your Cinema Ticket
+
+                </h3>
+
+                <p class="muted-text">
+
+                    FILM CENTRE
+
+                </p>
+
+                <div class="status-cancelled mt-3"
+                     th:if="${booking.bookingStatus != 'CONFIRMED'}">
+
+                    NOT VALID FOR ADMISSION
+
+                </div>
+
+                <div class="status-pending mt-3"
+                     th:if="${booking.bookingStatus == 'CONFIRMED'
+                         and invoice.paymentStatus == 'UNPAID'}">
+
+                    PAYMENT REQUIRED AT VENUE
+
+                </div>
+
+            </div>
+
+            <!-- SCREENING TITLE -->
+
+            <h2 class="fw-bold text-center mb-4"
+                th:text="${booking.eventSession.title}">
+
+                Film Title
+
+            </h2>
+
+            <!-- VENUE -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Venue
+
+                </span>
+
+                <strong th:text="${booking.eventSession.room.venue.name}">
+
+                    Film Centre
+
+                </strong>
+
+            </div>
+
+            <!-- VENUE ADDRESS -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Venue Address
+
+                </span>
+
+                <strong th:text="${booking.eventSession.room.venue.address}">
+
+                    Venue Address
+
+                </strong>
+
+            </div>
+
+            <!-- CINEMA ROOM -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Cinema Room
+
+                </span>
+
+                <strong th:text="${booking.eventSession.room.name}">
+
+                    Main Cinema Hall
+
+                </strong>
+
+            </div>
+
+            <!-- SCREENING DATE -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Screening Date
+
+                </span>
+
+                <strong th:text="${#temporals.format(
+                    booking.eventSession.startTime,
+                    'dd MMM yyyy')}">
+
+                    Screening Date
+
+                </strong>
+
+            </div>
+
+            <!-- START TIME -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Start Time
+
+                </span>
+
+                <strong th:text="${#temporals.format(
+                    booking.eventSession.startTime,
+                    'HH:mm')}">
+
+                    18:00
+
+                </strong>
+
+            </div>
+
+            <!-- END TIME -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    End Time
+
+                </span>
+
+                <strong th:text="${#temporals.format(
+                    booking.eventSession.endTime,
+                    'HH:mm')}">
+
+                    20:30
+
+                </strong>
+
+            </div>
+
+            <!-- NUMBER OF TICKETS -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Number of Tickets
+
+                </span>
+
+                <strong th:text="${booking.numberOfTickets}">
+
+                    2
+
+                </strong>
+
+            </div>
+
+            <!-- SELECTED SEATS -->
+
+            <div class="text-center mt-4">
+
+                <h5 class="fw-bold"
+                    th:text="${isCancelled
+                        ? 'Previously Selected Seats'
+                        : 'Your Selected Seats'}">
+
+                    Your Selected Seats
+
+                </h5>
+
+                <span class="seat-badge"
+                      th:each="seatLabel : ${seatLabels}"
+                      th:classappend="${isCancelled
+                          ? 'seat-cancelled' : ''}"
+                      th:text="${seatLabel}">
+
+                    A1
+
+                </span>
+
+                <p class="muted-text mt-3 mb-0"
+                   th:if="${isCancelled}">
+
+                    These seats are no longer reserved
+                    under this booking.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- BOOKING STATUS -->
+
+        <div class="invoice-row">
+
+            <span class="invoice-label">
+
+                Booking Status
+
+            </span>
+
+            <span th:class="${booking.bookingStatus == 'CONFIRMED'
+                    ? 'status-confirmed'
+                    : (isCancelled
+                    ? 'status-cancelled'
+                    : 'status-pending')}"
+                  th:text="${booking.bookingStatus}">
+
+                CONFIRMED
+
+            </span>
+
+        </div>
+
+        <!-- ==================================
+             MEMBERSHIP DISCOUNT DETAILS
+             ================================== -->
+
+        <div class="membership-box"
+             th:if="${hasMembershipDiscount == true}">
+
+            <div class="membership-heading"
+                 th:text="${isCancelled
+                     ? 'HISTORICAL MEMBERSHIP DISCOUNT'
+                     : 'MEMBERSHIP DISCOUNT APPLIED'}">
+
+                MEMBERSHIP DISCOUNT APPLIED
+
+            </div>
+
+            <h4 class="fw-bold mt-3">
+
+                Cinema Membership Benefit
+
+            </h4>
+
+            <p class="muted-text"
+               th:unless="${isCancelled}">
+
+                An eligible membership discount was applied
+                to this cinema booking.
+
+            </p>
+
+            <p class="muted-text"
+               th:if="${isCancelled}">
+
+                The following discount information is retained
+                for the original booking record.
+
+            </p>
+
+            <!-- MEMBERSHIP REFERENCE -->
+
+            <span class="membership-reference"
+                  th:if="${membershipSubscriptionId != null}">
+
+                Membership Reference:
+
+                <span th:text="${'MEM-' + membershipSubscriptionId}">
+
+                    MEM-2
+
+                </span>
+
+            </span>
+
+            <!-- ORIGINAL BOOKING AMOUNT -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Original Ticket Amount
+
+                </span>
+
+                <strong th:text="${'€' + #numbers.formatDecimal(
+                    originalAmount, 1, 2)}">
+
+                    €20.00
+
+                </strong>
+
+            </div>
+
+            <!-- MEMBERSHIP DISCOUNT PERCENTAGE -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Cinema Membership Discount
+
+                </span>
+
+                <strong class="discount-value"
+                        th:text="${#numbers.formatDecimal(
+                            discountPercentage, 1, 2) + '%'}">
+
+                    5.00%
+
+                </strong>
+
+            </div>
+
+            <!-- MEMBERSHIP DISCOUNT AMOUNT -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Membership Discount Amount
+
+                </span>
+
+                <strong class="discount-value"
+                        th:text="${'−€' + #numbers.formatDecimal(
+                            discountAmount, 1, 2)}">
+
+                    −€1.00
+
+                </strong>
+
+            </div>
+
+            <!-- FINAL DISCOUNTED AMOUNT -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Discounted Booking Amount
+
+                </span>
+
+                <strong class="discount-value"
+                        th:text="${'€' + #numbers.formatDecimal(
+                            invoice.totalAmount, 1, 2)}">
+
+                    €19.00
+
+                </strong>
+
+            </div>
+
+            <!-- MEMBERSHIP SAVINGS -->
+
+            <div class="membership-savings"
+                 th:if="${!isCancelled
+                     and invoice.paymentStatus == 'PAID'}">
+
+                You saved
+
+                <span th:text="${'€' + #numbers.formatDecimal(
+                    discountAmount, 1, 2)}">
+
+                    €1.00
+
+                </span>
+
+                with your membership.
+
+            </div>
+
+            <div class="membership-savings"
+                 th:if="${!isCancelled
+                     and invoice.paymentStatus == 'UNPAID'}">
+
+                Your membership discount is included
+                in the amount payable at the venue.
+
+            </div>
+
+            <p class="muted-text small mt-3 mb-0">
+
+                This discount reflects the membership benefit
+                applied when the booking was created.
+                Historical invoice prices are not recalculated
+                when a membership expires or changes.
+
+            </p>
+
+        </div>
+
+        <!-- ==================================
+             PAYMENT DETAILS
+             ================================== -->
+
+        <h3 class="fw-bold mt-5 mb-3">
+
+            Payment Details
+
+        </h3>
+
+        <!-- NO PAYMENT RECORDS -->
+
+        <div class="payment-notice mb-4"
+             th:if="${#lists.isEmpty(payments)}">
+
+            <p class="muted-text mb-0">
+
+                No payment records are available
+                for this invoice.
+
+            </p>
+
+        </div>
+
+        <!-- INDIVIDUAL PAYMENT RECORDS -->
+
+        <div class="payment-record"
+             th:each="payment : ${payments}">
+
+            <div class="demo-label mb-2"
+                 th:text="${'PAYMENT #' + payment.paymentId}">
+
+                PAYMENT #1
+
+            </div>
+
+            <!-- PAYMENT METHOD -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Payment Method
+
+                </span>
+
+                <strong th:text="${payment.paymentMethod.name}">
+
+                    Debit Card
+
+                </strong>
+
+            </div>
+
+            <!-- PAYMENT AMOUNT -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Payment Amount
+
+                </span>
+
+                <strong th:text="${'€' + #numbers.formatDecimal(
+                    payment.amount, 1, 2)}">
+
+                    €19.00
+
+                </strong>
+
+            </div>
+
+            <!-- PAYMENT RECORD DATE -->
+
+            <div class="invoice-row"
+                 th:if="${payment.paymentDate != null}">
+
+                <span class="invoice-label">
+
+                    Payment Record Date
+
+                </span>
+
+                <strong th:text="${#temporals.format(
+                    payment.paymentDate,
+                    'dd MMM yyyy - HH:mm')}">
+
+                    Payment Date
+
+                </strong>
+
+            </div>
+
+            <!-- PAYMENT STATUS -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Payment Status
+
+                </span>
+
+                <span th:class="${(payment.paymentStatus == 'COMPLETED'
+                        or payment.paymentStatus == 'REFUNDED')
+                        ? 'status-confirmed'
+                        : (payment.paymentStatus == 'CANCELLED'
+                        ? 'status-cancelled'
+                        : 'status-pending')}"
+                      th:text="${payment.paymentStatus}">
+
+                    COMPLETED
+
+                </span>
+
+            </div>
+
+            <!-- TRANSACTION REFERENCE -->
+
+            <div class="invoice-row">
+
+                <span class="invoice-label">
+
+                    Transaction Reference
+
+                </span>
+
+                <strong class="transaction-reference"
+                        th:text="${payment.transactionReference}">
+
+                    SIM-123456
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- INVOICE STATUS -->
+
+        <div class="invoice-row">
+
+            <span class="invoice-label">
+
+                Invoice Status
+
+            </span>
+
+            <span th:class="${(invoice.paymentStatus == 'PAID'
+                    or isRefunded)
+                    ? 'status-confirmed'
+                    : (invoice.paymentStatus == 'CANCELLED'
+                    ? 'status-cancelled'
+                    : 'status-pending')}"
+                  th:text="${invoice.paymentStatus}">
+
+                PAID
+
+            </span>
+
+        </div>
+
+        <!-- ==================================
+             TOTAL AMOUNT AND DISCOUNT SUMMARY
+             ================================== -->
+
+        <div class="total-box">
+
+            <h5 class="fw-bold mb-4">
+
+                Invoice Summary
+
+            </h5>
+
+            <!-- ORIGINAL PRICE -->
+
+            <div class="pricing-row">
+
+                <span class="invoice-label">
+
+                    Original Ticket Amount
+
+                </span>
+
+                <strong th:text="${'€' + #numbers.formatDecimal(
+                    (originalAmount != null
+                    ? originalAmount
+                    : invoice.totalAmount), 1, 2)}">
+
+                    €20.00
+
+                </strong>
+
+            </div>
+
+            <!-- MEMBERSHIP DISCOUNT -->
+
+            <div class="pricing-row"
+                 th:if="${hasMembershipDiscount == true}">
+
+                <span class="invoice-label">
+
+                    Membership Discount
+
+                    (<span th:text="${#numbers.formatDecimal(
+                        discountPercentage, 1, 2)}">
+
+                        5.00
+
+                    </span>%)
+
+                </span>
+
+                <strong class="discount-value"
+                        th:text="${'−€' + #numbers.formatDecimal(
+                            discountAmount, 1, 2)}">
+
+                    −€1.00
+
+                </strong>
+
+            </div>
+
+            <hr style="border-color: #303644;">
+
+            <!-- FINAL AMOUNT LABEL -->
+
+            <div class="muted-text"
+                 th:text="${isCancelled
+                     ? 'Historical Invoice Amount'
+                     : (invoice.paymentStatus == 'PAID'
+                     ? 'Total Paid'
+                     : (invoice.paymentStatus == 'UNPAID'
+                     ? 'Total Payable at Venue'
+                     : 'Total Booking Amount'))}">
+
+                Total Paid
+
+            </div>
+
+            <!-- ORIGINAL PRICE WITH STRIKETHROUGH -->
+
+            <div class="original-price mt-2"
+                 th:if="${hasMembershipDiscount == true}">
+
+                <span th:text="${'€' + #numbers.formatDecimal(
+                    originalAmount, 1, 2)}">
+
+                    €20.00
+
+                </span>
+
+            </div>
+
+            <!-- FINAL INVOICE AMOUNT -->
+
+            <div class="total-price"
+                 th:classappend="${hasMembershipDiscount == true
+                     and !isCancelled
+                     ? 'discounted-price' : ''}"
+                 th:text="${'€' + #numbers.formatDecimal(
+                     invoice.totalAmount, 1, 2)}">
+
+                €19.00
+
+            </div>
+
+            <p class="muted-text small mb-0"
+               th:if="${hasMembershipDiscount == true}">
+
+                Includes the membership discount applied
+                to this booking.
+
+            </p>
+
+            <p class="muted-text small mb-0"
+               th:unless="${hasMembershipDiscount == true}">
+
+                Standard booking price.
+
+            </p>
+
+            <!-- CANCELLED INVOICE INFORMATION -->
+
+            <p class="muted-text small mt-3 mb-0"
+               th:if="${isCancelled}">
+
+                This amount represents the historical invoice
+                total, not a new payment request or the
+                confirmed refund amount.
+
+            </p>
+
+        </div>
+
+        <!-- ==================================
+             SUCCESSFUL PAYMENT NOTICE
+             ================================== -->
+
+        <div class="payment-notice"
+             th:if="${invoice.paymentStatus == 'PAID'}">
+
+            <strong style="color: #4ade80;">
+
+                Simulated Payment Successful
+
+            </strong>
+
+            <p class="muted-text mt-2 mb-0">
+
+                This is a demonstration payment for educational
+                purposes. No real money has been collected.
+
+            </p>
+
+        </div>
+
+        <!-- ==================================
+             PAY AT VENUE NOTICE
+             ================================== -->
+
+        <div class="payment-notice"
+             th:if="${invoice.paymentStatus == 'UNPAID'}">
+
+            <strong style="color: #fbbf24;">
+
+                Payment Outstanding
+
+            </strong>
+
+            <p class="muted-text mt-2 mb-0">
+
+                Please pay the outstanding amount at the
+                Film Centre when you arrive.
+
+            </p>
+
+            <p class="muted-text mt-2 mb-0">
+
+                This payment arrangement is part of the
+                educational demonstration system.
+
+            </p>
+
+        </div>
+
+        <!-- ==================================
+             REFUND NOTICE
+             ================================== -->
+
+        <div class="refund-notice"
+             th:if="${isRefunded}">
+
+            <h4 class="fw-bold"
+                style="color: #4ade80;">
+
+                Simulated Refund Completed
+
+            </h4>
+
+            <p class="muted-text mb-2">
+
+                Your original payment has been refunded
+                in the demonstration system.
+
+            </p>
+
+            <p class="muted-text"
+               th:if="${hasMembershipDiscount == true}">
+
+                The original booking included a membership
+                discount. Please refer to the cancellation
+                details for the actual refund amount.
+
+            </p>
+
+            <p class="muted-text small mt-3 mb-0">
+
+                This refund is for educational demonstration
+                purposes. No real money has been transferred.
+
+                View Cancellation Details for the refund amount
+                and refund reference.
+
+            </p>
+
+        </div>
+
+        <!-- ==================================
+             CANCELLED OUTSTANDING PAYMENT
+             ================================== -->
+
+        <div class="payment-notice"
+             th:if="${invoice.paymentStatus == 'CANCELLED'}">
+
+            <strong style="color: #f87171;">
+
+                Outstanding Payment Cancelled
+
+            </strong>
+
+            <p class="muted-text mt-2 mb-0">
+
+                No payment is required for this cancelled
+                booking.
+
+            </p>
+
+        </div>
+
+        <!-- ==================================
+             REGISTERED CUSTOMER INFORMATION
+             ================================== -->
+
+        <div class="account-box no-print"
+             th:if="${authenticatedBooking}">
+
+            <div class="account-heading">
+
+                ✓ CUSTOMER ACCOUNT
+
+            </div>
+
+            <h5 class="fw-bold mt-3"
+                th:text="${isCancelled
+                    ? 'Cancellation Saved to Your Account'
+                    : 'Booking Saved to Your Account'}">
+
+                Booking Saved to Your Account
+
+            </h5>
+
+            <p class="muted-text">
+
+                Your booking, invoice, payment records and
+                any applicable cancellation information
+                are available in your personal booking history.
+
+            </p>
+
+            <a class="account-link"
+               th:href="@{/account/bookings}">
+
+                View My Booking History
+
+            </a>
+
+        </div>
+
+        <!-- ==================================
+             GUEST CUSTOMER INFORMATION
+             ================================== -->
+
+        <div class="guest-box no-print"
+             th:unless="${authenticatedBooking}">
+
+            <div class="guest-heading">
+
+                GUEST BOOKING
+
+            </div>
+
+            <h5 class="fw-bold mt-3">
+
+                Keep Your Booking Reference
+
+            </h5>
+
+            <p class="muted-text mb-2">
+
+                Please print or save this invoice
+                for your personal records.
+
+            </p>
+
+            <p class="muted-text mb-0">
+
+                Online access to this booking depends
+                on your authorised browser session.
+
+                Your booking reference and email alone
+                do not restore access if that session is lost.
+
+            </p>
+
+        </div>
+
+        <!-- ==================================
+             ACTION BUTTONS
+             ================================== -->
+
+        <div class="row g-3 mt-4 no-print">
+
+            <!-- CANCEL BOOKING -->
+
+            <div class="col-12"
+                 th:if="${canCancel}">
+
+                <a class="btn btn-outline-danger w-100 py-3 fw-bold"
+                   th:href="@{/cancellations/{id}
+                       (id=${booking.bookingId})}">
+
+                    Cancel Booking
+
+                </a>
+
+            </div>
+
+            <!-- VIEW CANCELLATION DETAILS -->
+
+            <div class="col-12"
+                 th:if="${isCancelled}">
+
+                <a class="btn btn-outline-light w-100 py-3 fw-bold"
+                   th:href="@{/cancellations/confirmation/{id}
+                       (id=${booking.bookingId})}">
+
+                    View Cancellation Details
+
+                </a>
+
+            </div>
+
+            <!-- PRINT INVOICE -->
+
+            <div class="col-md-6">
+
+                <button class="btn btn-danger w-100 py-3 fw-bold"
+                        type="button"
+                        onclick="window.print()">
+
+                    Print / Save Invoice as PDF
+
+                </button>
+
+            </div>
+
+            <!-- MY BOOKINGS -->
+
+            <div class="col-md-6"
+                 th:if="${authenticatedBooking}">
+
+                <a class="btn btn-outline-light w-100 py-3"
+                   th:href="@{/account/bookings}">
+
+                    Back to My Bookings
+
+                </a>
+
+            </div>
+
+            <!-- MY MEMBERSHIPS -->
+
+            <div class="col-md-6"
+                 th:if="${authenticatedBooking}">
+
+                <a class="btn btn-outline-light w-100 py-3"
+                   th:href="@{/memberships/my-memberships}">
+
+                    My Memberships
+
+                </a>
+
+            </div>
+
+            <!-- CUSTOMER DASHBOARD -->
+
+            <div class="col-md-6"
+                 th:if="${authenticatedBooking}">
+
+                <a class="btn btn-outline-light w-100 py-3"
+                   th:href="@{/account/dashboard}">
+
+                    Customer Dashboard
+
+                </a>
+
+            </div>
+
+            <!-- EXPLORE SCREENINGS -->
+
+            <div class="col-md-6">
+
+                <a class="btn btn-outline-light w-100 py-3"
+                   th:href="@{/venues}">
+
+                    Explore More Screenings
+
+                </a>
+
+            </div>
+
+            <!-- BROWSE MOVIES -->
+
+            <div class="col-md-6">
+
+                <a class="btn btn-outline-light w-100 py-3"
+                   th:href="@{/movies}">
+
+                    Browse More Movies
+
+                </a>
+
+            </div>
+
+            <!-- RETURN TO HOMEPAGE -->
+
+            <div class="col-md-6">
+
+                <a class="btn btn-outline-light w-100 py-3"
+                   th:href="@{/}">
+
+                    Return to Homepage
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- DEMONSTRATION FOOTNOTE -->
+
+        <div class="text-center mt-5">
+
+            <p class="muted-text small mb-1">
+
+                Film Centre Booking and Management System
+
+            </p>
+
+            <p class="muted-text small mb-0">
+
+                Educational demonstration only.
+                This document is not a commercial tax invoice.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- ==========================================
+     FOOTER
+     ========================================== -->
+
+<footer class="footer">
+
+    <div class="container text-center">
+
+        &copy; 2026 Film Centre.
+        All rights reserved.
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

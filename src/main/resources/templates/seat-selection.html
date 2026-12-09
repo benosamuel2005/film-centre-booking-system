@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Select Seats | Film Centre</title>
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        .seat-panel {
+            background: #191c26;
+            border: 1px solid #343846;
+            border-radius: 18px;
+            padding: 30px;
+            color: white;
+        }
+
+        .cinema-screen {
+            height: 45px;
+            border-top: 5px solid #e5e7eb;
+            border-radius: 50% 50% 0 0;
+            text-align: center;
+            padding-top: 15px;
+            margin: 30px auto 45px;
+            max-width: 650px;
+            color: #aeb4c2;
+            letter-spacing: 4px;
+            font-size: 12px;
+        }
+
+        .seat-area {
+            overflow-x: auto;
+            padding: 10px 0 25px;
+        }
+
+        .seat-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            min-width: max-content;
+        }
+
+        .row-label {
+            width: 25px;
+            flex-shrink: 0;
+            color: #aeb4c2;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .seat {
+            width: 38px;
+            height: 36px;
+            flex-shrink: 0;
+            border: 0;
+            border-radius: 9px 9px 5px 5px;
+            background: #64748b;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .seat:hover:not(:disabled) {
+            background: #94a3b8;
+            transform: translateY(-2px);
+        }
+
+        .seat.selected {
+            background: #dc2626;
+            box-shadow: 0 0 10px rgba(220, 38, 38, 0.4);
+        }
+
+        .seat.booked,
+        .seat:disabled {
+            background: #424653;
+            color: #888e9d;
+            cursor: not-allowed;
+        }
+
+        .seat-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .legend-box {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+        }
+
+        .booking-summary {
+            background: #11141c;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 25px;
+        }
+
+        .booking-summary h3 {
+            color: #ffffff;
+        }
+
+        .screening-info {
+            color: #aeb4c2;
+        }
+
+        @media (max-width: 576px) {
+            .seat-panel {
+                padding: 16px;
+            }
+
+            .seat {
+                width: 32px;
+                height: 32px;
+                font-size: 11px;
+            }
+
+            .seat-row {
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+            FILM<span class="accent">CENTRE</span>
+        </a>
+
+        <a class="btn btn-danger" th:href="@{/venues}">
+            Back to Venues
+        </a>
+
+    </div>
+</nav>
+
+<!-- HEADER -->
+<section class="venues-header">
+    <div class="container text-center">
+
+        <span class="eyebrow">
+            CHOOSE YOUR EXPERIENCE
+        </span>
+
+        <h1 class="fw-bold mt-3">
+            Select <span class="accent">Your Seats</span>
+        </h1>
+
+        <p class="venues-subtitle mx-auto"
+           th:text="${eventSession.title}">
+            Film Screening
+        </p>
+
+    </div>
+</section>
+
+<!-- SEAT SELECTION -->
+<section class="section-padding">
+    <div class="container">
+
+        <div class="seat-panel">
+
+            <!-- SCREENING DETAILS -->
+            <h4 class="fw-bold text-center"
+                th:text="${eventSession.room.name}">
+                Cinema Hall
+            </h4>
+
+            <p class="text-center screening-info"
+               th:text="${#temporals.format(
+                   eventSession.startTime,
+                   'dd MMM yyyy - HH:mm'
+               )}">
+                Screening Date and Time
+            </p>
+
+            <!-- CINEMA SCREEN -->
+            <div class="cinema-screen">
+                SCREEN
+            </div>
+
+            <!-- SEATING LAYOUT -->
+            <div class="seat-area">
+                <div id="seatMap"></div>
+            </div>
+
+            <!-- LEGEND -->
+            <div class="seat-legend">
+
+                <div class="legend-item">
+                    <span class="legend-box"
+                          style="background:#64748b">
+                    </span>
+                    Available
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-box"
+                          style="background:#dc2626">
+                    </span>
+                    Selected
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-box"
+                          style="background:#424653">
+                    </span>
+                    Booked / Unavailable
+                </div>
+
+            </div>
+
+            <!-- BOOKING SUMMARY -->
+            <div class="booking-summary">
+
+                <h4 class="fw-bold mb-4">
+                    Your Selection
+                </h4>
+
+                <p>
+                    <strong>Selected Seats:</strong>
+                    <span id="selectedSeats">None</span>
+                </p>
+
+                <p>
+                    <strong>Number of Tickets:</strong>
+                    <span id="ticketCount">0</span>
+                </p>
+
+                <p>
+                    <strong>Ticket Price:</strong>
+                    €<span th:text="${ticketPrice}">10.00</span>
+                </p>
+
+                <hr>
+
+                <h3 class="fw-bold">
+                    Total:
+                    €<span id="totalPrice">0.00</span>
+                </h3>
+
+                <p class="text-secondary mt-3">
+                    Select up to 10 seats to continue.
+                    Seats are not reserved until your
+                    booking is successfully submitted.
+                </p>
+
+                <button
+                        type="button"
+                        id="continueButton"
+                        class="btn btn-danger w-100 mt-3"
+                        disabled>
+                    Continue to Booking
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container text-center">
+        © 2026 Film Centre. All rights reserved.
+    </div>
+</footer>
+
+<!-- INTERACTIVE SEAT SELECTION -->
+<script th:inline="javascript">
+
+    // Data supplied by SeatSelectionController
+    const seats = /*[[${seatData}]]*/ [];
+    const reservedSeatIds = /*[[${reservedSeatIds}]]*/ [];
+    const ticketPrice = Number(/*[[${ticketPrice}]]*/ 10);
+    const sessionId = /*[[${eventSession.sessionId}]]*/ 1;
+
+    // HTML elements
+    const seatMap = document.getElementById("seatMap");
+    const selectedSeatsText =
+        document.getElementById("selectedSeats");
+    const ticketCount =
+        document.getElementById("ticketCount");
+    const totalPrice =
+        document.getElementById("totalPrice");
+    const continueButton =
+        document.getElementById("continueButton");
+
+    // Seat selection storage
+    const selected = new Map();
+    const reserved = new Set(reservedSeatIds);
+
+    // Group seats by row
+    const groupedSeats = {};
+
+    seats.forEach(seat => {
+
+        const row = seat.rowLabel || "?";
+
+        if (!groupedSeats[row]) {
+            groupedSeats[row] = [];
+        }
+
+        groupedSeats[row].push(seat);
+    });
+
+    // Generate seating rows
+    Object.keys(groupedSeats)
+        .sort()
+        .forEach(row => {
+
+            const rowDiv = document.createElement("div");
+            rowDiv.className = "seat-row";
+
+            // Row label
+            const label = document.createElement("span");
+            label.className = "row-label";
+            label.textContent = row;
+
+            rowDiv.appendChild(label);
+
+            // Sort seat numbers numerically
+            groupedSeats[row]
+                .sort((a, b) =>
+                    Number(a.seatNumber) -
+                    Number(b.seatNumber)
+                )
+                .forEach(seat => {
+
+                    const button =
+                        document.createElement("button");
+
+                    button.type = "button";
+                    button.className = "seat";
+                    button.textContent = seat.seatNumber;
+
+                    const seatLabel =
+                        row + seat.seatNumber;
+
+                    button.title = "Seat " + seatLabel;
+                    button.setAttribute(
+                        "aria-label",
+                        "Seat " + seatLabel
+                    );
+
+                    const isBooked =
+                        reserved.has(seat.seatId) ||
+                        !seat.available;
+
+                    if (isBooked) {
+
+                        button.disabled = true;
+                        button.classList.add("booked");
+
+                        button.title =
+                            "Seat " + seatLabel + " unavailable";
+
+                    } else {
+
+                        button.setAttribute(
+                            "aria-pressed", "false"
+                        );
+
+                        button.addEventListener("click", () => {
+
+                            if (selected.has(seat.seatId)) {
+
+                                // Deselect seat
+                                selected.delete(seat.seatId);
+
+                                button.classList.remove("selected");
+                                button.setAttribute(
+                                    "aria-pressed", "false"
+                                );
+
+                            } else {
+
+                                // Maximum 10 tickets
+                                if (selected.size >= 10) {
+                                    alert(
+                                        "Maximum 10 tickets per booking."
+                                    );
+                                    return;
+                                }
+
+                                // Select seat
+                                selected.set(
+                                    seat.seatId,
+                                    seatLabel
+                                );
+
+                                button.classList.add("selected");
+                                button.setAttribute(
+                                    "aria-pressed", "true"
+                                );
+                            }
+
+                            updateSummary();
+                        });
+                    }
+
+                    rowDiv.appendChild(button);
+                });
+
+            seatMap.appendChild(rowDiv);
+        });
+
+    // Update booking summary
+    function updateSummary() {
+
+        const selectedLabels =
+            Array.from(selected.values());
+
+        selectedSeatsText.textContent =
+            selectedLabels.length === 0
+                ? "None"
+                : selectedLabels.join(", ");
+
+        ticketCount.textContent = selected.size;
+
+        totalPrice.textContent =
+            (selected.size * ticketPrice).toFixed(2);
+
+        continueButton.disabled =
+            selected.size === 0;
+    }
+
+    // Continue to customer booking form
+    continueButton.addEventListener("click", () => {
+
+        if (selected.size === 0) {
+            return;
+        }
+
+        const seatIds = Array.from(selected.keys());
+
+        const params = new URLSearchParams();
+
+        seatIds.forEach(id => {
+            params.append("seatIds", id);
+        });
+
+        window.location.href =
+            "/bookings/new/" +
+            encodeURIComponent(sessionId) +
+            "?" +
+            params.toString();
+    });
+
+</script>
+
+</body>
+</html>

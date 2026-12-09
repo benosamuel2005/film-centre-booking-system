@@ -1,0 +1,1544 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Membership Invoice | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .accent {
+            color: #dc2626;
+        }
+
+        .invoice-page {
+            padding: 45px 0 70px;
+            min-height: 85vh;
+        }
+
+        .muted-text {
+            color: #aeb4c2;
+            line-height: 1.7;
+        }
+
+        .back-link {
+            color: #aeb4c2;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+        }
+
+        .eyebrow {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .confirmation-panel {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 18px;
+            padding: 40px 25px;
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .confirmation-panel.success {
+            background: radial-gradient(
+                    ellipse at top,
+                    #123524,
+                    #191d27 75%
+            );
+            border-color: #166534;
+        }
+
+        .confirmation-panel.warning {
+            background: radial-gradient(
+                    ellipse at top,
+                    #3a3020,
+                    #191d27 75%
+            );
+            border-color: #854d0e;
+        }
+
+        .confirmation-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .confirmation-title {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+        }
+
+        .status-label {
+            display: inline-block;
+            border-radius: 6px;
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active,
+        .status-paid,
+        .status-completed {
+            color: #4ade80;
+            background: rgba(34,197,94,0.12);
+        }
+
+        .status-pending,
+        .status-unpaid,
+        .status-review {
+            color: #fbbf24;
+            background: rgba(234,179,8,0.12);
+        }
+
+        .status-cancelled,
+        .status-rejected {
+            color: #f87171;
+            background: rgba(220,38,38,0.12);
+        }
+
+        .status-expired {
+            color: #d1d5db;
+            background: #343846;
+        }
+
+        .status-refunded {
+            color: #93c5fd;
+            background: rgba(59,130,246,0.12);
+        }
+
+        .invoice-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .card-heading {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding-bottom: 22px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #343846;
+        }
+
+        .invoice-brand {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .information-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 14px 0;
+            border-bottom: 1px solid #343846;
+            font-size: 14px;
+        }
+
+        .information-row span:first-child {
+            color: #aeb4c2;
+        }
+
+        .information-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+            min-width: 0;
+        }
+
+        .membership-header {
+            background: #242936;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .membership-type {
+            display: inline-block;
+            background: rgba(220,38,38,0.12);
+            color: #f87171;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .venue-type {
+            color: #fbbf24;
+            background: rgba(234,179,8,0.12);
+        }
+
+        .membership-name {
+            font-size: 26px;
+            font-weight: 800;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .discount-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: #242936;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .discount-value {
+            color: #4ade80;
+            font-weight: 700;
+        }
+
+        .benefits-text {
+            color: #d1d5db;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .financial-total {
+            background: #242936;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px;
+            margin-top: 22px;
+        }
+
+        .total-price {
+            font-size: 35px;
+            font-weight: 800;
+        }
+
+        .positive-value {
+            color: #4ade80;
+        }
+
+        .refund-value {
+            color: #93c5fd;
+        }
+
+        .notice {
+            background: rgba(234,179,8,0.08);
+            border: 1px solid rgba(234,179,8,0.3);
+            border-radius: 10px;
+            padding: 16px;
+            color: #fde68a;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .information-notice {
+            background: rgba(59,130,246,0.08);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 10px;
+            padding: 16px;
+            color: #bfdbfe;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .payment-record,
+        .refund-record {
+            background: #242936;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 13px;
+            border-radius: 9px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .footer {
+            border-top: 1px solid #343846;
+        }
+
+        @media (max-width: 767px) {
+
+            .invoice-page {
+                padding-top: 25px;
+            }
+
+            .invoice-card {
+                padding: 20px;
+            }
+
+            .invoice-header {
+                flex-direction: column;
+            }
+
+            .information-row {
+                gap: 12px;
+            }
+
+            .total-price {
+                font-size: 28px;
+            }
+        }
+
+        /* PRINTABLE INVOICE */
+
+        @media print {
+
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+
+            .no-print,
+            .navbar,
+            .footer,
+            .confirmation-panel {
+                display: none !important;
+            }
+
+            .invoice-page {
+                padding: 0;
+            }
+
+            .invoice-card,
+            .membership-header,
+            .payment-record,
+            .refund-record,
+            .financial-total,
+            .discount-item,
+            .notice,
+            .information-notice {
+                background: #ffffff !important;
+                color: #000000 !important;
+                border-color: #cccccc !important;
+                box-shadow: none !important;
+            }
+
+            .muted-text,
+            .information-row span:first-child,
+            .benefits-text,
+            .status-label,
+            .positive-value,
+            .refund-value,
+            .discount-value,
+            .membership-type {
+                color: #000000 !important;
+            }
+
+            .information-row {
+                border-color: #cccccc !important;
+            }
+
+            .invoice-card {
+                break-inside: avoid;
+            }
+
+            .row > [class*="col-"] {
+                width: 100% !important;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-dark no-print">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <a class="btn btn-outline-light btn-sm"
+           th:href="@{/memberships/my-memberships}">
+
+            My Memberships
+
+        </a>
+
+    </div>
+
+</nav>
+
+<!-- MAIN CONTENT -->
+
+<main class="invoice-page">
+
+    <div class="container">
+
+        <a class="back-link no-print"
+           th:href="@{/memberships/subscription/{id}(id=${subscriptionId})}">
+
+            ← Back to Membership Details
+
+        </a>
+
+        <!-- NOTIFICATIONS -->
+
+        <div class="alert alert-success mt-3 no-print"
+             th:if="${successMessage != null}"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="alert alert-danger mt-3 no-print"
+             th:if="${errorMessage != null}"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- VERIFIED ACTIVE MEMBERSHIP -->
+
+        <section class="confirmation-panel success"
+                 th:if="${verifiedActive == true
+                         and balanceAvailable == true
+                         and paymentRequiresReview != true
+                         and refundRequiresReview != true}">
+
+            <div class="confirmation-icon">✅</div>
+
+            <h1 class="confirmation-title">
+
+                Membership Activated!
+
+            </h1>
+
+            <p class="muted-text">
+
+                Your simulated payment has been verified.
+                Your Film Centre membership is now active.
+
+            </p>
+
+            <span class="status-label status-active">
+
+                ACTIVE
+
+            </span>
+
+        </section>
+
+        <!-- FINANCIAL RECORDS REQUIRE REVIEW -->
+
+        <section class="confirmation-panel warning"
+                 th:if="${paymentRequiresReview == true
+                         or refundRequiresReview == true
+                         or effectiveStatus == 'REQUIRES_REVIEW'}">
+
+            <div class="confirmation-icon">⚠️</div>
+
+            <h1 class="confirmation-title">
+
+                Membership Requires Review
+
+            </h1>
+
+            <p class="muted-text">
+
+                Some membership or financial records
+                require administrative verification.
+
+                Please do not make another payment
+                for this subscription.
+
+            </p>
+
+            <span class="status-label status-review">
+
+                REQUIRES REVIEW
+
+            </span>
+
+        </section>
+
+        <!-- OTHER MEMBERSHIP STATUSES -->
+
+        <section class="confirmation-panel"
+                 th:if="${verifiedActive != true
+                         and paymentRequiresReview != true
+                         and refundRequiresReview != true
+                         and effectiveStatus != 'REQUIRES_REVIEW'}">
+
+            <div class="confirmation-icon"
+                 th:text="${isCancelled ? '🚫' :
+                            (isExpired ? '⌛' : '📄')}">
+
+                📄
+
+            </div>
+
+            <h1 class="confirmation-title"
+                th:text="${isCancelled ? 'Membership Cancelled' :
+                           (isExpired ? 'Membership Expired' :
+                           'Membership Payment Information')}">
+
+                Membership Payment Information
+
+            </h1>
+
+            <p class="muted-text">
+
+                Review your membership status and
+                associated financial records below.
+
+            </p>
+
+            <span class="status-label"
+                  th:classappend="${isCancelled ? 'status-cancelled' :
+                                  (isExpired ? 'status-expired' :
+                                  'status-pending')}"
+                  th:text="${effectiveStatus}">
+
+                STATUS
+
+            </span>
+
+        </section>
+
+        <div class="row g-4">
+
+            <!-- LEFT COLUMN -->
+
+            <div class="col-lg-8">
+
+                <!-- INVOICE INFORMATION -->
+
+                <section class="invoice-card">
+
+                    <div class="invoice-header">
+
+                        <div>
+
+                            <div class="invoice-brand">
+
+                                FILM<span class="accent">CENTRE</span>
+
+                            </div>
+
+                            <p class="muted-text mb-0">
+
+                                Membership Invoice
+
+                            </p>
+
+                        </div>
+
+                        <div th:if="${hasInvoice and invoice != null}">
+
+                            <span class="eyebrow">
+
+                                INVOICE REFERENCE
+
+                            </span>
+
+                            <h4 class="fw-bold mt-2"
+                                th:text="${'INV-' + invoice.invoiceId}">
+
+                                INV-001
+
+                            </h4>
+
+                        </div>
+
+                    </div>
+
+                    <div class="notice mb-3"
+                         th:if="${!hasInvoice or invoice == null}">
+
+                        No invoice is currently available
+                        for this membership.
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Customer email</span>
+
+                        <strong th:text="${customer.email}">
+
+                            Customer Email
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Membership reference</span>
+
+                        <strong th:text="${'MEM-' + subscriptionId}">
+
+                            MEM-001
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Membership status</span>
+
+                        <strong th:text="${effectiveStatus}">
+
+                            ACTIVE
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row"
+                         th:if="${hasInvoice and invoice != null}">
+
+                        <span>Invoice status</span>
+
+                        <span class="status-label"
+                              th:classappend="${paymentStatus == 'PAID'
+                                  ? 'status-paid'
+                                  : (paymentStatus == 'REFUNDED'
+                                  ? 'status-refunded'
+                                  : 'status-review')}"
+                              th:text="${paymentStatus}">
+
+                            PAID
+
+                        </span>
+
+                    </div>
+
+                    <div class="information-notice mt-3">
+
+                        This invoice belongs to a simulated
+                        membership transaction. It does not
+                        represent a real financial payment
+                        or a tax invoice.
+
+                    </div>
+
+                </section>
+
+                <!-- MEMBERSHIP INFORMATION -->
+
+                <section class="invoice-card">
+
+                    <h3 class="card-heading">
+
+                        Membership Information
+
+                    </h3>
+
+                    <div class="membership-header">
+
+                        <span class="membership-type"
+                              th:classappend="${venueMembership ? 'venue-type' : ''}"
+                              th:text="${membershipType + ' MEMBERSHIP'}">
+
+                            PLATFORM MEMBERSHIP
+
+                        </span>
+
+                        <h2 class="membership-name"
+                            th:text="${membershipName}">
+
+                            Membership Name
+
+                        </h2>
+
+                        <div th:if="${venueMembership and venue != null}"
+                             style="color: #fbbf24;">
+
+                            📍 <span th:text="${venue.name}">
+
+                                Venue Name
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Billing cycle</span>
+
+                        <strong th:text="${billingCycle == 'ANNUAL'
+                                ? 'Annual' : 'Monthly'}">
+
+                            Monthly
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Membership duration</span>
+
+                        <strong th:text="${billingCycle == 'ANNUAL'
+                                ? '12 months' : '1 month'}">
+
+                            1 month
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row"
+                         th:if="${startDate != null}">
+
+                        <span>Start date</span>
+
+                        <strong th:text="${#temporals.format(startDate, 'dd MMM yyyy')}">
+
+                            Start Date
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row"
+                         th:if="${endDate != null}">
+
+                        <span>Expiry date</span>
+
+                        <strong th:text="${#temporals.format(endDate, 'dd MMM yyyy')}">
+
+                            Expiry Date
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row"
+                         th:if="${activatedAt != null}">
+
+                        <span>Activated on</span>
+
+                        <strong th:text="${#temporals.format(activatedAt, 'dd MMM yyyy, HH:mm')}">
+
+                            Activation Date
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row"
+                         th:if="${cancelledAt != null}">
+
+                        <span>Cancelled on</span>
+
+                        <strong th:text="${#temporals.format(cancelledAt, 'dd MMM yyyy, HH:mm')}">
+
+                            Cancellation Date
+
+                        </strong>
+
+                    </div>
+
+                    <div class="information-row">
+
+                        <span>Renewal method</span>
+
+                        <strong>Manual Renewal</strong>
+
+                    </div>
+
+                </section>
+
+                <!-- PURCHASED MEMBERSHIP BENEFITS -->
+
+                <section class="invoice-card">
+
+                    <h3 class="card-heading">
+
+                        Purchased Membership Benefits
+
+                    </h3>
+
+                    <p class="muted-text">
+
+                        These are the membership discounts
+                        recorded at the time of purchase.
+
+                    </p>
+
+                    <div class="discount-item">
+
+                        <span>🎬 Cinema Discount</span>
+
+                        <span class="discount-value"
+                              th:text="${cinemaDiscountPercentage != null
+                                      ? cinemaDiscountPercentage + '%'
+                                      : 'Unavailable'}">
+
+                            0%
+
+                        </span>
+
+                    </div>
+
+                    <div class="discount-item">
+
+                        <span>🏢 Studio Discount</span>
+
+                        <span class="discount-value"
+                              th:text="${studioDiscountPercentage != null
+                                      ? studioDiscountPercentage + '%'
+                                      : 'Unavailable'}">
+
+                            0%
+
+                        </span>
+
+                    </div>
+
+                    <div class="discount-item">
+
+                        <span>📷 Equipment Discount</span>
+
+                        <span class="discount-value"
+                              th:text="${equipmentDiscountPercentage != null
+                                      ? equipmentDiscountPercentage + '%'
+                                      : 'Unavailable'}">
+
+                            0%
+
+                        </span>
+
+                    </div>
+
+                    <div class="mt-4"
+                         th:if="${purchasedBenefits != null
+                                 and !#strings.isEmpty(purchasedBenefits)}">
+
+                        <h6 class="fw-bold">
+
+                            Additional Benefits
+
+                        </h6>
+
+                        <p class="benefits-text"
+                           th:text="${purchasedBenefits}">
+
+                            Purchased Benefits
+
+                        </p>
+
+                    </div>
+
+                    <div class="notice mt-3"
+                         th:if="${verifiedActive != true}">
+
+                        Membership benefits are not currently
+                        active for this subscription.
+
+                    </div>
+
+                    <div class="information-notice mt-3"
+                         th:if="${verifiedActive == true}">
+
+                        Your membership is active.
+                        Discount redemption remains under
+                        development in this demonstration system.
+
+                    </div>
+
+                </section>
+
+                <!-- PAYMENT HISTORY -->
+
+                <section class="invoice-card">
+
+                    <h3 class="card-heading">
+
+                        Payment History
+
+                    </h3>
+
+                    <div class="notice"
+                         th:if="${payments == null
+                                 or #lists.isEmpty(payments)}">
+
+                        No payment records are available.
+
+                    </div>
+
+                    <div class="payment-record"
+                         th:each="payment : ${payments}">
+
+                        <div class="d-flex justify-content-between
+                                    align-items-center flex-wrap gap-2">
+
+                            <h6 class="fw-bold mb-0">
+
+                                Payment Record
+
+                            </h6>
+
+                            <span class="status-label"
+                                  th:classappend="${payment.paymentStatus == 'COMPLETED'
+                                      ? 'status-completed'
+                                      : (payment.paymentStatus == 'REFUNDED'
+                                      ? 'status-refunded'
+                                      : 'status-review')}"
+                                  th:text="${payment.paymentStatus}">
+
+                                COMPLETED
+
+                            </span>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Payment reference</span>
+
+                            <strong th:text="${'PAY-' + payment.paymentId}">
+
+                                PAY-001
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Payment method</span>
+
+                            <strong th:text="${payment.paymentMethod != null
+                                    ? payment.paymentMethod.methodName
+                                    : 'Unavailable'}">
+
+                                Debit Card
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row"
+                             th:if="${payment.paymentDate != null}">
+
+                            <span>Payment date</span>
+
+                            <strong th:text="${#temporals.format(payment.paymentDate, 'dd MMM yyyy, HH:mm')}">
+
+                                Payment Date
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Transaction reference</span>
+
+                            <strong th:text="${payment.transactionReference != null
+                                    ? payment.transactionReference
+                                    : 'Unavailable'}">
+
+                                Transaction Reference
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Payment amount</span>
+
+                            <strong th:if="${payment.amount != null}">
+
+                                €<span th:text="${#numbers.formatDecimal(payment.amount, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </strong>
+
+                            <strong th:if="${payment.amount == null}">
+
+                                Unavailable
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- CANCELLATION INFORMATION -->
+
+                <section class="invoice-card"
+                         th:if="${isCancelled == true}">
+
+                    <h3 class="card-heading">
+
+                        Cancellation Information
+
+                    </h3>
+
+                    <div th:if="${cancellation != null}">
+
+                        <div class="information-row">
+
+                            <span>Cancellation status</span>
+
+                            <strong th:text="${cancellationStatus}">
+
+                                APPROVED
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row"
+                             th:if="${cancellationDate != null}">
+
+                            <span>Cancellation date</span>
+
+                            <strong th:text="${#temporals.format(cancellationDate, 'dd MMM yyyy, HH:mm')}">
+
+                                Cancellation Date
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Cancellation reason</span>
+
+                            <strong th:text="${cancellationReason}">
+
+                                Cancellation Reason
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Cancellation fee</span>
+
+                            <strong th:if="${cancellationFee != null}">
+
+                                €<span th:text="${#numbers.formatDecimal(cancellationFee, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="notice"
+                         th:if="${cancellation == null}">
+
+                        Cancellation details require
+                        administrative verification.
+
+                    </div>
+
+                    <div class="information-notice mt-3">
+
+                        Membership cancellation ends
+                        the associated membership benefits.
+
+                    </div>
+
+                </section>
+
+                <!-- REFUND HISTORY -->
+
+                <section class="invoice-card"
+                         th:if="${hasRefund == true}">
+
+                    <h3 class="card-heading">
+
+                        Refund History
+
+                    </h3>
+
+                    <div class="refund-record"
+                         th:each="refund : ${refunds}">
+
+                        <div class="d-flex justify-content-between
+                                    align-items-center flex-wrap gap-2">
+
+                            <h6 class="fw-bold mb-0"
+                                th:text="${'Refund REF-' + refund.refundId}">
+
+                                Refund Reference
+
+                            </h6>
+
+                            <span class="status-label"
+                                  th:classappend="${refund.refundStatus == 'COMPLETED'
+                                      ? 'status-completed'
+                                      : (refund.refundStatus == 'REJECTED'
+                                      ? 'status-rejected'
+                                      : 'status-pending')}"
+                                  th:text="${refund.refundStatus}">
+
+                                PENDING
+
+                            </span>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Requested refund amount</span>
+
+                            <strong th:if="${refund.refundAmount != null}">
+
+                                €<span th:text="${#numbers.formatDecimal(refund.refundAmount, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Refund reason</span>
+
+                            <strong th:text="${refund.reason}">
+
+                                Refund Reason
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row"
+                             th:if="${refund.requestDate != null}">
+
+                            <span>Requested on</span>
+
+                            <strong th:text="${#temporals.format(refund.requestDate, 'dd MMM yyyy, HH:mm')}">
+
+                                Request Date
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row"
+                             th:if="${refund.processedDate != null}">
+
+                            <span>Processed on</span>
+
+                            <strong th:text="${#temporals.format(refund.processedDate, 'dd MMM yyyy, HH:mm')}">
+
+                                Processed Date
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="notice mt-3"
+                         th:if="${hasPendingRefund == true}">
+
+                        Your refund request is awaiting
+                        administrative review.
+
+                        A pending refund is not a completed
+                        refund and is not guaranteed.
+
+                    </div>
+
+                    <div class="information-notice mt-3"
+                         th:if="${hasCompletedRefund == true
+                                 and balanceAvailable == true
+                                 and refundRequiresReview != true}">
+
+                        A completed simulated refund
+                        has been recorded.
+
+                    </div>
+
+                    <div class="notice mt-3"
+                         th:if="${hasRejectedRefund == true}">
+
+                        A rejected refund request
+                        has been recorded.
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+
+            <div class="col-lg-4">
+
+                <!-- FINANCIAL SUMMARY -->
+
+                <section class="invoice-card">
+
+                    <h3 class="card-heading">
+
+                        Financial Summary
+
+                    </h3>
+
+                    <div class="information-row">
+
+                        <span>Membership price</span>
+
+                        <strong th:if="${totalAmount != null}">
+
+                            €<span th:text="${#numbers.formatDecimal(totalAmount, 1, 2)}">
+
+                                0.00
+
+                            </span>
+
+                        </strong>
+
+                        <strong th:if="${totalAmount == null}">
+
+                            Unavailable
+
+                        </strong>
+
+                    </div>
+
+                    <div th:if="${balanceAvailable == true}">
+
+                        <div class="information-row">
+
+                            <span>Total paid</span>
+
+                            <strong class="positive-value"
+                                    th:if="${totalPaidAmount != null}">
+
+                                €<span th:text="${#numbers.formatDecimal(totalPaidAmount, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Completed refunds</span>
+
+                            <strong class="refund-value"
+                                    th:if="${totalRefundAmount != null}">
+
+                                €<span th:text="${#numbers.formatDecimal(totalRefundAmount, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row"
+                             th:if="${hasPendingRefund == true}">
+
+                            <span>Pending refund</span>
+
+                            <strong style="color: #fbbf24;"
+                                    th:if="${pendingRefundAmount != null}">
+
+                                €<span th:text="${#numbers.formatDecimal(pendingRefundAmount, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span>Outstanding balance</span>
+
+                            <strong th:if="${outstandingBalance != null}">
+
+                                €<span th:text="${#numbers.formatDecimal(outstandingBalance, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="financial-total"
+                             th:if="${netPaidAmount != null}">
+
+                            <span class="muted-text">
+
+                                Net Amount Paid
+
+                            </span>
+
+                            <div class="total-price positive-value">
+
+                                €<span th:text="${#numbers.formatDecimal(netPaidAmount, 1, 2)}">
+
+                                    0.00
+
+                                </span>
+
+                            </div>
+
+                            <small class="muted-text">
+
+                                Total paid less completed refunds
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="notice mt-3"
+                         th:if="${balanceAvailable != true}">
+
+                        Financial totals cannot currently
+                        be verified.
+
+                        Please contact the platform
+                        administrator for assistance.
+
+                    </div>
+
+                    <div class="notice mt-3"
+                         th:if="${hasPendingRefund == true}">
+
+                        Pending refunds are not deducted
+                        from the net amount paid until
+                        processing is completed.
+
+                    </div>
+
+                    <div class="information-notice mt-3">
+
+                        All amounts relate to simulated
+                        transactions within this system.
+
+                    </div>
+
+                </section>
+
+                <!-- CUSTOMER ACTIONS -->
+
+                <section class="invoice-card no-print">
+
+                    <h3 class="card-heading">
+
+                        Membership Actions
+
+                    </h3>
+
+                    <a class="btn btn-danger action-button"
+                       th:href="@{/memberships/my-memberships}">
+
+                        My Memberships
+
+                    </a>
+
+                    <a class="btn btn-outline-light action-button"
+                       th:href="@{/memberships/subscription/{id}(id=${subscriptionId})}">
+
+                        View Membership Details
+
+                    </a>
+
+                    <button type="button"
+                            class="btn btn-outline-light action-button"
+                            onclick="window.print()"
+                            th:if="${hasInvoice == true
+                                    and balanceAvailable == true
+                                    and paymentRequiresReview != true
+                                    and refundRequiresReview != true}">
+
+                        Print Invoice
+
+                    </button>
+
+                    <!-- MANUAL RENEWAL -->
+
+                    <a class="btn btn-outline-success action-button"
+                       th:if="${canRenew == true}"
+                       th:href="@{/memberships}">
+
+                        Explore Membership Renewal
+
+                    </a>
+
+                    <!-- CANCELLATION -->
+
+                    <a class="btn btn-outline-danger action-button"
+                       th:if="${cancellationEligible == true}"
+                       th:href="@{/memberships/cancellation/{id}(id=${subscriptionId})}">
+
+                        Cancel Membership
+
+                    </a>
+
+                    <a class="btn btn-outline-light action-button"
+                       th:if="${isCancelled == true
+                               and cancellation != null}"
+                       th:href="@{/memberships/cancellation/confirmation/{id}(id=${subscriptionId})}">
+
+                        Cancellation Confirmation
+
+                    </a>
+
+                    <a class="btn btn-outline-light action-button mb-0"
+                       th:href="@{/}">
+
+                        Return to Homepage
+
+                    </a>
+
+                </section>
+
+                <!-- REFUND REVIEW INFORMATION -->
+
+                <section class="invoice-card"
+                         th:if="${refundReviewAvailable == true
+                                 and refundReviewDeadline != null}">
+
+                    <h5 class="fw-bold">
+
+                        Refund Review Information
+
+                    </h5>
+
+                    <p class="muted-text">
+
+                        Eligible membership cancellations
+                        may be considered for refund review.
+
+                    </p>
+
+                    <div class="information-row">
+
+                        <span>Review window ends</span>
+
+                        <strong th:text="${#temporals.format(refundReviewDeadline, 'dd MMM yyyy, HH:mm')}">
+
+                            Review Deadline
+
+                        </strong>
+
+                    </div>
+
+                    <div class="notice mt-3">
+
+                        Refund eligibility is subject to
+                        administrative verification.
+
+                        Automatic refund processing
+                        is not currently available.
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer no-print">
+
+    <div class="container d-flex flex-wrap
+                justify-content-between gap-3">
+
+        <span class="fw-bold">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </span>
+
+        <span>
+
+            &copy; 2026 Film Centre. All rights reserved.
+
+        </span>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

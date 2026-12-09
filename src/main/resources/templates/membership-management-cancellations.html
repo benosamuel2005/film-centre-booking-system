@@ -1,0 +1,1304 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Membership Cancellations | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .accent { color: #dc2626; }
+        .muted-text { color: #aeb4c2; }
+        .green-text { color: #4ade80; }
+        .yellow-text { color: #fbbf24; }
+        .red-text { color: #f87171; }
+
+        .management-page {
+            padding: 40px 0 70px;
+            min-height: 85vh;
+        }
+
+        .page-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+        }
+
+        .eyebrow {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .dashboard-header {
+            background: radial-gradient(
+                    ellipse at top right,
+                    #3a1720,
+                    #191d27 75%
+            );
+            border: 1px solid #343846;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 25px;
+        }
+
+        .management-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 24px;
+            height: 100%;
+        }
+
+        .stat-label {
+            color: #aeb4c2;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-select,
+        .form-control {
+            background-color: #242936;
+            color: #ffffff;
+            border: 1px solid #4b5563;
+            border-radius: 8px;
+            padding: 12px 15px;
+            color-scheme: dark;
+        }
+
+        .form-select:focus,
+        .form-control:focus {
+            background-color: #242936;
+            color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220,38,38,0.12);
+        }
+
+        .form-control::placeholder {
+            color: #9ca3af;
+        }
+
+        .cancellation-card {
+            background: #242936;
+            border: 1px solid #343846;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .membership-name {
+            font-size: 23px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .membership-type {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .status-label {
+            display: inline-block;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .status-approved {
+            background: rgba(34,197,94,0.12);
+            color: #4ade80;
+        }
+
+        .status-pending {
+            background: rgba(234,179,8,0.12);
+            color: #fbbf24;
+        }
+
+        .status-rejected {
+            background: rgba(220,38,38,0.12);
+            color: #f87171;
+        }
+
+        .status-unknown {
+            background: #343846;
+            color: #d1d5db;
+        }
+
+        .information-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 13px 0;
+            border-bottom: 1px solid #343846;
+            font-size: 14px;
+        }
+
+        .information-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+            min-width: 0;
+        }
+
+        .information-row:last-child {
+            border-bottom: none;
+        }
+
+        .reason-box {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 9px;
+            padding: 16px;
+            color: #d1d5db;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            background: rgba(234,179,8,0.08);
+            border: 1px solid rgba(234,179,8,0.3);
+            border-radius: 10px;
+            padding: 18px;
+            color: #fde68a;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .information-notice {
+            background: rgba(59,130,246,0.08);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 10px;
+            padding: 18px;
+            color: #bfdbfe;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: #aeb4c2;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .back-link {
+            color: #aeb4c2;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+        }
+
+        .footer {
+            border-top: 1px solid #343846;
+        }
+
+        @media (max-width: 767px) {
+
+            .management-page {
+                padding-top: 25px;
+            }
+
+            .management-card,
+            .dashboard-header,
+            .cancellation-card {
+                padding: 18px;
+            }
+
+            .stat-value {
+                font-size: 28px;
+            }
+
+            .membership-name {
+                font-size: 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <div class="d-flex align-items-center gap-3">
+
+            <span class="muted-text d-none d-md-inline"
+                  th:text="${isAdministrator == true
+                      ? 'Administrator'
+                      : 'Venue Owner'}">
+
+                Management
+
+            </span>
+
+            <a class="btn btn-outline-light btn-sm"
+               th:href="@{${baseUrl}}">
+
+                Management Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- MAIN CONTENT -->
+
+<main class="management-page">
+
+    <div class="container">
+
+        <a class="back-link"
+           th:href="@{${baseUrl}}">
+
+            ← Back to Membership Management
+
+        </a>
+
+        <!-- NOTIFICATIONS -->
+
+        <div class="alert alert-success mt-3"
+             th:if="${successMessage != null}"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="alert alert-danger mt-3"
+             th:if="${errorMessage != null}"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- PAGE HEADER -->
+
+        <section class="dashboard-header mt-4">
+
+            <span class="eyebrow">
+
+                MEMBERSHIP ADMINISTRATION
+
+            </span>
+
+            <h1 class="page-title mt-2">
+
+                Membership Cancellations
+
+            </h1>
+
+            <p class="muted-text mb-0"
+               th:if="${isAdministrator == true}">
+
+                Monitor platform and venue membership
+                cancellation records across the system.
+
+            </p>
+
+            <p class="muted-text mb-0"
+               th:if="${isAdministrator != true}">
+
+                Monitor membership cancellations
+                associated with your own venues.
+
+            </p>
+
+        </section>
+
+        <!-- STATISTICS -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6">
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+
+                        Total Cancellation Records
+
+                    </div>
+
+                    <div class="stat-value red-text"
+                         th:text="${totalCancellations}">
+
+                        0
+
+                    </div>
+
+                    <small class="muted-text">
+
+                        Within the selected venue scope
+
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+
+                        Management Access
+
+                    </div>
+
+                    <h4 class="fw-bold mt-3"
+                        th:text="${isAdministrator == true
+                            ? 'Administrator'
+                            : 'Venue Owner'}">
+
+                        Administrator
+
+                    </h4>
+
+                    <small class="muted-text"
+                           th:text="${isAdministrator == true
+                               ? 'Platform and venue membership records'
+                               : 'Authorised venue membership records'}">
+
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FILTER SECTION -->
+
+        <section class="management-card">
+
+            <h3 class="section-title mb-4">
+
+                Filter Cancellations
+
+            </h3>
+
+            <form method="get"
+                  id="cancellationFilterForm"
+                  th:action="@{${baseUrl + '/cancellations'}}">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-7">
+
+                        <label class="form-label"
+                               for="venueId">
+
+                            Filter by Venue
+
+                        </label>
+
+                        <select class="form-select"
+                                id="venueId"
+                                name="venueId">
+
+                            <option value=""
+                                    th:selected="${selectedVenueId == null}">
+
+                                All Accessible Records
+
+                            </option>
+
+                            <option th:each="venue : ${venues}"
+                                    th:value="${venue.venueId}"
+                                    th:text="${venue.name}"
+                                    th:selected="${selectedVenueId != null
+                                        and selectedVenueId == venue.venueId}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-5">
+
+                        <div class="d-flex flex-wrap gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-danger px-4 py-2">
+
+                                Apply Filter
+
+                            </button>
+
+                            <a class="btn btn-outline-light px-4 py-2"
+                               th:href="@{${baseUrl + '/cancellations'}}">
+
+                                Reset
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            <div class="information-notice mt-4">
+
+                Selecting a venue displays cancellation
+                records associated with that venue.
+
+                Platform-wide membership cancellations
+                are available to administrators when
+                no specific venue filter is selected.
+
+            </div>
+
+        </section>
+
+        <!-- CANCELLATION RECORDS -->
+
+        <section class="management-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-3 mb-4">
+
+                <div>
+
+                    <h3 class="section-title">
+
+                        Cancellation History
+
+                    </h3>
+
+                    <span class="muted-text">
+
+                        <strong th:text="${totalCancellations}">
+
+                            0
+
+                        </strong>
+
+                        cancellation records found.
+
+                    </span>
+
+                </div>
+
+                <input type="search"
+                       class="form-control"
+                       id="cancellationSearch"
+                       style="max-width: 320px;"
+                       placeholder="Search cancellation records..."
+                       aria-label="Search cancellation records">
+
+            </div>
+
+            <!-- LOCAL STATUS FILTER -->
+
+            <div class="mb-4">
+
+                <label class="form-label"
+                       for="statusFilter">
+
+                    Filter Displayed Records by Status
+
+                </label>
+
+                <select class="form-select"
+                        id="statusFilter"
+                        style="max-width: 260px;">
+
+                    <option value="ALL">
+
+                        All Statuses
+
+                    </option>
+
+                    <option value="APPROVED">
+
+                        Approved
+
+                    </option>
+
+                    <option value="PENDING">
+
+                        Pending
+
+                    </option>
+
+                    <option value="REJECTED">
+
+                        Rejected
+
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- EMPTY STATE -->
+
+            <div class="empty-state"
+                 th:if="${cancellations == null
+                         or #lists.isEmpty(cancellations)}">
+
+                <div class="empty-icon">
+
+                    📋
+
+                </div>
+
+                <h5 class="fw-bold">
+
+                    No Cancellation Records
+
+                </h5>
+
+                <p>
+
+                    There are no membership cancellations
+                    matching the selected venue filter.
+
+                </p>
+
+                <a class="btn btn-outline-light"
+                   th:href="@{${baseUrl + '/cancellations'}}">
+
+                    Clear Filters
+
+                </a>
+
+            </div>
+
+            <!-- CANCELLATION CARDS -->
+
+            <article class="cancellation-card cancellation-record"
+                     th:each="cancellation : ${cancellations}"
+                     th:with="subscription=${cancellation.subscription}"
+                     th:attr="data-status=${cancellation.status}">
+
+                <!-- RECORD HEADER -->
+
+                <div class="d-flex justify-content-between
+                            align-items-start flex-wrap gap-3 mb-3">
+
+                    <div>
+
+                        <small class="muted-text"
+                               th:text="${'Cancellation reference: CAN-'
+                                   + cancellation.cancellationId}">
+
+                            CAN-001
+
+                        </small>
+
+                        <div class="membership-type mt-3"
+                             th:text="${subscription != null
+                                 ? subscription.membershipType
+                                     + ' MEMBERSHIP'
+                                 : 'MEMBERSHIP RECORD'}">
+
+                            PLATFORM MEMBERSHIP
+
+                        </div>
+
+                        <h4 class="membership-name mt-2"
+                            th:text="${subscription != null
+                                ? subscription.membershipName
+                                : 'Unavailable Membership'}">
+
+                            Membership Name
+
+                        </h4>
+
+                    </div>
+
+                    <span class="status-label"
+                          th:classappend="${cancellation.status == 'APPROVED'
+                              ? 'status-approved'
+                              : (cancellation.status == 'PENDING'
+                              ? 'status-pending'
+                              : (cancellation.status == 'REJECTED'
+                              ? 'status-rejected'
+                              : 'status-unknown'))}"
+                          th:text="${cancellation.status != null
+                              ? cancellation.status
+                              : 'UNKNOWN'}">
+
+                        APPROVED
+
+                    </span>
+
+                </div>
+
+                <!-- SUBSCRIPTION INFORMATION -->
+
+                <div class="row g-4">
+
+                    <div class="col-lg-6">
+
+                        <div class="information-row">
+
+                            <span class="muted-text">
+
+                                Subscription Reference
+
+                            </span>
+
+                            <strong th:text="${subscription != null
+                                ? 'MEM-' + subscription.subscriptionId
+                                : 'Unavailable'}">
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span class="muted-text">
+
+                                Customer Email
+
+                            </span>
+
+                            <strong th:text="${subscription != null
+                                and subscription.customer != null
+                                ? subscription.customer.email
+                                : 'Unavailable'}">
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span class="muted-text">
+
+                                Associated Venue
+
+                            </span>
+
+                            <strong th:text="${subscription != null
+                                and subscription.venuePlan != null
+                                and subscription.venuePlan.venue != null
+                                ? subscription.venuePlan.venue.name
+                                : (subscription != null
+                                and subscription.membershipType == 'PLATFORM'
+                                ? 'Platform-wide'
+                                : 'Unavailable')}">
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span class="muted-text">
+
+                                Billing Cycle
+
+                            </span>
+
+                            <strong th:text="${subscription != null
+                                ? subscription.billingCycle
+                                : 'Unavailable'}">
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-6">
+
+                        <div class="information-row">
+
+                            <span class="muted-text">
+
+                                Original Purchase Price
+
+                            </span>
+
+                            <strong th:text="${subscription != null
+                                and subscription.subscriptionPrice != null
+                                ? '€' + #numbers.formatDecimal(
+                                    subscription.subscriptionPrice, 1, 2)
+                                : 'Unavailable'}">
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span class="muted-text">
+
+                                Request Date
+
+                            </span>
+
+                            <strong th:text="${cancellation.requestDate != null
+                                ? #temporals.format(
+                                    cancellation.requestDate,
+                                    'dd MMM yyyy, HH:mm')
+                                : 'Unavailable'}">
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span class="muted-text">
+
+                                Reviewed Date
+
+                            </span>
+
+                            <strong th:text="${cancellation.reviewedDate != null
+                                ? #temporals.format(
+                                    cancellation.reviewedDate,
+                                    'dd MMM yyyy, HH:mm')
+                                : 'Not recorded'}">
+                            </strong>
+
+                        </div>
+
+                        <div class="information-row">
+
+                            <span class="muted-text">
+
+                                Recorded Subscription Status
+
+                            </span>
+
+                            <strong th:text="${subscription != null
+                                ? subscription.subscriptionStatus
+                                : 'Unavailable'}">
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- CANCELLATION REASON -->
+
+                <div class="mt-4">
+
+                    <h6 class="fw-bold">
+
+                        Cancellation Reason
+
+                    </h6>
+
+                    <div class="reason-box"
+                         th:text="${cancellation.reason != null
+                             ? cancellation.reason
+                             : 'No cancellation reason recorded.'}">
+                    </div>
+
+                </div>
+
+                <!-- ADMINISTRATIVE NOTES -->
+
+                <div class="mt-4"
+                     th:if="${isAdministrator == true
+                         and cancellation.adminNotes != null
+                         and !#strings.isEmpty(cancellation.adminNotes)}">
+
+                    <h6 class="fw-bold">
+
+                        Administrative Notes
+
+                    </h6>
+
+                    <div class="reason-box"
+                         th:text="${cancellation.adminNotes}">
+                    </div>
+
+                </div>
+
+                <!-- APPROVED CANCELLATION -->
+
+                <div class="information-notice mt-4"
+                     th:if="${cancellation.status == 'APPROVED'
+                         and subscription != null
+                         and subscription.subscriptionStatus == 'CANCELLED'}">
+
+                    This cancellation is recorded as approved,
+                    and the associated subscription is marked
+                    as cancelled.
+
+                    Membership benefits are no longer active.
+
+                    Cancellation approval does not automatically
+                    confirm that a refund has been completed.
+
+                </div>
+
+                <!-- INCONSISTENT RECORD -->
+
+                <div class="notice mt-4"
+                     th:if="${subscription == null
+                         or (cancellation.status == 'APPROVED'
+                         and subscription.subscriptionStatus != 'CANCELLED')}">
+
+                    This cancellation record requires
+                    additional administrative verification.
+
+                </div>
+
+                <!-- PENDING CANCELLATION -->
+
+                <div class="notice mt-4"
+                     th:if="${cancellation.status == 'PENDING'}">
+
+                    This cancellation is recorded as pending.
+
+                    Review the associated subscription
+                    before making any administrative decision.
+
+                </div>
+
+                <!-- RECORD ACTIONS -->
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+
+                    <a class="btn btn-outline-light"
+                       th:if="${subscription != null
+                           and subscription.subscriptionId != null}"
+                       th:href="@{${baseUrl
+                           + '/subscriptions/'
+                           + subscription.subscriptionId}}">
+
+                        View Subscription Details
+
+                    </a>
+
+                    <a class="btn btn-outline-warning"
+                       th:href="@{${baseUrl + '/refunds'}}">
+
+                        View Refund Requests
+
+                    </a>
+
+                </div>
+
+            </article>
+
+            <!-- SEARCH EMPTY STATE -->
+
+            <div class="empty-state d-none"
+                 id="searchEmptyState">
+
+                <div class="empty-icon">
+
+                    🔍
+
+                </div>
+
+                <h5 class="fw-bold">
+
+                    No Matching Records
+
+                </h5>
+
+                <p class="mb-0">
+
+                    Try a different search term
+                    or cancellation status.
+
+                </p>
+
+            </div>
+
+            <div class="muted-text small mt-3"
+                 id="searchResultCount"
+                 aria-live="polite">
+            </div>
+
+        </section>
+
+        <!-- CANCELLATION STATUS GUIDE -->
+
+        <section class="management-card">
+
+            <h3 class="section-title mb-4">
+
+                Cancellation Status Guide
+
+            </h3>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+
+                    <span class="status-label status-approved">
+
+                        APPROVED
+
+                    </span>
+
+                    <p class="muted-text small mt-3 mb-0">
+
+                        The cancellation request has
+                        been recorded as approved.
+
+                        The associated subscription
+                        should be cancelled.
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <span class="status-label status-pending">
+
+                        PENDING
+
+                    </span>
+
+                    <p class="muted-text small mt-3 mb-0">
+
+                        The cancellation request is
+                        awaiting resolution.
+
+                    </p>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <span class="status-label status-rejected">
+
+                        REJECTED
+
+                    </span>
+
+                    <p class="muted-text small mt-3 mb-0">
+
+                        The cancellation request has
+                        been recorded as rejected.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CANCELLATION AND REFUND INFORMATION -->
+
+        <section class="management-card">
+
+            <h3 class="section-title mb-4">
+
+                Cancellation and Refund Information
+
+            </h3>
+
+            <div class="information-notice mb-3">
+
+                <strong>Membership Cancellation</strong>
+
+                <p class="mb-0 mt-2">
+
+                    A cancelled membership no longer
+                    provides active membership benefits.
+
+                    Historical purchase information
+                    remains available for record keeping.
+
+                </p>
+
+            </div>
+
+            <div class="notice mb-3">
+
+                <strong>Refund Review</strong>
+
+                <p class="mb-0 mt-2">
+
+                    Membership cancellation and refund
+                    processing are separate operations.
+
+                    A refund request may require
+                    administrative review and benefit
+                    usage verification.
+
+                    A cancelled membership does not
+                    guarantee a refund.
+
+                </p>
+
+            </div>
+
+            <div class="information-notice">
+
+                <strong>Management Restrictions</strong>
+
+                <p class="mb-0 mt-2">
+
+                    This page is read-only.
+
+                    Cancellation statuses cannot be
+                    changed directly from this page.
+
+                    All financial transactions
+                    are simulated.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- QUICK NAVIGATION -->
+
+        <div class="d-flex flex-wrap gap-3">
+
+            <a class="btn btn-danger"
+               th:href="@{${baseUrl}}">
+
+                Membership Management
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{${baseUrl + '/subscriptions'}}">
+
+                View Subscribers
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{${baseUrl + '/refunds'}}">
+
+                View Refund Requests
+
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="footer py-4">
+
+    <div class="container d-flex flex-wrap
+                justify-content-between gap-3">
+
+        <span class="fw-bold">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </span>
+
+        <span class="muted-text">
+
+            &copy; 2026 Film Centre. All rights reserved.
+
+        </span>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const filterForm =
+            document.getElementById("cancellationFilterForm");
+
+        const venueSelect =
+            document.getElementById("venueId");
+
+        const searchInput =
+            document.getElementById("cancellationSearch");
+
+        const statusFilter =
+            document.getElementById("statusFilter");
+
+        const records = Array.from(
+            document.querySelectorAll(".cancellation-record")
+        );
+
+        const emptyState =
+            document.getElementById("searchEmptyState");
+
+        const resultCount =
+            document.getElementById("searchResultCount");
+
+        // VENUE FILTER
+
+        filterForm.addEventListener("submit", function () {
+
+            if (venueSelect.value === "") {
+
+                venueSelect.disabled = true;
+
+            }
+
+        });
+
+        // LOCAL SEARCH AND STATUS FILTER
+
+        function filterRecords() {
+
+            const query =
+                searchInput.value.trim().toLowerCase();
+
+            const selectedStatus =
+                statusFilter.value;
+
+            let visibleCount = 0;
+
+            records.forEach(function (record) {
+
+                const recordText =
+                    record.textContent.toLowerCase();
+
+                const recordStatus =
+                    record.dataset.status || "UNKNOWN";
+
+                const matchesSearch =
+                    recordText.includes(query);
+
+                const matchesStatus =
+                    selectedStatus === "ALL"
+                    || recordStatus === selectedStatus;
+
+                const visible =
+                    matchesSearch && matchesStatus;
+
+                record.classList.toggle(
+                    "d-none",
+                    !visible
+                );
+
+                if (visible) {
+
+                    visibleCount++;
+
+                }
+
+            });
+
+            emptyState.classList.toggle(
+                "d-none",
+                records.length === 0 || visibleCount !== 0
+            );
+
+            if (query === "" && selectedStatus === "ALL") {
+
+                resultCount.textContent = "";
+
+            } else {
+
+                resultCount.textContent =
+                    visibleCount
+                    + " of "
+                    + records.length
+                    + " displayed cancellation records match your filters.";
+
+            }
+
+        }
+
+        if (records.length === 0) {
+
+            searchInput.disabled = true;
+            statusFilter.disabled = true;
+
+        }
+
+        searchInput.addEventListener(
+            "input",
+            filterRecords
+        );
+
+        statusFilter.addEventListener(
+            "change",
+            filterRecords
+        );
+
+        window.addEventListener("pageshow", function () {
+
+            venueSelect.disabled = false;
+
+            filterRecords();
+
+        });
+
+        filterRecords();
+
+    });
+
+</script>
+
+</body>
+</html>

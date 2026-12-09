@@ -1,0 +1,670 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Browse Movies | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        /* ACCOUNT NAVIGATION */
+
+        .account-dropdown {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 8px;
+            min-width: 220px;
+        }
+
+        .account-dropdown .dropdown-item {
+            color: #d1d5db;
+            padding: 11px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .account-dropdown .dropdown-item:hover {
+            background: #292e3a;
+            color: #ffffff;
+        }
+
+        .account-dropdown .dropdown-divider {
+            border-color: #343846;
+        }
+
+        .account-dropdown .logout-item {
+            color: #f87171;
+        }
+
+        .account-dropdown .logout-item:hover {
+            background: rgba(220,38,38,0.15);
+            color: #f87171;
+        }
+
+        .account-heading {
+            color: #aeb4c2;
+            font-size: 12px;
+            padding: 8px 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .btn-login {
+            color: #ffffff;
+            border: 1px solid #dc2626;
+            border-radius: 8px;
+            padding: 9px 18px;
+        }
+
+        .btn-login:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .account-button {
+            border-radius: 8px;
+            padding: 9px 18px;
+        }
+
+        /* MOVIES HEADER */
+
+        .movies-header {
+            background: linear-gradient(
+                    135deg,
+                    #191c26,
+                    #11141c
+            );
+            padding: 75px 0;
+            text-align: center;
+        }
+
+        .movies-header h1 {
+            font-size: 44px;
+            font-weight: 800;
+        }
+
+        .movies-header p {
+            color: #aeb4c2;
+            font-size: 17px;
+        }
+
+        /* MOVIE SECTION */
+
+        .movie-section {
+            padding: 65px 0;
+        }
+
+        .movie-card {
+            background: #191c26;
+            border: 1px solid #343846;
+            border-radius: 16px;
+            overflow: hidden;
+            height: 100%;
+            transition: 0.25s;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-6px);
+            border-color: #dc2626;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .movie-poster {
+            width: 100%;
+            aspect-ratio: 2 / 3;
+            height: auto;
+            object-fit: contain;
+            background: #191c26;
+            display: block;
+        }
+
+        .poster-placeholder {
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(
+                    135deg,
+                    #292d3c,
+                    #151821
+            );
+            color: #94a3b8;
+            font-weight: 700;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .movie-content {
+            padding: 22px;
+        }
+
+        .movie-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            min-height: 48px;
+        }
+
+        .movie-genre {
+            color: #f87171;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .movie-duration {
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .movie-description {
+            color: #aeb4c2;
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 90px;
+        }
+
+        .movie-button {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            font-weight: 600;
+            width: 100%;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .movie-button:hover {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .movie-count {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .empty-movies {
+            background: #191c26;
+            border: 1px solid #343846;
+            border-radius: 14px;
+            padding: 50px;
+            text-align: center;
+            color: #cbd5e1;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 991px) {
+
+            .navbar-nav {
+                padding-top: 15px;
+                padding-bottom: 15px;
+                gap: 10px;
+            }
+
+            .account-dropdown {
+                margin-top: 10px;
+            }
+
+            .account-button,
+            .btn-login {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 576px) {
+
+            .movies-header {
+                padding: 50px 15px;
+            }
+
+            .movies-header h1 {
+                font-size: 32px;
+            }
+
+            .movie-poster,
+            .poster-placeholder {
+                height: 300px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     MAIN NAVIGATION
+     ========================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           th:href="@{/}">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </a>
+
+        <!-- MOBILE NAVIGATION BUTTON -->
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse"
+             id="mainNav">
+
+            <div class="navbar-nav ms-auto
+                        align-items-lg-center gap-lg-3">
+
+                <a class="nav-link"
+                   th:href="@{/}">
+
+                    Home
+
+                </a>
+
+                <a class="nav-link active"
+                   th:href="@{/movies}"
+                   aria-current="page">
+
+                    Movies
+
+                </a>
+
+                <a class="nav-link"
+                   th:href="@{/venues}">
+
+                    Explore Venues
+
+                </a>
+
+                <a class="nav-link"
+                   th:href="@{/#about}">
+
+                    About
+
+                </a>
+
+                <!-- ==================================
+                     VISITOR NAVIGATION
+                     ================================== -->
+
+                <th:block th:unless="${loggedIn}">
+
+                    <a class="btn btn-login ms-lg-2"
+                       th:href="@{/login}">
+
+                        Login
+
+                    </a>
+
+                    <a class="btn btn-danger account-button"
+                       th:href="@{/register}">
+
+                        Register
+
+                    </a>
+
+                </th:block>
+
+                <!-- ==================================
+                     AUTHENTICATED ACCOUNT NAVIGATION
+                     ================================== -->
+
+                <div class="dropdown"
+                     th:if="${loggedIn}">
+
+                    <button class="btn btn-danger
+                                   dropdown-toggle account-button"
+                            type="button"
+                            id="accountDropdown"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+
+                        My Account
+
+                    </button>
+
+                    <ul class="dropdown-menu
+                               dropdown-menu-end
+                               account-dropdown"
+                        aria-labelledby="accountDropdown">
+
+                        <!-- CUSTOMER EMAIL -->
+
+                        <li>
+
+                            <div class="account-heading"
+                                 th:text="${currentUser}">
+
+                                Customer Email
+
+                            </div>
+
+                        </li>
+
+                        <li>
+
+                            <hr class="dropdown-divider">
+
+                        </li>
+
+                        <!-- CUSTOMER ACCOUNT LINKS -->
+
+                        <th:block th:if="${isCustomer}">
+
+                            <li>
+
+                                <a class="dropdown-item"
+                                   th:href="@{/account/dashboard}">
+
+                                    Dashboard
+
+                                </a>
+
+                            </li>
+
+                            <li>
+
+                                <a class="dropdown-item"
+                                   th:href="@{/account/bookings}">
+
+                                    My Bookings
+
+                                </a>
+
+                            </li>
+
+                            <li>
+
+                                <a class="dropdown-item"
+                                   th:href="@{/account/profile}">
+
+                                    My Profile
+
+                                </a>
+
+                            </li>
+
+                            <li>
+
+                                <hr class="dropdown-divider">
+
+                            </li>
+
+                        </th:block>
+
+                        <!-- SECURE LOGOUT -->
+
+                        <li>
+
+                            <form th:action="@{/logout}"
+                                  method="post"
+                                  class="m-0">
+
+                                <button type="submit"
+                                        class="dropdown-item logout-item">
+
+                                    Logout
+
+                                </button>
+
+                            </form>
+
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ==========================================
+     MOVIES HEADER
+     ========================================== -->
+
+<section class="movies-header">
+
+    <div class="container">
+
+        <span class="eyebrow">
+
+            NOW SHOWING
+
+        </span>
+
+        <h1 class="mt-3">
+
+            Explore <span class="accent">Movies</span>
+
+        </h1>
+
+        <p class="mt-3">
+
+            Discover amazing films and choose your
+            next cinema experience.
+
+        </p>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     MOVIE LIST
+     ========================================== -->
+
+<section class="movie-section">
+
+    <div class="container">
+
+        <div class="d-flex flex-wrap
+                    justify-content-between
+                    align-items-center mb-4">
+
+            <h2 class="fw-bold">
+
+                Browse All Movies
+
+            </h2>
+
+            <span class="movie-count"
+                  th:text="${#lists.size(movies)} + ' Movies'">
+
+                6 Movies
+
+            </span>
+
+        </div>
+
+        <!-- ==================================
+             EMPTY MOVIE LIST
+             ================================== -->
+
+        <div class="empty-movies"
+             th:if="${#lists.isEmpty(movies)}">
+
+            <h4>No Movies Available</h4>
+
+            <p>
+
+                New movies will be added soon.
+
+            </p>
+
+        </div>
+
+        <!-- ==================================
+             MOVIE CARDS
+             ================================== -->
+
+        <div class="row g-4"
+             th:unless="${#lists.isEmpty(movies)}">
+
+            <div class="col-lg-4 col-md-6"
+                 th:each="movie : ${movies}">
+
+                <div class="movie-card">
+
+                    <!-- MOVIE POSTER -->
+
+                    <img class="movie-poster"
+                         th:if="${movie.posterUrl != null and !#strings.isEmpty(movie.posterUrl)}"
+                         th:src="${movie.posterUrl}"
+                         th:alt="${movie.title + ' poster'}"
+                         loading="lazy">
+
+                    <!-- POSTER PLACEHOLDER -->
+
+                    <div class="poster-placeholder"
+                         th:unless="${movie.posterUrl != null and !#strings.isEmpty(movie.posterUrl)}">
+
+                        <div>
+
+                            <h3 th:text="${movie.title}">
+
+                                Movie Title
+
+                            </h3>
+
+                            <p>FILM CENTRE</p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- MOVIE INFORMATION -->
+
+                    <div class="movie-content">
+
+                        <h3 class="movie-title"
+                            th:text="${movie.title}">
+
+                            Movie Title
+
+                        </h3>
+
+                        <p class="movie-genre"
+                           th:text="${movie.genre}">
+
+                            Science Fiction
+
+                        </p>
+
+                        <p class="movie-duration">
+
+                            Duration:
+
+                            <span th:text="${movie.durationMinutes}">
+
+                                120
+
+                            </span>
+
+                            minutes
+
+                        </p>
+
+                        <p class="movie-description"
+                           th:text="${movie.description}">
+
+                            Movie description.
+
+                        </p>
+
+                        <!-- VIEW SHOWTIMES -->
+
+                        <a class="movie-button"
+                           th:href="@{/movies/{id}(id=${movie.movieId})}">
+
+                            View Showtimes
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ==========================================
+     FOOTER
+     ========================================== -->
+
+<footer class="footer">
+
+    <div class="container d-flex flex-wrap
+                justify-content-between gap-3">
+
+        <span class="fw-bold">
+
+            FILM<span class="accent">CENTRE</span>
+
+        </span>
+
+        <span>
+
+            &copy; 2026 Film Centre.
+            All rights reserved.
+
+        </span>
+
+    </div>
+
+</footer>
+
+<!-- BOOTSTRAP JAVASCRIPT -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+
+</html>

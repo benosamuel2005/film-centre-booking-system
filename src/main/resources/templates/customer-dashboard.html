@@ -1,0 +1,2828 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Dashboard | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        body {
+            background: #10131b;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #141720;
+            border-bottom: 1px solid #343846;
+            padding: 18px 0;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .accent {
+            color: #dc2626;
+        }
+
+        .nav-link {
+            color: #d1d5db;
+        }
+
+        .nav-link:hover {
+            color: #ef4444;
+        }
+
+        .dashboard-container {
+            padding-top: 35px;
+            padding-bottom: 50px;
+        }
+
+        .sidebar {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .profile-avatar {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: #dc2626;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            font-weight: 700;
+            margin: 0 auto 15px;
+        }
+
+        .customer-name {
+            font-size: 18px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .customer-email {
+            font-size: 12px;
+            color: #aeb4c2;
+            overflow-wrap: anywhere;
+        }
+
+        .sidebar-divider {
+            border-top: 1px solid #343846;
+            margin: 20px 0;
+        }
+
+        .sidebar-heading {
+            color: #858b99;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin: 15px 14px 10px;
+        }
+
+        .sidebar-link {
+            display: block;
+            width: 100%;
+            text-decoration: none;
+            color: #d1d5db;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 7px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .sidebar-link:hover {
+            background: #292e3a;
+            color: white;
+        }
+
+        .sidebar-link.active {
+            background: #dc2626;
+            color: white;
+        }
+
+        .logout-link {
+            color: #f87171;
+        }
+
+        .welcome-title {
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .muted-text {
+            color: #aeb4c2;
+        }
+
+        .dashboard-eyebrow {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .stat-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 14px;
+            padding: 22px;
+            height: 100%;
+        }
+
+        .stat-label {
+            color: #aeb4c2;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-number {
+            font-size: 34px;
+            font-weight: 700;
+        }
+
+        .stat-total {
+            color: #ffffff;
+        }
+
+        .stat-upcoming {
+            color: #60a5fa;
+        }
+
+        .stat-completed {
+            color: #4ade80;
+        }
+
+        .stat-cancelled,
+        .stat-overdue {
+            color: #f87171;
+        }
+
+        .stat-pending {
+            color: #fbbf24;
+        }
+
+        .stat-expired {
+            color: #aeb4c2;
+        }
+
+        .stat-active {
+            color: #c084fc;
+        }
+
+        .section-card {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .section-title {
+            font-size: 21px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .screening-card,
+        .rental-card {
+            background: #141720;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .screening-title,
+        .rental-title {
+            font-size: 18px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .screening-detail,
+        .rental-detail {
+            color: #aeb4c2;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #343846;
+            color: #d1d5db;
+        }
+
+        .status-confirmed,
+        .status-completed {
+            background: rgba(34,197,94,0.15);
+            color: #4ade80;
+        }
+
+        .status-pending {
+            background: rgba(234,179,8,0.15);
+            color: #fbbf24;
+        }
+
+        .status-cancelled,
+        .status-overdue {
+            background: rgba(220,38,38,0.15);
+            color: #f87171;
+        }
+
+        .status-expired,
+        .status-unknown {
+            background: #343846;
+            color: #d1d5db;
+        }
+
+        .status-active,
+        .status-collected {
+            background: rgba(168,85,247,0.15);
+            color: #c084fc;
+        }
+
+        .btn-cinema {
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .btn-cinema:hover {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .btn-outline-cinema {
+            color: #f87171;
+            border: 1px solid #dc2626;
+            border-radius: 8px;
+            padding: 9px 16px;
+            font-size: 13px;
+        }
+
+        .btn-outline-cinema:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        .booking-table {
+            --bs-table-bg: transparent;
+            --bs-table-color: #ffffff;
+            --bs-table-border-color: #343846;
+            vertical-align: middle;
+            margin-bottom: 0;
+        }
+
+        .booking-table th {
+            color: #aeb4c2;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .booking-table td {
+            font-size: 14px;
+            padding-top: 17px;
+            padding-bottom: 17px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: #aeb4c2;
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .quick-action {
+            display: block;
+            background: #141720;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 22px 15px;
+            height: 100%;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .quick-action:hover {
+            border-color: #dc2626;
+            background: #222632;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .quick-action-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .quick-action-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .rental-image {
+            width: 130px;
+            height: 105px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .rental-image-placeholder {
+            width: 130px;
+            height: 105px;
+            border-radius: 10px;
+            background: #292e3a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+        }
+
+        .rental-price {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .pending-notice {
+            border-left: 4px solid #fbbf24;
+        }
+
+        .active-notice {
+            border-left: 4px solid #c084fc;
+        }
+
+        .collection-notice {
+            border-left: 4px solid #60a5fa;
+        }
+
+        .overdue-notice {
+            border-left: 4px solid #dc2626;
+        }
+
+        .service-card {
+            background: #141720;
+            border: 1px solid #343846;
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+        }
+
+        .service-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            color: #858b99;
+            text-align: center;
+            padding: 25px;
+            font-size: 14px;
+            border-top: 1px solid #343846;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-bottom: 25px;
+            }
+
+            .welcome-title {
+                font-size: 25px;
+            }
+
+            .section-card,
+            .stat-card {
+                padding: 17px;
+            }
+
+            .stat-number {
+                font-size: 28px;
+            }
+
+            .rental-image,
+            .rental-image-placeholder {
+                width: 100%;
+                height: 170px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- MAIN NAVIGATION -->
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand" th:href="@{/}">
+            FILM<span class="accent">CENTRE</span>
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#dashboardNav"
+                aria-controls="dashboardNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse"
+             id="dashboardNav">
+
+            <div class="navbar-nav ms-auto
+                        align-items-lg-center gap-lg-3">
+
+                <a class="nav-link" th:href="@{/}">
+                    Home
+                </a>
+
+                <a class="nav-link" th:href="@{/movies}">
+                    Movies
+                </a>
+
+                <a class="nav-link" th:href="@{/venues}">
+                    Explore Venues
+                </a>
+
+                <a class="nav-link"
+                   th:href="@{/studio-rentals}">
+                    Studio Rentals
+                </a>
+
+                <a class="nav-link"
+                   th:href="@{/equipment-rentals}">
+                    Equipment Rentals
+                </a>
+
+                <a class="nav-link"
+                   th:href="@{/memberships}">
+                    Memberships
+                </a>
+
+                <form th:action="@{/logout}"
+                      method="post" class="m-0">
+
+                    <button type="submit"
+                            class="btn btn-outline-cinema">
+                        Logout
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="container dashboard-container">
+
+    <div class="row g-4">
+
+        <!-- CUSTOMER SIDEBAR -->
+
+        <aside class="col-lg-3">
+
+            <div class="sidebar">
+
+                <div class="text-center">
+
+                    <div class="profile-avatar"
+                         th:text="${!#strings.isEmpty(customer.firstName)
+                         ? #strings.substring(customer.firstName,0,1)
+                         : 'C'}">
+                        C
+                    </div>
+
+                    <div class="customer-name"
+                         th:text="${customer.fullName}">
+                        Customer Name
+                    </div>
+
+                    <div class="customer-email"
+                         th:text="${customer.email}">
+                        customer@example.com
+                    </div>
+
+                    <span class="status-badge status-confirmed mt-3">
+                        CUSTOMER ACCOUNT
+                    </span>
+
+                </div>
+
+                <div class="sidebar-divider"></div>
+
+                <div class="sidebar-heading">MY ACCOUNT</div>
+
+                <a class="sidebar-link active"
+                   th:href="@{/account/dashboard}">
+                    Dashboard
+                </a>
+
+                <a class="sidebar-link"
+                   th:href="@{/account/bookings}">
+                    My Bookings
+                </a>
+
+                <a class="sidebar-link"
+                   th:href="@{/studio-rentals/my-rentals}">
+                    My Studio Rentals
+                </a>
+
+                <a class="sidebar-link"
+                   th:href="@{/equipment-rentals/my-rentals}">
+                    My Equipment Rentals
+                </a>
+
+                <a class="sidebar-link"
+                   th:href="@{/memberships/my-memberships}">
+                    My Memberships
+                </a>
+
+                <a class="sidebar-link"
+                   th:href="@{/account/profile}">
+                    My Profile
+                </a>
+
+                <div class="sidebar-divider"></div>
+
+                <div class="sidebar-heading">
+                    EXPLORE SERVICES
+                </div>
+
+                <a class="sidebar-link"
+                   th:href="@{/movies}">
+                    Browse Movies
+                </a>
+
+                <a class="sidebar-link"
+                   th:href="@{/studio-rentals}">
+                    Browse Studios
+                </a>
+
+                <a class="sidebar-link"
+                   th:href="@{/equipment-rentals}">
+                    Browse Equipment
+                </a>
+
+                <a class="sidebar-link"
+                   th:href="@{/venues}">
+                    Browse Venues
+                </a>
+
+                <a class="sidebar-link"
+                   th:href="@{/memberships}">
+                    Explore Memberships
+                </a>
+
+                <div class="sidebar-divider"></div>
+
+                <form th:action="@{/logout}" method="post">
+
+                    <button type="submit"
+                            class="sidebar-link logout-link">
+                        Logout
+                    </button>
+
+                </form>
+
+            </div>
+        </aside>
+
+        <!-- MAIN DASHBOARD CONTENT -->
+
+        <div class="col-lg-9">
+
+            <span class="dashboard-eyebrow">
+                YOUR FILM CENTRE ACCOUNT
+            </span>
+
+            <h1 class="welcome-title mt-2">
+                Welcome back,
+                <span th:text="${customer.firstName}">
+                    Customer
+                </span>!
+            </h1>
+
+            <p class="muted-text mb-4">
+                Manage your film bookings, studio rentals,
+                equipment rentals, memberships and creative
+                experiences in one place.
+            </p>
+
+            <!-- COMBINED ACCOUNT STATISTICS -->
+
+            <h2 class="section-title">Account Overview</h2>
+
+            <div class="row g-3">
+
+                <div class="col-6 col-xl-4">
+                    <div class="stat-card">
+                        <div class="stat-label">
+                            Total Reservations
+                        </div>
+                        <div class="stat-number stat-total"
+                             th:text="${totalReservations}">0</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-4">
+                    <div class="stat-card">
+                        <div class="stat-label">
+                            Upcoming Reservations
+                        </div>
+                        <div class="stat-number stat-upcoming"
+                             th:text="${totalUpcomingReservations}">0</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-4">
+                    <div class="stat-card">
+                        <div class="stat-label">
+                            Pending Reservations
+                        </div>
+                        <div class="stat-number stat-pending"
+                             th:text="${totalPendingReservations}">0</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-4">
+                    <div class="stat-card">
+                        <div class="stat-label">
+                            Completed Reservations
+                        </div>
+                        <div class="stat-number stat-completed"
+                             th:text="${totalCompletedReservations}">0</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-4">
+                    <div class="stat-card">
+                        <div class="stat-label">
+                            Cancelled Reservations
+                        </div>
+                        <div class="stat-number stat-cancelled"
+                             th:text="${totalCancelledReservations}">0</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-xl-4">
+                    <div class="stat-card">
+                        <div class="stat-label">
+                            Expired Reservations
+                        </div>
+                        <div class="stat-number stat-expired"
+                             th:text="${totalExpiredReservations}">0</div>
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <div class="stat-card">
+                        <div class="stat-label">
+                            Active Studio &amp; Equipment Rentals
+                        </div>
+                        <div class="stat-number stat-active"
+                             th:text="${totalActiveRentals}">0</div>
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <div class="stat-card">
+                        <div class="stat-label">
+                            Overdue Equipment Rentals
+                        </div>
+                        <div class="stat-number stat-overdue"
+                             th:text="${overdueEquipmentRentalCount}">0</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ==========================================
+                 MEMBERSHIP OVERVIEW
+                 ========================================== -->
+
+            <section class="section-card">
+                <!-- LIVE MEMBERSHIP STATISTICS -->
+
+                <div class="row g-3 mb-4">
+
+                    <!-- Active Memberships -->
+
+                    <div class="col-md-4 col-6">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Active Memberships
+                            </div>
+                            <div class="stat-number stat-active"
+                                 th:text="${totalActiveMemberships}">
+                                0
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Memberships -->
+
+                    <div class="col-md-4 col-6">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Pending Memberships
+                            </div>
+                            <div class="stat-number stat-pending"
+                                 th:text="${totalPendingMemberships}">
+                                0
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Platform Memberships -->
+
+                    <div class="col-md-4 col-6">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Platform Memberships
+                            </div>
+                            <div class="stat-number stat-total"
+                                 th:text="${activePlatformMemberships}">
+                                0
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Venue Memberships -->
+
+                    <div class="col-md-4 col-6">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Venue Memberships
+                            </div>
+                            <div class="stat-number stat-active"
+                                 th:text="${activeVenueMemberships}">
+                                0
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Expiring Soon -->
+
+                    <div class="col-md-4 col-6">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Expiring Within 7 Days
+                            </div>
+                            <div class="stat-number stat-pending"
+                                 th:text="${totalExpiringSoonMemberships}">
+                                0
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Expired Memberships -->
+
+                    <div class="col-md-4 col-6">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Expired Memberships
+                            </div>
+                            <div class="stat-number stat-expired"
+                                 th:text="${totalExpiredMemberships}">
+                                0
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- MEMBERSHIP EXPIRY REMINDER -->
+
+                <div class="alert alert-warning"
+                     th:if="${hasExpiringMembership}">
+
+                    <strong>Membership Expiry Reminder</strong>
+
+                    <p class="mb-2">
+                        You have memberships expiring within
+                        the next seven days.
+                    </p>
+
+                    <a class="btn btn-warning btn-sm"
+                       th:href="@{/memberships/my-memberships(status='EXPIRING_SOON')}">
+                        View Expiring Memberships
+                    </a>
+
+                </div>
+
+                <!-- MEMBERSHIP PAYMENT REMINDER -->
+
+                <div class="alert alert-info"
+                     th:if="${hasPendingMembership}">
+
+                    <strong>Pending Membership Payment</strong>
+
+                    <p class="mb-2">
+                        You have memberships awaiting payment.
+                    </p>
+
+                    <a class="btn btn-outline-dark btn-sm"
+                       th:href="@{/memberships/my-memberships(status='PENDING')}">
+                        View Pending Memberships
+                    </a>
+
+                </div>
+
+                <!-- MEMBERSHIP REVIEW REMINDER -->
+
+                <div class="alert alert-danger"
+                     th:if="${hasMembershipRequiringReview}">
+
+                    <strong>Membership Requires Review</strong>
+
+                    <p class="mb-2">
+                        One or more memberships require verification.
+                    </p>
+
+                    <a class="btn btn-outline-danger btn-sm"
+                       th:href="@{/memberships/my-memberships(status='REQUIRES_REVIEW')}">
+                        View Memberships
+                    </a>
+
+                </div>
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3 mb-4">
+
+                    <h2 class="section-title mb-0">
+                        ⭐ My Memberships
+                    </h2>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/memberships/my-memberships}">
+                        Manage Memberships
+                    </a>
+
+                </div>
+
+                <p class="muted-text">
+                    Explore platform-wide and venue-specific
+                    memberships, manage your subscriptions,
+                    review expiry dates and discover
+                    exclusive membership benefits.
+                </p>
+
+                <div class="row g-3">
+
+                    <!-- CINEMA MEMBERSHIP BENEFITS -->
+
+                    <div class="col-md-4">
+
+                        <div class="service-card">
+
+                            <div class="service-icon">🎬</div>
+
+                            <h5>Cinema Benefits</h5>
+
+                            <p class="muted-text small">
+                                Discover eligible membership
+                                discounts on cinema tickets
+                                and film screenings.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- STUDIO MEMBERSHIP BENEFITS -->
+
+                    <div class="col-md-4">
+
+                        <div class="service-card">
+
+                            <div class="service-icon">🎥</div>
+
+                            <h5>Studio Benefits</h5>
+
+                            <p class="muted-text small">
+                                Explore membership savings
+                                on professional studios
+                                and creative production spaces.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- EQUIPMENT MEMBERSHIP BENEFITS -->
+
+                    <div class="col-md-4">
+
+                        <div class="service-card">
+
+                            <div class="service-icon">📷</div>
+
+                            <h5>Equipment Benefits</h5>
+
+                            <p class="muted-text small">
+                                Discover eligible discounts
+                                on cameras, lighting, audio
+                                and filmmaking equipment.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- MEMBERSHIP PLAN TYPES -->
+
+                <div class="row g-3 mt-2">
+
+                    <div class="col-md-6">
+
+                        <div class="service-card">
+
+                            <div class="service-icon">🌐</div>
+
+                            <h5>Platform Memberships</h5>
+
+                            <p class="muted-text small">
+                                Explore platform-wide plans
+                                offering eligible benefits
+                                across participating Film
+                                Centre venues.
+                            </p>
+
+                            <a class="btn btn-outline-cinema"
+                               th:href="@{/memberships}">
+                                Explore Plans
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="service-card">
+
+                            <div class="service-icon">🏢</div>
+
+                            <h5>Venue Memberships</h5>
+
+                            <p class="muted-text small">
+                                Discover venue-specific
+                                membership plans and
+                                exclusive benefits at
+                                your preferred venues.
+                            </p>
+
+                            <a class="btn btn-outline-cinema"
+                               th:href="@{/memberships}">
+                                Explore Plans
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 mt-4">
+
+                    <a class="btn btn-cinema"
+                       th:href="@{/memberships}">
+                        Explore Membership Plans
+                    </a>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/memberships/my-memberships}">
+                        View My Memberships
+                    </a>
+
+                </div>
+
+            </section>
+            <!-- OVERDUE EQUIPMENT ALERT -->
+
+            <section class="section-card overdue-notice"
+                     th:if="${overdueEquipmentRentalCount > 0}">
+
+                <h5 class="stat-overdue">
+                    Equipment Return Required
+                </h5>
+
+                <p class="muted-text">
+                    You have
+                    <strong th:text="${overdueEquipmentRentalCount}">
+                        0
+                    </strong>
+                    overdue equipment rental(s).
+                    Please contact the venue and arrange
+                    the return of your equipment.
+                </p>
+
+                <div class="rental-card"
+                     th:each="rental : ${overdueEquipmentRentals}">
+
+                    <div class="rental-title"
+                         th:text="${rental.equipment.equipmentName}">
+                        Equipment
+                    </div>
+
+                    <div class="rental-detail"
+                         th:text="${rental.equipment.venue.name}">
+                        Venue
+                    </div>
+
+                    <div class="rental-detail">
+                        Reference:
+                        ER-<span th:text="${rental.equipmentRentalId}">0</span>
+                    </div>
+
+                    <div class="rental-detail">
+                        Return was due:
+                        <span th:text="${#temporals.format(
+                            rental.endTime,'dd MMM yyyy, HH:mm')}">
+                            Return time
+                        </span>
+                    </div>
+
+                    <div class="mt-3 d-flex flex-wrap gap-2">
+
+                        <span class="status-badge status-overdue">
+                            OVERDUE
+                        </span>
+
+                        <a class="btn btn-outline-cinema"
+                           th:href="@{/equipment-rentals/reservation/{id}
+                           (id=${rental.equipmentRentalId})}">
+                            View Reservation
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <a class="btn btn-cinema"
+                   th:href="@{/equipment-rentals/my-rentals(status='OVERDUE')}">
+                    View Overdue Rentals
+                </a>
+
+            </section>
+
+            <!-- EQUIPMENT AWAITING COLLECTION -->
+
+            <section class="section-card collection-notice"
+                     th:if="${awaitingCollectionCount > 0}">
+
+                <h5 class="stat-upcoming">
+                    Equipment Collection Reminder
+                </h5>
+
+                <p class="muted-text">
+                    Your collection window is open for
+                    <strong th:text="${awaitingCollectionCount}">0</strong>
+                    confirmed equipment rental(s).
+                    Check your reservation and payment details
+                    before visiting the venue.
+                </p>
+
+                <div class="rental-card"
+                     th:each="rental : ${awaitingCollectionRentals}">
+
+                    <div class="rental-title"
+                         th:text="${rental.equipment.equipmentName}">
+                        Equipment
+                    </div>
+
+                    <div class="rental-detail"
+                         th:text="${rental.equipment.venue.name}">
+                        Venue
+                    </div>
+
+                    <div class="rental-detail">
+                        Quantity:
+                        <span th:text="${rental.quantity}">1</span>
+                    </div>
+
+                    <div class="rental-detail">
+                        Collection window:
+                        <span th:text="${#temporals.format(
+                            rental.startTime,'dd MMM yyyy, HH:mm')}">
+                            Start
+                        </span>
+                        —
+                        <span th:text="${#temporals.format(
+                            rental.endTime,'HH:mm')}">
+                            End
+                        </span>
+                    </div>
+
+                    <a class="btn btn-outline-cinema mt-3"
+                       th:href="@{/equipment-rentals/reservation/{id}
+                       (id=${rental.equipmentRentalId})}">
+                        View Collection Details
+                    </a>
+
+                </div>
+
+            </section>
+
+            <!-- MISSED COLLECTION WINDOW -->
+
+            <section class="section-card pending-notice"
+                     th:if="${missedCollectionCount > 0}">
+
+                <h5 class="stat-pending">
+                    Missed Equipment Collection
+                </h5>
+
+                <p class="muted-text">
+                    You have
+                    <strong th:text="${missedCollectionCount}">0</strong>
+                    confirmed rental(s) whose collection window
+                    has ended. Contact the venue for assistance.
+                    These reservations have not been automatically
+                    cancelled or refunded.
+                </p>
+
+                <div class="rental-card"
+                     th:each="rental : ${missedCollectionRentals}">
+
+                    <div class="rental-title"
+                         th:text="${rental.equipment.equipmentName}">
+                        Equipment
+                    </div>
+
+                    <div class="rental-detail"
+                         th:text="${rental.equipment.venue.name}">
+                        Venue
+                    </div>
+
+                    <div class="rental-detail">
+                        Reference:
+                        ER-<span th:text="${rental.equipmentRentalId}">0</span>
+                    </div>
+
+                    <a class="btn btn-outline-cinema mt-3"
+                       th:href="@{/equipment-rentals/reservation/{id}
+                       (id=${rental.equipmentRentalId})}">
+                        View Reservation
+                    </a>
+
+                </div>
+
+            </section>
+
+            <!-- PENDING CINEMA BOOKINGS -->
+
+            <div class="section-card pending-notice"
+                 th:if="${pendingCount > 0}">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3">
+
+                    <div>
+
+                        <h5 class="stat-pending">
+                            Pending Film Bookings
+                        </h5>
+
+                        <p class="muted-text mb-0">
+                            You have
+                            <strong th:text="${pendingCount}">0</strong>
+                            pending film booking(s).
+                            Complete eligible reservations
+                            before their payment deadline.
+                        </p>
+
+                    </div>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/account/bookings(status='PENDING')}">
+                        View Pending Bookings
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- PENDING STUDIO RENTALS -->
+
+            <div class="section-card pending-notice"
+                 th:if="${pendingStudioRentalCount > 0}">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3">
+
+                    <div>
+
+                        <h5 class="stat-pending">
+                            Pending Studio Rentals
+                        </h5>
+
+                        <p class="muted-text mb-0">
+                            You have
+                            <strong th:text="${pendingStudioRentalCount}">
+                                0
+                            </strong>
+                            pending studio reservation(s).
+                            Complete eligible reservations
+                            before their payment deadline.
+                        </p>
+
+                    </div>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/studio-rentals/my-rentals(status='PENDING')}">
+                        View Pending Rentals
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- PENDING EQUIPMENT RENTALS -->
+
+            <div class="section-card pending-notice"
+                 th:if="${pendingEquipmentRentalCount > 0}">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3">
+
+                    <div>
+
+                        <h5 class="stat-pending">
+                            Pending Equipment Rentals
+                        </h5>
+
+                        <p class="muted-text mb-0">
+                            You have
+                            <strong th:text="${pendingEquipmentRentalCount}">
+                                0
+                            </strong>
+                            pending equipment reservation(s).
+                            Complete the reservation payment step
+                            before the reservation expires.
+                        </p>
+
+                    </div>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/equipment-rentals/my-rentals(status='PENDING')}">
+                        View Pending Rentals
+                    </a>
+
+                </div>
+
+            </div>
+            <!-- QUICK ACTIONS -->
+
+            <section class="section-card">
+
+                <h2 class="section-title">Quick Actions</h2>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-md-4">
+                        <a class="quick-action" th:href="@{/movies}">
+                            <div class="quick-action-icon">🎬</div>
+                            <div class="quick-action-title">
+                                Book a Movie
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <a class="quick-action"
+                           th:href="@{/studio-rentals}">
+                            <div class="quick-action-icon">🎥</div>
+                            <div class="quick-action-title">
+                                Rent a Studio
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <a class="quick-action"
+                           th:href="@{/equipment-rentals}">
+                            <div class="quick-action-icon">📷</div>
+                            <div class="quick-action-title">
+                                Rent Equipment
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <a class="quick-action"
+                           th:href="@{/account/bookings}">
+                            <div class="quick-action-icon">🎟️</div>
+                            <div class="quick-action-title">
+                                My Bookings
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <a class="quick-action"
+                           th:href="@{/studio-rentals/my-rentals}">
+                            <div class="quick-action-icon">📅</div>
+                            <div class="quick-action-title">
+                                My Studio Rentals
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <a class="quick-action"
+                           th:href="@{/equipment-rentals/my-rentals}">
+                            <div class="quick-action-icon">🎛️</div>
+                            <div class="quick-action-title">
+                                My Equipment Rentals
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <a class="quick-action"
+                           th:href="@{/venues}">
+                            <div class="quick-action-icon">📍</div>
+                            <div class="quick-action-title">
+                                Explore Venues
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <a class="quick-action"
+                           th:href="@{/account/profile}">
+                            <div class="quick-action-icon">👤</div>
+                            <div class="quick-action-title">
+                                Edit Profile
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- NEW MEMBERSHIP QUICK ACTIONS -->
+
+                    <div class="col-6 col-md-4">
+                        <a class="quick-action"
+                           th:href="@{/memberships}">
+                            <div class="quick-action-icon">⭐</div>
+                            <div class="quick-action-title">
+                                Explore Memberships
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <a class="quick-action"
+                           th:href="@{/memberships/my-memberships}">
+                            <div class="quick-action-icon">💳</div>
+                            <div class="quick-action-title">
+                                My Memberships
+                            </div>
+                        </a>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- FILM BOOKING STATISTICS -->
+
+            <section class="section-card">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3 mb-4">
+
+                    <h2 class="section-title mb-0">
+                        🎬 Film Booking Statistics
+                    </h2>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/account/bookings}">
+                        My Bookings
+                    </a>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Total Bookings
+                            </div>
+                            <div class="stat-number stat-total"
+                                 th:text="${totalBookings}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Upcoming
+                            </div>
+                            <div class="stat-number stat-upcoming"
+                                 th:text="${upcomingCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Pending
+                            </div>
+                            <div class="stat-number stat-pending"
+                                 th:text="${pendingCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Completed
+                            </div>
+                            <div class="stat-number stat-completed"
+                                 th:text="${completedCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Cancelled
+                            </div>
+                            <div class="stat-number stat-cancelled"
+                                 th:text="${cancelledCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Expired
+                            </div>
+                            <div class="stat-number stat-expired"
+                                 th:text="${expiredCount}">0</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- STUDIO RENTAL STATISTICS -->
+
+            <section class="section-card">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3 mb-4">
+
+                    <h2 class="section-title mb-0">
+                        🎥 Studio Rental Statistics
+                    </h2>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/studio-rentals/my-rentals}">
+                        My Studio Rentals
+                    </a>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Total Rentals
+                            </div>
+                            <div class="stat-number stat-total"
+                                 th:text="${totalStudioRentals}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Upcoming Rentals
+                            </div>
+                            <div class="stat-number stat-upcoming"
+                                 th:text="${upcomingStudioRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Pending Rentals
+                            </div>
+                            <div class="stat-number stat-pending"
+                                 th:text="${pendingStudioRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Completed Rentals
+                            </div>
+                            <div class="stat-number stat-completed"
+                                 th:text="${completedStudioRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Cancelled Rentals
+                            </div>
+                            <div class="stat-number stat-cancelled"
+                                 th:text="${cancelledStudioRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Expired Rentals
+                            </div>
+                            <div class="stat-number stat-expired"
+                                 th:text="${expiredStudioRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Confirmed Rentals
+                            </div>
+                            <div class="stat-number stat-completed"
+                                 th:text="${confirmedStudioRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Currently Active
+                            </div>
+                            <div class="stat-number stat-active"
+                                 th:text="${activeStudioRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="muted-text small mt-3 mb-0">
+                    Confirmed rentals include upcoming and
+                    currently active reservations.
+                    Status totals may update shortly after
+                    a reservation expires or finishes.
+                </p>
+
+            </section>
+
+            <!-- EQUIPMENT RENTAL STATISTICS -->
+
+            <section class="section-card">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3 mb-4">
+
+                    <h2 class="section-title mb-0">
+                        📷 Equipment Rental Statistics
+                    </h2>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/equipment-rentals/my-rentals}">
+                        My Equipment Rentals
+                    </a>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Total Rentals
+                            </div>
+                            <div class="stat-number stat-total"
+                                 th:text="${totalEquipmentRentals}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Upcoming Rentals
+                            </div>
+                            <div class="stat-number stat-upcoming"
+                                 th:text="${upcomingEquipmentRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Pending Rentals
+                            </div>
+                            <div class="stat-number stat-pending"
+                                 th:text="${pendingEquipmentRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Confirmed Rentals
+                            </div>
+                            <div class="stat-number stat-completed"
+                                 th:text="${confirmedEquipmentRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Collected Rentals
+                            </div>
+                            <div class="stat-number stat-active"
+                                 th:text="${collectedEquipmentRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Overdue Rentals
+                            </div>
+                            <div class="stat-number stat-overdue"
+                                 th:text="${overdueEquipmentRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Completed Rentals
+                            </div>
+                            <div class="stat-number stat-completed"
+                                 th:text="${completedEquipmentRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Cancelled Rentals
+                            </div>
+                            <div class="stat-number stat-cancelled"
+                                 th:text="${cancelledEquipmentRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-xl-4">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Expired Rentals
+                            </div>
+                            <div class="stat-number stat-expired"
+                                 th:text="${expiredEquipmentRentalCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Awaiting Collection
+                            </div>
+                            <div class="stat-number stat-upcoming"
+                                 th:text="${awaitingCollectionCount}">0</div>
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="stat-card">
+                            <div class="stat-label">
+                                Missed Collection
+                            </div>
+                            <div class="stat-number stat-pending"
+                                 th:text="${missedCollectionCount}">0</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="muted-text small mt-3 mb-0">
+                    Collected rentals include overdue equipment.
+                    Upcoming, awaiting collection and missed
+                    collection rentals are subsets of confirmed
+                    reservations. These statistics overlap and
+                    should not be added together.
+                </p>
+
+            </section>
+            <!-- ACTIVE STUDIO RENTALS -->
+
+            <section class="section-card active-notice"
+                     th:unless="${#lists.isEmpty(activeStudioRentals)}">
+
+                <h2 class="section-title">
+                    Currently Active Studio Rentals
+                </h2>
+
+                <div class="rental-card"
+                     th:each="rental : ${activeStudioRentals}">
+
+                    <div class="d-flex flex-wrap
+                                justify-content-between gap-3">
+
+                        <div>
+
+                            <div class="rental-title"
+                                 th:text="${rental.room.studio != null
+                                 ? rental.room.studio.name
+                                 : rental.room.name}">
+                                Studio
+                            </div>
+
+                            <div class="rental-detail"
+                                 th:text="${rental.room.venue.name}">
+                                Venue
+                            </div>
+
+                            <div class="rental-detail">
+                                Reference:
+                                SR-<span th:text="${rental.rentalId}">0</span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Started:
+                                <span th:text="${#temporals.format(
+                                    rental.startTime,'dd MMM yyyy, HH:mm')}">
+                                    Start
+                                </span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Ends:
+                                <span th:text="${#temporals.format(
+                                    rental.endTime,'dd MMM yyyy, HH:mm')}">
+                                    End
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div>
+
+                            <span class="status-badge status-active">
+                                IN PROGRESS
+                            </span>
+
+                            <div class="mt-3">
+                                <a class="btn btn-outline-cinema"
+                                   th:href="@{/studio-rentals/reservation/{id}
+                                   (id=${rental.rentalId})}">
+                                    View Reservation
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- COLLECTED EQUIPMENT RENTALS -->
+
+            <section class="section-card active-notice"
+                     th:unless="${#lists.isEmpty(activeEquipmentRentals)}">
+
+                <h2 class="section-title">
+                    Equipment Currently in Your Possession
+                </h2>
+
+                <p class="muted-text">
+                    <strong th:text="${activeEquipmentRentalCount}">0</strong>
+                    collected rental(s) awaiting return.
+                </p>
+
+                <div class="rental-card"
+                     th:each="rental : ${activeEquipmentRentals}"
+                     th:with="displayStatus=${equipmentRentalStatusMap[
+                     rental.equipmentRentalId]}">
+
+                    <div class="d-flex flex-wrap
+                                justify-content-between gap-3">
+
+                        <div>
+
+                            <div class="rental-title"
+                                 th:text="${rental.equipment.equipmentName}">
+                                Equipment
+                            </div>
+
+                            <div class="rental-detail"
+                                 th:text="${rental.equipment.venue.name}">
+                                Venue
+                            </div>
+
+                            <div class="rental-detail">
+                                Reference:
+                                ER-<span th:text="${rental.equipmentRentalId}">
+                                    0
+                                </span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Quantity:
+                                <span th:text="${rental.quantity}">1</span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Collected:
+                                <span th:text="${#temporals.format(
+                                    rental.collectionDate,
+                                    'dd MMM yyyy, HH:mm')}">
+                                    Collection time
+                                </span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Return due:
+                                <span th:text="${rental.endTime != null
+                                    ? #temporals.format(
+                                    rental.endTime,'dd MMM yyyy, HH:mm')
+                                    : 'Contact venue'}">
+                                    Return time
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div>
+
+                            <span class="status-badge"
+                                  th:classappend="${'status-' +
+                                  #strings.toLowerCase(displayStatus)}"
+                                  th:text="${displayStatus}">
+                                COLLECTED
+                            </span>
+
+                            <div class="mt-3">
+                                <a class="btn btn-outline-cinema"
+                                   th:href="@{/equipment-rentals/reservation/{id}
+                                   (id=${rental.equipmentRentalId})}">
+                                    View Reservation
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- UPCOMING FILM SCREENINGS -->
+
+            <section class="section-card">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3 mb-3">
+
+                    <h2 class="section-title mb-0">
+                        Upcoming Screenings
+                    </h2>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/account/bookings(status='UPCOMING')}">
+                        View All
+                    </a>
+
+                </div>
+
+                <div class="empty-state"
+                     th:if="${#lists.isEmpty(upcomingBookings)}">
+
+                    <div class="empty-icon">🎬</div>
+
+                    <h5>No upcoming screenings</h5>
+
+                    <p>
+                        Discover movies and book your next
+                        cinema experience.
+                    </p>
+
+                    <a class="btn btn-cinema" th:href="@{/movies}">
+                        Browse Movies
+                    </a>
+
+                </div>
+
+                <div class="screening-card"
+                     th:each="booking : ${upcomingBookings}">
+
+                    <div class="d-flex flex-wrap
+                                justify-content-between gap-3">
+
+                        <div>
+
+                            <div class="screening-title"
+                                 th:text="${booking.eventSession.title}">
+                                Screening
+                            </div>
+
+                            <div class="screening-detail"
+                                 th:text="${booking.eventSession.room.venue.name}">
+                                Venue
+                            </div>
+
+                            <div class="screening-detail"
+                                 th:text="${booking.eventSession.room.name}">
+                                Cinema Hall
+                            </div>
+
+                            <div class="screening-detail"
+                                 th:text="${#temporals.format(
+                                 booking.eventSession.startTime,
+                                 'dd MMM yyyy, HH:mm')}">
+                                Screening Date
+                            </div>
+
+                            <div class="screening-detail">
+                                Tickets:
+                                <span th:text="${booking.numberOfTickets}">
+                                    0
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div>
+
+                            <span class="status-badge status-confirmed">
+                                CONFIRMED
+                            </span>
+
+                            <div class="mt-3">
+
+                                <a class="btn btn-outline-cinema"
+                                   th:href="@{/bookings/confirmation/{id}
+                                   (id=${booking.bookingId})}">
+                                    View Booking
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- UPCOMING STUDIO RENTALS -->
+
+            <section class="section-card">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3 mb-3">
+
+                    <h2 class="section-title mb-0">
+                        Upcoming Studio Rentals
+                    </h2>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/studio-rentals/my-rentals}">
+                        View All Rentals
+                    </a>
+
+                </div>
+
+                <div class="empty-state"
+                     th:if="${#lists.isEmpty(upcomingStudioRentals)}">
+
+                    <div class="empty-icon">🎥</div>
+
+                    <h5>No upcoming studio rentals</h5>
+
+                    <p>
+                        Explore professional studios and
+                        reserve your next creative space.
+                    </p>
+
+                    <a class="btn btn-cinema"
+                       th:href="@{/studio-rentals}">
+                        Browse Studios
+                    </a>
+
+                </div>
+
+                <article class="rental-card"
+                         th:each="rental : ${upcomingStudioRentals}"
+                         th:with="studio=${rental.room.studio}">
+
+                    <div class="row g-3 align-items-start">
+
+                        <div class="col-md-auto">
+
+                            <img class="rental-image"
+                                 th:if="${studio != null
+                                 and !#strings.isEmpty(studio.imageUrl)}"
+                                 th:src="${studio.imageUrl}"
+                                 th:alt="${studio.name}"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+
+                            <div class="rental-image-placeholder"
+                                 th:style="${studio != null
+                                 and !#strings.isEmpty(studio.imageUrl)
+                                 ? 'display:none;'
+                                 : 'display:flex;'}">
+                                🎥
+                            </div>
+
+                        </div>
+
+                        <div class="col">
+
+                            <div class="rental-title"
+                                 th:text="${studio != null
+                                 ? studio.name : rental.room.name}">
+                                Studio
+                            </div>
+
+                            <div class="rental-detail"
+                                 th:text="${rental.room.venue.name}">
+                                Venue
+                            </div>
+
+                            <div class="rental-detail">
+                                Room:
+                                <span th:text="${rental.room.name}">Room</span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Reference:
+                                SR-<span th:text="${rental.rentalId}">0</span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Date:
+                                <span th:text="${#temporals.format(
+                                    rental.startTime,'dd MMM yyyy')}">
+                                    Date
+                                </span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Time:
+                                <span th:text="${#temporals.format(
+                                    rental.startTime,'HH:mm')}">09:00</span>
+                                —
+                                <span th:text="${rental.endTime != null
+                                    ? #temporals.format(
+                                    rental.endTime,'HH:mm')
+                                    : 'N/A'}">12:00</span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Rental Type:
+                                <span th:text="${rental.rentalType != null
+                                    ? rental.rentalType
+                                    : 'Not specified'}">
+                                    HOURLY
+                                </span>
+                            </div>
+
+                            <div class="rental-detail">
+                                People:
+                                <span th:text="${rental.numberOfPeople != null
+                                    ? rental.numberOfPeople : 0}">0</span>
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-auto">
+
+                            <span class="status-badge status-confirmed">
+                                CONFIRMED
+                            </span>
+
+                            <div class="rental-price mt-3"
+                                 th:if="${rental.totalPrice != null}">
+
+                                €<span th:text="${#numbers.formatDecimal(
+                                    rental.totalPrice,1,2)}">0.00</span>
+
+                            </div>
+
+                            <div class="rental-detail"
+                                 th:if="${rental.totalPrice == null}">
+                                Price unavailable
+                            </div>
+
+                            <div class="mt-3">
+
+                                <a class="btn btn-outline-cinema"
+                                   th:href="@{/studio-rentals/reservation/{id}
+                                   (id=${rental.rentalId})}">
+                                    View Reservation
+                                </a>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </article>
+
+            </section>
+
+            <!-- UPCOMING EQUIPMENT RENTALS -->
+
+            <section class="section-card">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-3 mb-3">
+
+                    <h2 class="section-title mb-0">
+                        Upcoming Equipment Rentals
+                    </h2>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/equipment-rentals/my-rentals}">
+                        View All Rentals
+                    </a>
+
+                </div>
+
+                <div class="empty-state"
+                     th:if="${#lists.isEmpty(upcomingEquipmentRentals)}">
+
+                    <div class="empty-icon">📷</div>
+
+                    <h5>No upcoming equipment rentals</h5>
+
+                    <p>
+                        Explore cameras, lighting, audio and
+                        professional production equipment.
+                    </p>
+
+                    <a class="btn btn-cinema"
+                       th:href="@{/equipment-rentals}">
+                        Browse Equipment
+                    </a>
+
+                </div>
+
+                <article class="rental-card"
+                         th:each="rental : ${upcomingEquipmentRentals}"
+                         th:with="equipment=${rental.equipment}">
+
+                    <div class="row g-3 align-items-start">
+
+                        <div class="col-md-auto">
+
+                            <img class="rental-image"
+                                 th:if="${!#strings.isEmpty(equipment.imageUrl)}"
+                                 th:src="${equipment.imageUrl}"
+                                 th:alt="${equipment.equipmentName}"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+
+                            <div class="rental-image-placeholder"
+                                 th:style="${!#strings.isEmpty(equipment.imageUrl)
+                                 ? 'display:none;'
+                                 : 'display:flex;'}">
+                                📷
+                            </div>
+
+                        </div>
+
+                        <div class="col">
+
+                            <div class="rental-title"
+                                 th:text="${equipment.equipmentName}">
+                                Equipment
+                            </div>
+
+                            <div class="rental-detail"
+                                 th:text="${equipment.venue.name}">
+                                Venue
+                            </div>
+
+                            <div class="rental-detail"
+                                 th:if="${equipment.equipmentCategory != null}"
+                                 th:text="${equipment.equipmentCategory.categoryName}">
+                                Category
+                            </div>
+
+                            <div class="rental-detail"
+                                 th:if="${!#strings.isEmpty(equipment.brand)}">
+                                Brand:
+                                <span th:text="${equipment.brand}">Brand</span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Reference:
+                                ER-<span th:text="${rental.equipmentRentalId}">
+                                    0
+                                </span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Quantity:
+                                <span th:text="${rental.quantity}">1</span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Rental Type:
+                                <span th:text="${rental.rentalType != null
+                                    ? rental.rentalType
+                                    : 'Not specified'}">
+                                    HOURLY
+                                </span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Scheduled Collection:
+                                <span th:text="${#temporals.format(
+                                    rental.startTime,'dd MMM yyyy, HH:mm')}">
+                                    Start
+                                </span>
+                            </div>
+
+                            <div class="rental-detail">
+                                Scheduled Return:
+                                <span th:text="${rental.endTime != null
+                                    ? #temporals.format(
+                                    rental.endTime,'dd MMM yyyy, HH:mm')
+                                    : 'Not available'}">
+                                    End
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-auto">
+
+                            <span class="status-badge status-confirmed">
+                                CONFIRMED
+                            </span>
+
+                            <div class="rental-detail mt-3">
+                                Reservation Total
+                            </div>
+
+                            <div class="rental-price"
+                                 th:if="${rental.totalPrice != null}">
+
+                                €<span th:text="${#numbers.formatDecimal(
+                                    rental.totalPrice,1,2)}">0.00</span>
+
+                            </div>
+
+                            <div class="rental-detail"
+                                 th:if="${rental.totalPrice == null}">
+                                Price unavailable
+                            </div>
+
+                            <div class="mt-3">
+
+                                <a class="btn btn-outline-cinema"
+                                   th:href="@{/equipment-rentals/reservation/{id}
+                                   (id=${rental.equipmentRentalId})}">
+                                    View Reservation
+                                </a>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                </article>
+
+            </section>
+            <!-- RECENT FILM BOOKINGS -->
+
+            <section class="section-card">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-2 mb-3">
+
+                    <h2 class="section-title mb-0">
+                        Recent Film Bookings
+                    </h2>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/account/bookings}">
+                        View All
+                    </a>
+
+                </div>
+
+                <div class="empty-state"
+                     th:if="${#lists.isEmpty(recentBookings)}">
+                    You have not made any film bookings yet.
+                </div>
+
+                <div class="table-responsive"
+                     th:unless="${#lists.isEmpty(recentBookings)}">
+
+                    <table class="table booking-table">
+
+                        <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Screening</th>
+                            <th>Tickets</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="booking : ${recentBookings}">
+
+                            <td>
+                                #<span th:text="${booking.bookingId}">0</span>
+                            </td>
+
+                            <td th:text="${booking.eventSession.title}">
+                                Screening
+                            </td>
+
+                            <td th:text="${booking.numberOfTickets}">0</td>
+
+                            <td th:text="${booking.totalAmount != null
+                                ? '€' + #numbers.formatDecimal(
+                                booking.totalAmount,1,2)
+                                : 'N/A'}">
+                                €0.00
+                            </td>
+
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="${booking.bookingStatus != null
+                                      ? 'status-' + #strings.toLowerCase(
+                                      booking.bookingStatus)
+                                      : 'status-unknown'}"
+                                      th:text="${booking.bookingStatus != null
+                                      ? booking.bookingStatus : 'UNKNOWN'}">
+                                    STATUS
+                                </span>
+                            </td>
+
+                            <td>
+                                <a class="btn btn-outline-cinema"
+                                   th:href="@{/bookings/confirmation/{id}
+                                   (id=${booking.bookingId})}">
+                                    View
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- RECENT STUDIO RENTALS -->
+
+            <section class="section-card">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-2 mb-3">
+
+                    <h2 class="section-title mb-0">
+                        Recent Studio Rentals
+                    </h2>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/studio-rentals/my-rentals}">
+                        View All
+                    </a>
+
+                </div>
+
+                <div class="empty-state"
+                     th:if="${#lists.isEmpty(recentStudioRentals)}">
+
+                    <div class="empty-icon">📅</div>
+
+                    <p>
+                        You have not made any studio
+                        reservations yet.
+                    </p>
+
+                    <a class="btn btn-cinema"
+                       th:href="@{/studio-rentals}">
+                        Find a Studio
+                    </a>
+
+                </div>
+
+                <div class="table-responsive"
+                     th:unless="${#lists.isEmpty(recentStudioRentals)}">
+
+                    <table class="table booking-table">
+
+                        <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Studio</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="rental : ${recentStudioRentals}">
+
+                            <td>
+                                SR-<span th:text="${rental.rentalId}">0</span>
+                            </td>
+
+                            <td th:text="${rental.room.studio != null
+                                ? rental.room.studio.name
+                                : rental.room.name}">
+                                Studio
+                            </td>
+
+                            <td th:text="${rental.startTime != null
+                                ? #temporals.format(
+                                rental.startTime,'dd MMM yyyy')
+                                : 'Not available'}">
+                                Date
+                            </td>
+
+                            <td th:text="${rental.totalPrice != null
+                                ? '€' + #numbers.formatDecimal(
+                                rental.totalPrice,1,2)
+                                : 'N/A'}">
+                                €0.00
+                            </td>
+
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="${rental.status != null
+                                      ? 'status-' + #strings.toLowerCase(
+                                      rental.status)
+                                      : 'status-unknown'}"
+                                      th:text="${rental.status != null
+                                      ? rental.status : 'UNKNOWN'}">
+                                    STATUS
+                                </span>
+                            </td>
+
+                            <td>
+                                <a class="btn btn-outline-cinema"
+                                   th:href="@{/studio-rentals/reservation/{id}
+                                   (id=${rental.rentalId})}">
+                                    View
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- RECENT EQUIPMENT RENTALS -->
+
+            <section class="section-card">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-2 mb-3">
+
+                    <h2 class="section-title mb-0">
+                        Recent Equipment Rentals
+                    </h2>
+
+                    <a class="btn btn-outline-cinema"
+                       th:href="@{/equipment-rentals/my-rentals}">
+                        View All
+                    </a>
+
+                </div>
+
+                <div class="empty-state"
+                     th:if="${#lists.isEmpty(recentEquipmentRentals)}">
+
+                    <div class="empty-icon">📷</div>
+
+                    <p>
+                        You have not made any equipment
+                        reservations yet.
+                    </p>
+
+                    <a class="btn btn-cinema"
+                       th:href="@{/equipment-rentals}">
+                        Find Equipment
+                    </a>
+
+                </div>
+
+                <div class="table-responsive"
+                     th:unless="${#lists.isEmpty(recentEquipmentRentals)}">
+
+                    <table class="table booking-table">
+
+                        <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Equipment</th>
+                            <th>Date</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="rental : ${recentEquipmentRentals}"
+                            th:with="displayStatus=${equipmentRentalStatusMap[
+                            rental.equipmentRentalId]}">
+
+                            <td>
+                                ER-<span th:text="${rental.equipmentRentalId}">
+                                    0
+                                </span>
+                            </td>
+
+                            <td>
+                                <div th:text="${rental.equipment.equipmentName}">
+                                    Equipment
+                                </div>
+
+                                <small class="muted-text"
+                                       th:text="${rental.equipment.venue.name}">
+                                    Venue
+                                </small>
+                            </td>
+
+                            <td th:text="${rental.startTime != null
+                                ? #temporals.format(
+                                rental.startTime,'dd MMM yyyy')
+                                : 'Not available'}">
+                                Date
+                            </td>
+
+                            <td th:text="${rental.quantity}">1</td>
+
+                            <td th:text="${rental.totalPrice != null
+                                ? '€' + #numbers.formatDecimal(
+                                rental.totalPrice,1,2)
+                                : 'N/A'}">
+                                €0.00
+                            </td>
+
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="${displayStatus != null
+                                      ? 'status-' + #strings.toLowerCase(
+                                      displayStatus)
+                                      : 'status-unknown'}"
+                                      th:text="${displayStatus != null
+                                      ? displayStatus : 'UNKNOWN'}">
+                                    STATUS
+                                </span>
+                            </td>
+
+                            <td>
+                                <a class="btn btn-outline-cinema"
+                                   th:href="@{/equipment-rentals/reservation/{id}
+                                   (id=${rental.equipmentRentalId})}">
+                                    View
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <p class="muted-text small mt-3 mb-0">
+                    Reservation totals do not indicate payment
+                    or refund status. Open the reservation
+                    to view available payment, invoice and
+                    cancellation information.
+                </p>
+
+            </section>
+
+            <!-- EXPLORE FILM CENTRE SERVICES -->
+
+            <section class="section-card">
+
+                <h2 class="section-title">
+                    Explore Our Services
+                </h2>
+
+                <div class="row g-3">
+
+                    <!-- FILM SCREENINGS -->
+
+                    <div class="col-md-6">
+
+                        <div class="service-card">
+
+                            <div class="service-icon">🎬</div>
+
+                            <h5>Film Screenings</h5>
+
+                            <p class="muted-text small">
+                                Discover films and reserve seats
+                                for upcoming screenings.
+                            </p>
+
+                            <a class="btn btn-cinema"
+                               th:href="@{/movies}">
+                                Browse Movies
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <!-- STUDIO RENTALS -->
+
+                    <div class="col-md-6">
+
+                        <div class="service-card">
+
+                            <div class="service-icon">🎥</div>
+
+                            <h5>Studio Rentals</h5>
+
+                            <p class="muted-text small">
+                                Reserve professional studios
+                                for your creative productions.
+                            </p>
+
+                            <a class="btn btn-cinema"
+                               th:href="@{/studio-rentals}">
+                                Browse Studios
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <!-- EQUIPMENT RENTALS -->
+
+                    <div class="col-md-6">
+
+                        <div class="service-card">
+
+                            <div class="service-icon">📷</div>
+
+                            <h5>Equipment Rentals</h5>
+
+                            <p class="muted-text small">
+                                Rent cameras, lighting, audio
+                                and professional production equipment.
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a class="btn btn-cinema"
+                                   th:href="@{/equipment-rentals}">
+                                    Browse Equipment
+                                </a>
+
+                                <a class="btn btn-outline-cinema"
+                                   th:href="@{/equipment-rentals/my-rentals}">
+                                    My Rentals
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- UPDATED MEMBERSHIP SERVICES -->
+
+                    <div class="col-md-6">
+
+                        <div class="service-card">
+
+                            <div class="service-icon">⭐</div>
+
+                            <h5>Memberships</h5>
+
+                            <p class="muted-text small">
+                                Discover platform-wide and
+                                venue-specific membership plans,
+                                exclusive benefits and eligible
+                                discounts on cinema bookings,
+                                studio rentals and equipment rentals.
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a class="btn btn-cinema"
+                                   th:href="@{/memberships}">
+                                    Explore Memberships
+                                </a>
+
+                                <a class="btn btn-outline-cinema"
+                                   th:href="@{/memberships/my-memberships}">
+                                    My Memberships
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer>
+    &copy; 2026 Film Centre. All rights reserved.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

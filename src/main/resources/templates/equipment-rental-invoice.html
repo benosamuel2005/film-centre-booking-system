@@ -1,0 +1,2433 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Equipment Rental Invoice | FILMCENTRE</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        body {
+            background: #10131b;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: #0b0e14;
+            border-bottom: 1px solid #303541;
+        }
+
+        .navbar-brand, .invoice-brand {
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .invoice-brand {
+            font-size: 27px;
+        }
+
+        .muted-text {
+            color: #aeb4c2;
+        }
+
+        .confirmation-header {
+            padding: 45px 0;
+            background: linear-gradient(120deg,
+            #181c27, #10131b, #173324);
+            border-bottom: 1px solid #343846;
+        }
+
+        .cancelled-header {
+            background: linear-gradient(120deg,
+            #181c27, #10131b, #35151c);
+        }
+
+        .confirmation-icon {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 2px solid #22c55e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 38px;
+            margin: 0 auto 20px;
+        }
+
+        .cancelled-icon {
+            background: rgba(220, 38, 38, 0.15);
+            color: #f87171;
+            border-color: #dc2626;
+        }
+
+        .warning-icon {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border-color: #f59e0b;
+        }
+
+        .invoice-panel {
+            background: #191d27;
+            border: 1px solid #343846;
+            border-radius: 14px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        .information-box {
+            background: #10131b;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 16px;
+            height: 100%;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #343846;
+        }
+
+        .summary-label {
+            color: #aeb4c2;
+            font-size: 14px;
+        }
+
+        .summary-value {
+            text-align: right;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .status-label {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #aeb4c2;
+            background: #303541;
+        }
+
+        .status-PAID,
+        .status-CONFIRMED,
+        .status-COMPLETED,
+        .status-APPROVED {
+            color: #4ade80;
+            background: rgba(34, 197, 94, 0.15);
+        }
+
+        .status-UNPAID,
+        .status-PENDING {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .status-REFUNDED,
+        .status-COLLECTED {
+            color: #60a5fa;
+            background: rgba(59, 130, 246, 0.15);
+        }
+
+        .status-CANCELLED,
+        .status-EXPIRED,
+        .status-OVERDUE,
+        .status-REJECTED,
+        .status-FAILED {
+            color: #f87171;
+            background: rgba(220, 38, 38, 0.15);
+        }
+
+        .invoice-table {
+            --bs-table-bg: #191d27;
+            --bs-table-color: #ffffff;
+            --bs-table-border-color: #343846;
+        }
+
+        .invoice-table th {
+            color: #aeb4c2;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .invoice-table td {
+            vertical-align: middle;
+            overflow-wrap: anywhere;
+        }
+
+        .total-panel {
+            background: #10131b;
+            border: 1px solid #343846;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .total-amount {
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .refund-panel {
+            background: rgba(34, 197, 94, 0.08);
+            border: 1px solid #166534;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .cancellation-panel {
+            background: rgba(220, 38, 38, 0.06);
+            border: 1px solid #7f3434;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .equipment-image {
+            width: 100%;
+            height: 230px;
+            object-fit: contain;
+            background: #10131b;
+            border-radius: 10px;
+        }
+
+        .image-placeholder {
+            height: 230px;
+            background: linear-gradient(135deg,
+            #303541, #191d27);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #aeb4c2;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .category-label {
+            display: inline-block;
+            background: rgba(220, 38, 38, 0.12);
+            color: #f87171;
+            border: 1px solid #7f1d1d;
+            border-radius: 6px;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+            border-color: #b91c1c;
+        }
+
+        .btn-outline-danger {
+            color: #f87171;
+            border-color: #dc2626;
+        }
+
+        .btn-outline-danger:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .long-text {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            background: #0b0e14;
+            border-top: 1px solid #303541;
+        }
+
+        @media (max-width: 767px) {
+            .invoice-panel {
+                padding: 18px;
+            }
+
+            .total-amount {
+                font-size: 28px;
+            }
+
+            .equipment-image,
+            .image-placeholder {
+                height: 190px;
+            }
+        }
+
+        /* PRINTABLE A4 INVOICE */
+
+        @media print {
+
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 10pt;
+            }
+
+            .no-print,
+            nav,
+            footer,
+            .confirmation-header {
+                display: none !important;
+            }
+
+            .container {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            main {
+                padding: 0 !important;
+            }
+
+            .invoice-panel,
+            .information-box,
+            .total-panel,
+            .refund-panel,
+            .cancellation-panel,
+            .alert {
+                background: white !important;
+                color: black !important;
+                border: 1px solid #cccccc !important;
+                box-shadow: none !important;
+            }
+
+            .invoice-panel {
+                padding: 15px !important;
+                margin-bottom: 15px !important;
+            }
+
+            .muted-text,
+            .summary-label,
+            .summary-value,
+            .text-success,
+            .text-warning,
+            .text-danger,
+            .text-info {
+                color: black !important;
+            }
+
+            .invoice-table {
+                --bs-table-bg: white;
+                --bs-table-color: black;
+                --bs-table-border-color: #cccccc;
+            }
+
+            .invoice-table th {
+                color: black !important;
+                white-space: normal;
+            }
+
+            .status-label {
+                background: white !important;
+                color: black !important;
+                border: 1px solid #999999;
+            }
+
+            .information-box,
+            .total-panel,
+            .summary-row,
+            tr {
+                break-inside: avoid;
+            }
+
+            .summary-row {
+                border-bottom-color: #cccccc;
+            }
+
+            .table-responsive {
+                overflow: visible !important;
+            }
+
+            .total-amount {
+                font-size: 24px;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            h4, h5, h6 {
+                break-after: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ====================================== -->
+<!-- NAVIGATION -->
+<!-- ====================================== -->
+
+<nav class="navbar navbar-expand-lg navbar-dark no-print">
+
+    <div class="container">
+
+        <a class="navbar-brand" th:href="@{/}">
+            FILM<span class="text-danger">CENTRE</span>
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNav"
+                aria-controls="mainNav"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+
+            <ul class="navbar-nav me-auto">
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}">
+                        Home
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/movies}">
+                        Movies
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/venues}">
+                        Explore Venues
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       th:href="@{/studio-rentals}">
+                        Studio Rentals
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link active"
+                       th:href="@{/equipment-rentals}">
+                        Equipment Rentals
+                    </a>
+                </li>
+
+            </ul>
+
+            <div class="dropdown">
+
+                <button class="btn btn-outline-light dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown">
+
+                    My Account
+
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+
+                    <li>
+                        <span class="dropdown-item-text"
+                              th:text="${currentUser}">
+                            Customer
+                        </span>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/account/dashboard}">
+                            Dashboard
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/account/bookings}">
+                            My Bookings
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/studio-rentals/my-rentals}">
+                            My Studio Rentals
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/equipment-rentals/my-rentals}">
+                            My Equipment Rentals
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           th:href="@{/account/profile}">
+                            My Profile
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit"
+                                    class="dropdown-item text-danger">
+                                Logout
+                            </button>
+                        </form>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- ====================================== -->
+<!-- CONFIRMATION HEADER -->
+<!-- ====================================== -->
+
+<header class="confirmation-header no-print"
+        th:classappend="${isCancelled or isExpired
+            ? 'cancelled-header' : ''}">
+
+    <div class="container text-center">
+
+        <div class="confirmation-icon"
+             th:classappend="${isCancelled or isExpired
+                 ? 'cancelled-icon'
+                 : (isOverdue or isPending
+                    or paymentRequiresReview
+                    or refundRequiresReview
+                    ? 'warning-icon' : '')}"
+             th:text="${isCancelled or isExpired
+                 ? '✕'
+                 : (isOverdue or isPending
+                    or paymentRequiresReview
+                    or refundRequiresReview
+                    ? '!'
+                    : ((isConfirmed or isCollected or isCompleted)
+                       ? '✓' : 'i'))}">
+
+            ✓
+
+        </div>
+
+        <h1 class="fw-bold"
+            th:text="${isCancelled
+                ? 'Reservation Cancelled'
+                : (isExpired
+                    ? 'Reservation Expired'
+                    : (isOverdue
+                        ? 'Equipment Return Overdue'
+                        : (isCompleted
+                            ? 'Equipment Rental Completed'
+                            : (isCollected
+                                ? 'Equipment Collected'
+                                : (isConfirmed
+                                    ? 'Reservation Confirmed!'
+                                    : 'Equipment Rental Invoice')))))}">
+
+            Equipment Rental Invoice
+
+        </h1>
+
+        <p class="muted-text"
+           th:text="${isCancelled
+                ? 'Your original invoice and cancellation records are retained below.'
+                : (isOverdue
+                    ? 'Please return your rented equipment to the venue.'
+                    : (isCompleted
+                        ? 'Thank you for using FILMCENTRE.'
+                        : 'Review your reservation and payment information.'))}">
+
+            Review your reservation and payment information.
+
+        </p>
+
+        <span class="status-label"
+              th:classappend="${'status-' + rentalStatus}"
+              th:text="${#strings.replace(rentalStatus, '_', ' ')}">
+
+            CONFIRMED
+
+        </span>
+
+    </div>
+
+</header>
+
+<!-- ====================================== -->
+<!-- MAIN CONTENT -->
+<!-- ====================================== -->
+
+<main class="container py-5">
+
+    <!-- CUSTOMER ACTIONS -->
+
+    <div class="d-flex flex-wrap justify-content-between
+                gap-3 mb-4 no-print">
+
+        <a class="btn btn-outline-light"
+           th:href="@{/equipment-rentals/my-rentals}">
+
+            &larr; My Equipment Rentals
+
+        </a>
+
+        <button type="button"
+                class="btn btn-danger"
+                onclick="window.print()">
+
+            Print / Save Invoice as PDF
+
+        </button>
+
+    </div>
+
+    <!-- FLASH MESSAGES -->
+
+    <div class="alert alert-success no-print"
+         role="status"
+         th:if="${successMessage != null}"
+         th:text="${successMessage}">
+    </div>
+
+    <div class="alert alert-danger no-print"
+         role="alert"
+         th:if="${errorMessage != null}"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- ====================================== -->
+    <!-- FINANCIAL STATUS NOTICES -->
+    <!-- ====================================== -->
+
+    <div class="alert alert-warning"
+         th:if="${paymentRequiresReview}">
+
+        <strong>Payment Records Require Review</strong>
+
+        <p class="mb-0 mt-1">
+
+            The recorded payment transactions do not match
+            the expected invoice or reservation status.
+            Please contact support before relying on
+            the outstanding balance.
+
+        </p>
+
+    </div>
+
+    <div class="alert alert-warning"
+         th:if="${refundRequiresReview}">
+
+        <strong>Refund Records Require Review</strong>
+
+        <p class="mb-0 mt-1">
+
+            The recorded refund information requires
+            further verification. A complete refund
+            cannot currently be confirmed.
+
+        </p>
+
+    </div>
+
+    <div class="alert alert-success no-print"
+         th:if="${isPaid and !isCancelled
+             and balanceAvailable}">
+
+        <strong>Payment Recorded Successfully</strong>
+
+        <p class="mb-0 mt-1">
+
+            Your invoice has been marked as paid
+            in the demonstration booking system.
+
+        </p>
+
+    </div>
+
+    <div class="alert alert-warning no-print"
+         th:if="${isUnpaid and !isCancelled
+             and balanceAvailable}">
+
+        <strong>Payment Outstanding</strong>
+
+        <p class="mb-0 mt-1">
+
+            Please complete your outstanding payment
+            at the rental venue.
+
+        </p>
+
+    </div>
+
+    <div class="alert alert-info"
+         th:if="${isRefunded and hasCompletedRefund
+             and balanceAvailable}">
+
+        <strong>Simulated Refund Completed</strong>
+
+        <p class="mb-0 mt-1">
+
+            Recorded refund:
+
+            <strong th:text="${'€' + #numbers.formatDecimal(
+                totalRefundAmount, 1, 2)}">
+
+                €0.00
+
+            </strong>
+
+            . No real money has been transferred.
+
+        </p>
+
+    </div>
+
+    <div class="alert alert-info"
+         th:if="${isPaymentCancelled and balanceAvailable}">
+
+        <strong>Outstanding Payment Cancelled</strong>
+
+        <p class="mb-0 mt-1">
+
+            Your outstanding payment obligation
+            has been cancelled.
+
+        </p>
+
+    </div>
+
+    <div class="alert alert-danger"
+         th:if="${isCancelled}">
+
+        <strong>Reservation Cancelled</strong>
+
+        <p class="mb-0 mt-1">
+
+            This invoice has been retained
+            as part of your reservation history.
+
+        </p>
+
+        <a class="btn btn-outline-danger mt-3 no-print"
+           th:if="${cancellationAvailable}"
+           th:href="@{/equipment-rentals/cancellation/confirmation/{id}(id=${rental.equipmentRentalId})}">
+
+            View Cancellation Confirmation
+
+        </a>
+
+    </div>
+
+    <div class="alert alert-danger"
+         th:if="${isOverdue}">
+
+        <strong>Equipment Return Overdue</strong>
+
+        <p class="mb-0 mt-1">
+
+            Your scheduled return time has passed.
+            Please return the equipment and contact
+            the rental venue.
+
+        </p>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- INVOICE DOCUMENT -->
+    <!-- ====================================== -->
+
+    <section class="invoice-panel">
+
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-start gap-4 mb-4">
+
+            <div>
+
+                <div class="invoice-brand">
+
+                    FILM<span class="text-danger">CENTRE</span>
+
+                </div>
+
+                <p class="muted-text mb-1">
+                    Equipment Rental Services
+                </p>
+
+                <p class="muted-text small mb-0">
+                    Demonstration Invoice
+                </p>
+
+            </div>
+
+            <div class="text-md-end">
+
+                <h2 class="fw-bold mb-2">
+                    INVOICE
+                </h2>
+
+                <p class="mb-1"
+                   th:text="${'INV-' + invoice.invoiceId}">
+
+                    INV-1
+
+                </p>
+
+                <p class="muted-text small mb-2"
+                   th:text="${invoice.invoiceDate != null
+                       ? #temporals.format(
+                           invoice.invoiceDate,
+                           'dd MMM yyyy, HH:mm')
+                       : 'Date unavailable'}">
+
+                    Invoice Date
+
+                </p>
+
+                <span class="status-label"
+                      th:classappend="${'status-' + paymentStatus}"
+                      th:text="${#strings.replace(
+                          paymentStatus, '_', ' ')}">
+
+                    PAID
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <!-- CUSTOMER AND VENUE INFORMATION -->
+
+        <div class="row g-3 my-4">
+
+            <div class="col-md-6">
+
+                <div class="information-box">
+
+                    <p class="muted-text small fw-bold">
+                        BILLED TO
+                    </p>
+
+                    <h5 class="fw-bold"
+                        th:text="${customer.fullName}">
+                        Customer Name
+                    </h5>
+
+                    <p class="mb-1 text-break"
+                       th:text="${customer.email}">
+                        Customer Email
+                    </p>
+
+                    <p class="mb-0"
+                       th:text="${customer.phoneNumber != null
+                           ? customer.phoneNumber
+                           : 'Phone not provided'}">
+                        Customer Phone
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="information-box">
+
+                    <p class="muted-text small fw-bold">
+                        RENTAL VENUE
+                    </p>
+
+                    <h5 class="fw-bold"
+                        th:text="${venue != null
+                            ? venue.name
+                            : 'Venue unavailable'}">
+                        Venue Name
+                    </h5>
+
+                    <p class="mb-1"
+                       th:text="${venue != null
+                           ? venue.address
+                           : 'Address unavailable'}">
+                        Venue Address
+                    </p>
+
+                    <p class="muted-text small mb-0">
+                        Equipment Collection and Return Location
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ====================================== -->
+        <!-- RESERVATION INFORMATION -->
+        <!-- ====================================== -->
+
+        <h4 class="section-title">
+            Reservation Information
+        </h4>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-lg-3">
+                <div class="information-box">
+
+                    <p class="muted-text small mb-2">
+                        RESERVATION ID
+                    </p>
+
+                    <strong th:text="${'ER-' + rental.equipmentRentalId}">
+                        ER-1
+                    </strong>
+
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="information-box">
+
+                    <p class="muted-text small mb-2">
+                        RENTAL DATE
+                    </p>
+
+                    <strong th:text="${startTime != null
+                        ? #temporals.format(startTime, 'dd MMM yyyy')
+                        : 'Not available'}">
+                        Rental Date
+                    </strong>
+
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="information-box">
+
+                    <p class="muted-text small mb-2">
+                        SCHEDULED COLLECTION
+                    </p>
+
+                    <strong th:text="${startTime != null
+                        ? #temporals.format(startTime, 'HH:mm')
+                        : 'Not available'}">
+                        09:00
+                    </strong>
+
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="information-box">
+
+                    <p class="muted-text small mb-2">
+                        SCHEDULED RETURN
+                    </p>
+
+                    <strong th:text="${endTime != null
+                        ? #temporals.format(endTime, 'HH:mm')
+                        : 'Not available'}">
+                        12:00
+                    </strong>
+
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="information-box">
+
+                    <p class="muted-text small mb-2">
+                        QUANTITY
+                    </p>
+
+                    <strong th:text="${quantity + ' unit(s)'}">
+                        2 units
+                    </strong>
+
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="information-box">
+
+                    <p class="muted-text small mb-2">
+                        RENTAL TYPE
+                    </p>
+
+                    <strong th:text="${rentalType != null
+                        ? rentalType
+                        : 'Equipment Rental'}">
+                        HOURLY
+                    </strong>
+
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="information-box">
+
+                    <p class="muted-text small mb-2">
+                        RENTAL STATUS
+                    </p>
+
+                    <span class="status-label"
+                          th:classappend="${'status-' + rentalStatus}"
+                          th:text="${rentalStatus}">
+                        CONFIRMED
+                    </span>
+
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="information-box">
+
+                    <p class="muted-text small mb-2">
+                        PAYMENT STATUS
+                    </p>
+
+                    <span class="status-label"
+                          th:classappend="${'status-' + paymentStatus}"
+                          th:text="${paymentStatus}">
+                        PAID
+                    </span>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ====================================== -->
+        <!-- INVOICE ITEMS -->
+        <!-- ====================================== -->
+
+        <h4 class="section-title">
+            Invoice Items
+        </h4>
+
+        <div class="table-responsive">
+
+            <table class="table invoice-table">
+
+                <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Rental Type</th>
+                    <th>Quantity</th>
+                    <th>Rate Per Unit</th>
+                    <th class="text-end">Amount</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr>
+
+                    <td>
+
+                        <strong th:text="${equipment.equipmentName}">
+                            Equipment Name
+                        </strong>
+
+                        <div class="muted-text small mt-1"
+                             th:if="${category != null}"
+                             th:text="${category.categoryName}">
+                            Equipment Category
+                        </div>
+
+                        <div class="muted-text small"
+                             th:if="${equipment.brand != null}"
+                             th:text="${equipment.brand}">
+                            Equipment Brand
+                        </div>
+
+                        <div class="muted-text small"
+                             th:if="${equipment.modelNumber != null}"
+                             th:text="${equipment.modelNumber}">
+                            Model Number
+                        </div>
+
+                    </td>
+
+                    <td th:text="${rentalType != null
+                        ? rentalType : 'Equipment Rental'}">
+                        HOURLY
+                    </td>
+
+                    <td th:text="${quantity}">
+                        2
+                    </td>
+
+                    <td>
+
+                        <span th:if="${rentalType == 'HOURLY'
+                                    and rental.hourlyRate != null}"
+                              th:text="${'€' + #numbers.formatDecimal(
+                                  rental.hourlyRate, 1, 2)
+                                  + ' / hour'}">
+
+                            Hourly Rate
+
+                        </span>
+
+                        <span th:if="${rentalType == 'DAILY'
+                                    and rental.dailyRate != null}"
+                              th:text="${'€' + #numbers.formatDecimal(
+                                  rental.dailyRate, 1, 2)
+                                  + ' / day'}">
+
+                            Daily Rate
+
+                        </span>
+
+                        <span th:if="${!(
+                            (rentalType == 'HOURLY'
+                                and rental.hourlyRate != null)
+                            or
+                            (rentalType == 'DAILY'
+                                and rental.dailyRate != null))}">
+
+                            Rate unavailable
+
+                        </span>
+
+                    </td>
+
+                    <td class="text-end fw-bold"
+                        th:text="${totalAmount != null
+                            ? '€' + #numbers.formatDecimal(
+                                totalAmount, 1, 2)
+                            : 'Not available'}">
+
+                        €0.00
+
+                    </td>
+
+                </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- ====================================== -->
+        <!-- FINANCIAL SUMMARY -->
+        <!-- ====================================== -->
+
+        <div class="row justify-content-end mt-4">
+
+            <div class="col-md-7 col-lg-6">
+
+                <div class="total-panel">
+
+                    <p class="muted-text small mb-1">
+                        ORIGINAL INVOICE AMOUNT
+                    </p>
+
+                    <div class="total-amount"
+                         th:text="${totalAmount != null
+                             ? '€' + #numbers.formatDecimal(
+                                 totalAmount, 1, 2)
+                             : 'Not available'}">
+
+                        €0.00
+
+                    </div>
+
+                    <!-- ACTUAL RECORDED PAYMENT TOTAL -->
+
+                    <div class="summary-row">
+
+                        <span class="summary-label"
+                              th:text="${isRefunded
+                                  ? 'Original Recorded Payment'
+                                  : 'Recorded Amount Paid'}">
+
+                            Recorded Amount Paid
+
+                        </span>
+
+                        <span class="summary-value"
+                              th:text="${totalPaidAmount != null
+                                  ? '€' + #numbers.formatDecimal(
+                                      totalPaidAmount, 1, 2)
+                                  : 'Not available'}">
+
+                            €0.00
+
+                        </span>
+
+                    </div>
+
+                    <!-- CANCELLATION FEE -->
+
+                    <div class="summary-row"
+                         th:if="${isCancelled
+                             and cancellationAvailable}">
+
+                        <span class="summary-label">
+                            Cancellation Fee
+                        </span>
+
+                        <span class="summary-value"
+                              th:text="${'€' + #numbers.formatDecimal(
+                                  cancellationFee, 1, 2)}">
+
+                            €0.00
+
+                        </span>
+
+                    </div>
+
+                    <!-- ACTUAL COMPLETED REFUND TOTAL -->
+
+                    <div class="summary-row"
+                         th:if="${isRefunded or hasRefund}">
+
+                        <span class="summary-label">
+                            Recorded Completed Refunds
+                        </span>
+
+                        <span class="summary-value"
+                              th:classappend="${refundRequiresReview
+                                  ? 'text-warning' : 'text-success'}"
+                              th:text="${totalRefundAmount != null
+                                  ? '€' + #numbers.formatDecimal(
+                                      totalRefundAmount, 1, 2)
+                                  : 'Not available'}">
+
+                            €0.00
+
+                        </span>
+
+                    </div>
+
+                    <!-- CANCELLED PAYMENT -->
+
+                    <div class="summary-row"
+                         th:if="${isPaymentCancelled
+                             and balanceAvailable}">
+
+                        <span class="summary-label">
+                            Cancelled Payment Amount
+                        </span>
+
+                        <span class="summary-value"
+                              th:text="${'€' + #numbers.formatDecimal(
+                                  totalAmount, 1, 2)}">
+
+                            €0.00
+
+                        </span>
+
+                    </div>
+
+                    <!-- VALIDATED OUTSTANDING BALANCE -->
+
+                    <div class="summary-row">
+
+                        <span class="summary-label">
+                            Outstanding Balance
+                        </span>
+
+                        <strong th:if="${balanceAvailable}"
+                                th:classappend="${outstandingBalance.signum() > 0
+                                    ? 'text-warning' : 'text-success'}"
+                                th:text="${'€' + #numbers.formatDecimal(
+                                    outstandingBalance, 1, 2)}">
+
+                            €0.00
+
+                        </strong>
+
+                        <strong class="text-warning"
+                                th:unless="${balanceAvailable}">
+
+                            Requires Review
+
+                        </strong>
+
+                    </div>
+
+                    <p class="muted-text small mt-3 mb-0"
+                       th:unless="${balanceAvailable}">
+
+                        Financial amounts shown are recorded
+                        system values. The final balance
+                        requires verification.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SPECIAL REQUIREMENTS -->
+
+        <div class="information-box mt-4"
+             th:if="${specialRequirements != null
+                 and !#strings.isEmpty(specialRequirements)}">
+
+            <p class="muted-text small fw-bold mb-2">
+                SPECIAL REQUIREMENTS
+            </p>
+
+            <p class="long-text mb-0"
+               th:text="${specialRequirements}">
+
+                Special requirements
+
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- PAYMENT TRANSACTION HISTORY -->
+    <!-- ====================================== -->
+
+    <section class="invoice-panel">
+
+        <h4 class="section-title">
+            Payment Transaction Details
+        </h4>
+
+        <div class="table-responsive"
+             th:if="${payments != null
+                 and !#lists.isEmpty(payments)}">
+
+            <table class="table invoice-table">
+
+                <thead>
+                <tr>
+                    <th>Payment ID</th>
+                    <th>Payment Method</th>
+                    <th>Transaction Reference</th>
+                    <th>Recorded Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="payment : ${payments}"
+                    th:if="${payment != null}">
+
+                    <td th:text="${'PAY-' + payment.paymentId}">
+                        PAY-1
+                    </td>
+
+                    <td th:text="${payment.paymentMethod != null
+                        ? payment.paymentMethod.name
+                        : 'Not available'}">
+
+                        Debit Card
+
+                    </td>
+
+                    <td class="text-break small"
+                        th:text="${payment.transactionReference != null
+                            ? payment.transactionReference
+                            : 'Not available'}">
+
+                        Transaction Reference
+
+                    </td>
+
+                    <td th:text="${payment.paymentDate != null
+                        ? #temporals.format(
+                            payment.paymentDate,
+                            'dd MMM yyyy, HH:mm')
+                        : 'Not available'}">
+
+                        Payment Date
+
+                    </td>
+
+                    <td class="fw-bold"
+                        th:text="${payment.amount != null
+                            ? '€' + #numbers.formatDecimal(
+                                payment.amount, 1, 2)
+                            : 'Not available'}">
+
+                        €0.00
+
+                    </td>
+
+                    <td>
+
+                        <span class="status-label"
+                              th:classappend="${'status-' +
+                                  (payment.paymentStatus != null
+                                      ? payment.paymentStatus
+                                      : 'UNKNOWN')}"
+                              th:text="${payment.paymentStatus != null
+                                  ? payment.paymentStatus
+                                  : 'UNKNOWN'}">
+
+                            COMPLETED
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="muted-text"
+           th:if="${payments == null
+               or #lists.isEmpty(payments)}">
+
+            No payment transactions have been recorded.
+
+        </p>
+
+        <div class="information-box mt-3">
+
+            <strong>Payment Notice</strong>
+
+            <p class="muted-text small mt-2 mb-0">
+
+                This invoice was generated by the
+                FILMCENTRE demonstration booking system.
+
+                Card payments and refunds are simulated.
+
+                This document is not evidence of an actual
+                financial transaction or a VAT invoice.
+
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- CANCELLATION RECORD -->
+    <!-- ====================================== -->
+
+    <section class="invoice-panel"
+             th:if="${isCancelled}">
+
+        <h4 class="section-title">
+            Cancellation Information
+        </h4>
+
+        <div th:if="${cancellationAvailable
+                     and cancellation != null}">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <div class="information-box">
+
+                        <p class="muted-text small mb-2">
+                            CANCELLATION REFERENCE
+                        </p>
+
+                        <strong th:text="${'CAN-' + cancellation.cancellationId}">
+
+                            CAN-1
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="information-box">
+
+                        <p class="muted-text small mb-2">
+                            CANCELLATION STATUS
+                        </p>
+
+                        <span class="status-label"
+                              th:classappend="${'status-' + cancellationStatus}"
+                              th:text="${cancellationStatus != null
+                                  ? cancellationStatus
+                                  : 'UNKNOWN'}">
+
+                            APPROVED
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="information-box">
+
+                        <p class="muted-text small mb-2">
+                            CANCELLATION DATE
+                        </p>
+
+                        <strong th:text="${cancellationDate != null
+                            ? #temporals.format(
+                                cancellationDate,
+                                'dd MMM yyyy, HH:mm')
+                            : 'Not available'}">
+
+                            Cancellation Date
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="information-box mt-3">
+
+                <p class="muted-text small fw-bold mb-2">
+                    CANCELLATION REASON
+                </p>
+
+                <p class="long-text mb-0"
+                   th:text="${cancellationReason != null
+                       ? cancellationReason
+                       : 'Reason not available'}">
+
+                    Cancellation Reason
+
+                </p>
+
+            </div>
+
+            <a class="btn btn-outline-light mt-3 no-print"
+               th:href="@{/equipment-rentals/cancellation/confirmation/{id}(id=${rental.equipmentRentalId})}">
+
+                View Cancellation Confirmation
+
+            </a>
+
+        </div>
+
+        <div class="alert alert-warning mb-0"
+             th:unless="${cancellationAvailable}">
+
+            This reservation is marked as cancelled,
+            but its cancellation record is unavailable.
+            Please contact support.
+
+        </div>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- REFUND INFORMATION -->
+    <!-- ====================================== -->
+
+    <section class="invoice-panel"
+             th:if="${isRefunded or hasRefund
+                 or refundRequiresReview}">
+
+        <h4 class="section-title">
+            Refund Transaction Details
+        </h4>
+
+        <div class="refund-panel mb-4">
+
+            <h5 class="fw-bold"
+                th:classappend="${refundRequiresReview
+                    ? 'text-warning' : 'text-success'}"
+                th:text="${refundRequiresReview
+                    ? 'Refund Requires Review'
+                    : (hasCompletedRefund
+                        ? 'Simulated Refund Recorded'
+                        : 'Refund Information')}">
+
+                Refund Information
+
+            </h5>
+
+            <p class="muted-text small mb-2">
+                TOTAL RECORDED COMPLETED REFUNDS
+            </p>
+
+            <div class="total-amount"
+                 th:text="${totalRefundAmount != null
+                     ? '€' + #numbers.formatDecimal(
+                         totalRefundAmount, 1, 2)
+                     : 'Not available'}">
+
+                €0.00
+
+            </div>
+
+            <p class="muted-text small mt-3 mb-0">
+
+                Only completed refund records are included
+                in the recorded refund total.
+
+                All refunds are simulated.
+                No actual financial refund has been issued.
+
+            </p>
+
+        </div>
+
+        <div class="table-responsive"
+             th:if="${hasRefund}">
+
+            <table class="table invoice-table">
+
+                <thead>
+                <tr>
+                    <th>Refund ID</th>
+                    <th>Payment ID</th>
+                    <th>Payment Method</th>
+                    <th>Refund Amount</th>
+                    <th>Status</th>
+                    <th>Processed Date</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="refund : ${refunds}"
+                    th:if="${refund != null}">
+
+                    <td th:text="${'REF-' + refund.refundId}">
+                        REF-1
+                    </td>
+
+                    <td th:text="${refund.payment != null
+                        ? 'PAY-' + refund.payment.paymentId
+                        : 'Not available'}">
+
+                        PAY-1
+
+                    </td>
+
+                    <td th:text="${refund.payment != null
+                        and refund.payment.paymentMethod != null
+                        ? refund.payment.paymentMethod.name
+                        : 'Not available'}">
+
+                        Debit Card
+
+                    </td>
+
+                    <td class="fw-bold"
+                        th:text="${refund.refundAmount != null
+                            ? '€' + #numbers.formatDecimal(
+                                refund.refundAmount, 1, 2)
+                            : 'Not available'}">
+
+                        €0.00
+
+                    </td>
+
+                    <td>
+
+                        <span class="status-label"
+                              th:classappend="${'status-' +
+                                  (refund.refundStatus != null
+                                      ? refund.refundStatus
+                                      : 'UNKNOWN')}"
+                              th:text="${refund.refundStatus != null
+                                  ? refund.refundStatus
+                                  : 'UNKNOWN'}">
+
+                            COMPLETED
+
+                        </span>
+
+                    </td>
+
+                    <td th:text="${refund.processedDate != null
+                        ? #temporals.format(
+                            refund.processedDate,
+                            'dd MMM yyyy, HH:mm')
+                        : 'Not processed'}">
+
+                        Processed Date
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="alert alert-warning"
+             th:unless="${hasRefund}">
+
+            No refund transaction records are available.
+
+        </div>
+
+        <a class="btn btn-outline-light mt-3 no-print"
+           th:if="${cancellationAvailable}"
+           th:href="@{/equipment-rentals/cancellation/confirmation/{id}(id=${rental.equipmentRentalId})}">
+
+            View Full Refund and Cancellation Details
+
+        </a>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- EQUIPMENT COLLECTION AND RETURN -->
+    <!-- ====================================== -->
+
+    <section class="invoice-panel">
+
+        <h4 class="section-title">
+            Equipment Collection and Return
+        </h4>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <div class="information-box">
+
+                    <p class="muted-text small fw-bold">
+                        SCHEDULED COLLECTION
+                    </p>
+
+                    <strong th:text="${startTime != null
+                        ? #temporals.format(
+                            startTime, 'dd MMM yyyy, HH:mm')
+                        : 'Not available'}">
+
+                        Collection Date
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="information-box">
+
+                    <p class="muted-text small fw-bold">
+                        SCHEDULED RETURN
+                    </p>
+
+                    <strong th:text="${endTime != null
+                        ? #temporals.format(
+                            endTime, 'dd MMM yyyy, HH:mm')
+                        : 'Not available'}">
+
+                        Return Date
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="information-box">
+
+                    <p class="muted-text small fw-bold">
+                        ACTUAL COLLECTION
+                    </p>
+
+                    <strong th:text="${collectionDate != null
+                        ? #temporals.format(
+                            collectionDate,
+                            'dd MMM yyyy, HH:mm')
+                        : 'Not recorded'}">
+
+                        Not recorded
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="information-box">
+
+                    <p class="muted-text small fw-bold">
+                        ACTUAL RETURN
+                    </p>
+
+                    <strong th:text="${returnDate != null
+                        ? #temporals.format(
+                            returnDate,
+                            'dd MMM yyyy, HH:mm')
+                        : 'Not recorded'}">
+
+                        Not recorded
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="alert alert-info mt-4 mb-0"
+             th:if="${isConfirmed
+                 and collectionDate == null}">
+
+            <strong>Awaiting Equipment Collection</strong>
+
+            <p class="mb-0 mt-2">
+
+                Please collect your reserved equipment
+                from the rental venue at the scheduled time.
+                Bring your reservation reference.
+
+            </p>
+
+        </div>
+
+        <div class="alert alert-info mt-4 mb-0"
+             th:if="${isCollected and !isOverdue
+                 and returnDate == null}">
+
+            <strong>Equipment Collected</strong>
+
+            <p class="mb-0 mt-2">
+
+                Your equipment is currently on rental.
+                Please return all rented units by
+                the scheduled return time.
+
+            </p>
+
+        </div>
+
+        <div class="alert alert-danger mt-4 mb-0"
+             th:if="${isOverdue}">
+
+            <strong>Equipment Return Overdue</strong>
+
+            <p class="mb-0 mt-2">
+
+                The scheduled return time has passed
+                and the equipment return has not been recorded.
+
+                Please contact the rental venue.
+
+            </p>
+
+        </div>
+
+        <div class="alert alert-success mt-4 mb-0"
+             th:if="${isCompleted and returnDate != null}">
+
+            <strong>Equipment Returned Successfully</strong>
+
+            <p class="mb-0 mt-2">
+
+                Your equipment return has been recorded
+                and the rental has been completed.
+
+            </p>
+
+        </div>
+
+        <div class="alert alert-warning mt-4 mb-0"
+             th:if="${isCompleted and returnDate == null}">
+
+            This rental is marked as completed,
+            but its return record requires review.
+
+        </div>
+
+        <div class="alert alert-secondary mt-4 mb-0"
+             th:if="${isCancelled}">
+
+            This reservation has been cancelled.
+            No equipment collection is required.
+
+        </div>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- EQUIPMENT INFORMATION -->
+    <!-- ====================================== -->
+
+    <section class="invoice-panel no-print">
+
+        <h4 class="section-title">
+            Your Equipment
+        </h4>
+
+        <div class="row g-4 align-items-center">
+
+            <div class="col-md-4">
+
+                <img th:if="${equipment.imageUrl != null
+                            and !#strings.isEmpty(equipment.imageUrl)}"
+                     th:src="${equipment.imageUrl}"
+                     th:alt="${equipment.equipmentName}"
+                     class="equipment-image"
+                     onerror="this.style.display='none';this.nextElementSibling.classList.remove('d-none');">
+
+                <div class="image-placeholder"
+                     th:classappend="${equipment.imageUrl != null
+                         and !#strings.isEmpty(equipment.imageUrl)
+                         ? 'd-none' : ''}">
+
+                    FILMCENTRE EQUIPMENT
+
+                </div>
+
+            </div>
+
+            <div class="col-md-8">
+
+                <span class="category-label mb-3"
+                      th:if="${category != null}"
+                      th:text="${category.categoryName}">
+
+                    Equipment Category
+
+                </span>
+
+                <h4 class="fw-bold"
+                    th:text="${equipment.equipmentName}">
+
+                    Equipment Name
+
+                </h4>
+
+                <p class="muted-text mb-1"
+                   th:if="${venue != null}"
+                   th:text="${venue.name}">
+
+                    Venue Name
+
+                </p>
+
+                <p class="muted-text"
+                   th:if="${venue != null}"
+                   th:text="${venue.address}">
+
+                    Venue Address
+
+                </p>
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-md-6"
+                         th:if="${equipment.brand != null}">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-1">
+                                BRAND
+                            </p>
+
+                            <strong th:text="${equipment.brand}">
+                                Equipment Brand
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6"
+                         th:if="${equipment.modelNumber != null}">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-1">
+                                MODEL
+                            </p>
+
+                            <strong th:text="${equipment.modelNumber}">
+                                Model Number
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6"
+                         th:if="${equipment.conditionStatus != null}">
+
+                        <div class="information-box">
+
+                            <p class="muted-text small mb-1">
+                                CURRENT CONDITION
+                            </p>
+
+                            <strong th:text="${equipment.conditionStatus}">
+                                Condition
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="long-text"
+                   th:if="${equipment.description != null}"
+                   th:text="${equipment.description}">
+
+                    Equipment description
+
+                </p>
+
+                <a class="btn btn-outline-light"
+                   th:href="@{/equipment-rentals/{id}(id=${equipment.equipmentId})}">
+
+                    View Equipment
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- CUSTOMER ACTIONS -->
+    <!-- ====================================== -->
+
+    <section class="invoice-panel no-print">
+
+        <h4 class="section-title">
+            Manage Your Reservation
+        </h4>
+
+        <p class="muted-text">
+
+            Your invoice and reservation details are
+            available in your customer account.
+
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a class="btn btn-danger"
+               th:href="@{/equipment-rentals/my-rentals}">
+
+                My Equipment Rentals
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{/equipment-rentals/reservation/{id}(id=${rental.equipmentRentalId})}">
+
+                View Reservation
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{/equipment-rentals}">
+
+                Browse More Equipment
+
+            </a>
+
+            <a class="btn btn-outline-light"
+               th:href="@{/account/dashboard}">
+
+                Customer Dashboard
+
+            </a>
+
+            <a class="btn btn-danger"
+               th:if="${canBookAgain}"
+               th:href="@{/equipment-rentals/{id}(id=${equipment.equipmentId})}">
+
+                Book Again
+
+            </a>
+
+        </div>
+
+        <!-- ====================================== -->
+        <!-- CANCELLATION ACTION -->
+        <!-- ====================================== -->
+
+        <div class="cancellation-panel mt-4"
+             th:if="${canCancel and cancellationEligible}">
+
+            <h5 class="fw-bold text-danger">
+                Cancel Reservation
+            </h5>
+
+            <p class="muted-text">
+
+                If your plans have changed, you may
+                cancel your equipment reservation
+                subject to eligibility.
+
+            </p>
+
+            <div class="information-box mb-3"
+                 th:if="${cancellationDeadline != null}">
+
+                <p class="muted-text small mb-1">
+                    CANCELLATION DEADLINE
+                </p>
+
+                <strong th:text="${#temporals.format(
+                    cancellationDeadline,
+                    'dd MMM yyyy, HH:mm:ss')}">
+
+                    Cancellation Deadline
+
+                </strong>
+
+            </div>
+
+            <div class="alert alert-info"
+                 th:if="${isPaid}">
+
+                Eligible paid reservations receive
+                a full simulated refund after
+                successful cancellation validation.
+
+            </div>
+
+            <div class="alert alert-warning"
+                 th:if="${isUnpaid}">
+
+                <strong>Pay at Venue Reservation</strong>
+
+                <p class="small mt-2 mb-0">
+
+                    Your outstanding payment obligation
+                    will be cancelled if the cancellation
+                    is approved.
+
+                </p>
+
+            </div>
+
+            <div class="summary-row mb-3">
+
+                <span class="summary-label">
+                    Cancellation Fee
+                </span>
+
+                <strong class="text-success"
+                        th:text="${'€' + #numbers.formatDecimal(
+                            cancellationFee, 1, 2)}">
+
+                    €0.00
+
+                </strong>
+
+            </div>
+
+            <p class="muted-text small">
+
+                Cancellation eligibility and refund amounts
+                are checked again by the server.
+                Approved cancellations cannot be undone.
+
+            </p>
+
+            <a class="btn btn-outline-danger"
+               th:href="@{/equipment-rentals/cancellation/{id}(id=${rental.equipmentRentalId})}">
+
+                Cancel Reservation
+
+            </a>
+
+        </div>
+
+        <!-- CANCELLATION UNAVAILABLE -->
+
+        <div class="information-box mt-4"
+             th:if="${(isConfirmed or isPending)
+                 and !canCancel}">
+
+            <h6 class="fw-bold text-warning">
+                Cancellation Unavailable
+            </h6>
+
+            <p class="muted-text small mb-0">
+
+                Online cancellation is not currently
+                available for this reservation.
+
+                Please contact the rental venue
+                if you require assistance.
+
+            </p>
+
+        </div>
+
+        <!-- APPROVED CANCELLATION -->
+
+        <div class="information-box mt-4"
+             th:if="${isCancelled and cancellationAvailable}">
+
+            <h5 class="fw-bold">
+                Cancellation Confirmation
+            </h5>
+
+            <p class="muted-text">
+
+                Your reservation has been cancelled
+                and its cancellation record is available.
+
+            </p>
+
+            <a class="btn btn-outline-light"
+               th:href="@{/equipment-rentals/cancellation/confirmation/{id}(id=${rental.equipmentRentalId})}">
+
+                View Cancellation Confirmation
+
+            </a>
+
+        </div>
+
+        <!-- COLLECTED RENTAL -->
+
+        <div class="information-box mt-4"
+             th:if="${isCollected}">
+
+            <h6 class="fw-bold text-info">
+                Equipment Already Collected
+            </h6>
+
+            <p class="muted-text small mb-0">
+
+                Please return the equipment to the venue.
+                Collected equipment cannot be cancelled
+                through the customer invoice page.
+
+            </p>
+
+        </div>
+
+        <!-- COMPLETED RENTAL -->
+
+        <div class="information-box mt-4"
+             th:if="${isCompleted}">
+
+            <h6 class="fw-bold text-success">
+                Equipment Rental Completed
+            </h6>
+
+            <p class="muted-text small mb-0">
+
+                Completed equipment rentals cannot
+                be cancelled through this page.
+
+            </p>
+
+        </div>
+
+        <!-- EXPIRED RENTAL -->
+
+        <div class="information-box mt-4"
+             th:if="${isExpired}">
+
+            <h6 class="fw-bold text-danger">
+                Reservation Expired
+            </h6>
+
+            <p class="muted-text small mb-0">
+
+                Expired reservations cannot be cancelled.
+                Please create a new reservation if needed.
+
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- EQUIPMENT RENTAL GUIDELINES -->
+    <!-- ====================================== -->
+
+    <section class="invoice-panel no-print">
+
+        <h4 class="section-title">
+            Equipment Rental Information
+        </h4>
+
+        <ul class="muted-text mb-3">
+
+            <li class="mb-2">
+                Equipment must be collected from
+                the selected rental venue.
+            </li>
+
+            <li class="mb-2">
+                Customers should provide their
+                reservation reference at collection.
+            </li>
+
+            <li class="mb-2">
+                Pay at Venue reservations have
+                an outstanding payment obligation
+                until payment is recorded.
+            </li>
+
+            <li class="mb-2">
+                All rented equipment must be returned
+                by the scheduled return time.
+            </li>
+
+            <li class="mb-2">
+                Equipment remains on rental until
+                its actual return is recorded.
+            </li>
+
+            <li class="mb-2">
+                Collection and return records are
+                managed by authorised venue staff.
+            </li>
+
+            <li class="mb-2">
+                Contact the rental venue regarding
+                overdue, damaged or missing equipment.
+            </li>
+
+            <li class="mb-2">
+                Eligible confirmed reservations may
+                be cancelled before the rental start
+                time and before equipment collection.
+            </li>
+
+            <li class="mb-2">
+                No cancellation fee is charged
+                under the current cancellation policy.
+            </li>
+
+            <li>
+                Cancellation and refund requests
+                are subject to server-side validation.
+            </li>
+
+        </ul>
+
+        <p class="muted-text small mb-0">
+
+            Card payments and refunds recorded by
+            this demonstration system are simulated.
+
+        </p>
+
+    </section>
+
+</main>
+
+<!-- ====================================== -->
+<!-- FOOTER -->
+<!-- ====================================== -->
+
+<footer class="py-4 mt-5 no-print">
+
+    <div class="container text-center">
+
+        <h5 class="fw-bold">
+            FILM<span class="text-danger">CENTRE</span>
+        </h5>
+
+        <p class="muted-text mb-0">
+
+            Film Screenings | Studio Rentals |
+            Equipment Rentals | Memberships
+
+        </p>
+
+        <p class="muted-text small mt-3 mb-0">
+
+            &copy; 2026 FILMCENTRE. All rights reserved.
+
+        </p>
+
+    </div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted) {
+
+            window.location.reload();
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
