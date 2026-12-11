@@ -4,7 +4,6 @@
 
 <head>
     <meta charset="UTF-8">
-
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
@@ -17,7 +16,6 @@
           rel="stylesheet">
 
     <style>
-
         :root {
             --background: #11141c;
             --panel: #191c26;
@@ -131,11 +129,6 @@
             background: var(--red);
         }
 
-        .nav-disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-
         .main-content {
             flex: 1;
             min-width: 0;
@@ -161,6 +154,7 @@
         }
 
         .card-icon {
+            display: inline-block;
             font-size: 27px;
             margin-bottom: 15px;
         }
@@ -182,16 +176,20 @@
             border-radius: 15px;
             padding: 25px;
             height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            transition: border-color 0.2s ease;
+        }
+
+        .management-card:hover {
+            border-color: #555966;
         }
 
         .management-card p {
             color: var(--muted);
             font-size: 14px;
-        }
-
-        .status-label {
-            color: #ffc857;
-            font-size: 12px;
+            flex-grow: 1;
         }
 
         .status-active {
@@ -237,7 +235,6 @@
         }
 
         @media (max-width: 900px) {
-
             .layout {
                 flex-direction: column;
                 padding: 15px;
@@ -250,16 +247,21 @@
             .main-content {
                 width: 100%;
             }
-        }
 
+            .topbar {
+                padding: 15px;
+            }
+
+            .brand {
+                font-size: 22px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-<!-- ========================================== -->
-<!-- TOP NAVIGATION                             -->
-<!-- ========================================== -->
+<!-- TOP NAVIGATION -->
 
 <header class="topbar">
 
@@ -268,21 +270,17 @@
     </a>
 
     <form th:action="@{/logout}" method="post">
-
         <button type="submit" class="logout-button">
             <i class="bi bi-box-arrow-right"></i>
             Logout
         </button>
-
     </form>
 
 </header>
 
 <div class="layout">
 
-    <!-- ====================================== -->
-    <!-- ADMIN SIDEBAR                          -->
-    <!-- ====================================== -->
+    <!-- ADMIN SIDEBAR -->
 
     <aside class="sidebar">
 
@@ -306,100 +304,89 @@
 
         <hr>
 
-        <!-- ADMINISTRATION -->
-
         <div class="section-label">
             ADMINISTRATION
         </div>
 
         <a th:href="@{/admin/dashboard}"
            class="nav-item-custom active">
-
             <i class="bi bi-speedometer2"></i>
             Dashboard
-
         </a>
-
-        <!-- VENUE MANAGEMENT - ENABLED -->
 
         <a th:href="@{/admin/venues}"
            class="nav-item-custom">
-
             <i class="bi bi-buildings"></i>
             Manage Venues
-
         </a>
-
-        <!-- MOVIE MANAGEMENT - ENABLED -->
 
         <a th:href="@{/admin/movies}"
            class="nav-item-custom">
-
             <i class="bi bi-film"></i>
             Manage Movies
-
         </a>
 
-        <!-- SCREENING MANAGEMENT -->
-
-        <div class="nav-item-custom nav-disabled">
+        <a th:href="@{/admin/screenings}"
+           class="nav-item-custom">
             <i class="bi bi-calendar-event"></i>
             Manage Screenings
-        </div>
+        </a>
 
-        <!-- CUSTOMER MANAGEMENT -->
-
-        <div class="nav-item-custom nav-disabled">
+        <a th:href="@{/admin/customers}"
+           class="nav-item-custom">
             <i class="bi bi-people"></i>
             Manage Customers
-        </div>
-
-        <!-- BOOKING MANAGEMENT -->
+        </a>
 
         <div class="section-label">
             BOOKING MANAGEMENT
         </div>
 
-        <div class="nav-item-custom nav-disabled">
+        <a th:href="@{/admin/bookings}"
+           class="nav-item-custom">
             <i class="bi bi-ticket-perforated"></i>
             Cinema Bookings
-        </div>
+        </a>
 
-        <div class="nav-item-custom nav-disabled">
+        <a th:href="@{/admin/studio-rentals}"
+           class="nav-item-custom">
             <i class="bi bi-camera-reels"></i>
             Studio Rentals
-        </div>
+        </a>
 
-        <div class="nav-item-custom nav-disabled">
+        <a th:href="@{/admin/equipment-rentals}"
+           class="nav-item-custom">
             <i class="bi bi-camera"></i>
             Equipment Rentals
-        </div>
+        </a>
 
-        <div class="nav-item-custom nav-disabled">
+        <a th:href="@{/admin/memberships}"
+           class="nav-item-custom">
             <i class="bi bi-person-vcard"></i>
             Memberships
-        </div>
-
-        <!-- FINANCE AND SYSTEM -->
+        </a>
 
         <div class="section-label">
             FINANCE &amp; SYSTEM
         </div>
 
-        <div class="nav-item-custom nav-disabled">
+        <a th:href="@{/admin/payments}"
+           class="nav-item-custom">
             <i class="bi bi-credit-card"></i>
             Payments
-        </div>
+        </a>
 
-        <div class="nav-item-custom nav-disabled">
+        <a th:href="@{/admin/reports}"
+           class="nav-item-custom">
             <i class="bi bi-bar-chart"></i>
             Reports &amp; Analytics
-        </div>
+        </a>
 
-        <div class="nav-item-custom nav-disabled">
+        <a th:href="@{/admin/audit-logs}"
+           class="nav-item-custom">
             <i class="bi bi-clock-history"></i>
             Audit Logs
-        </div>
+        </a>
 
         <hr>
 
@@ -410,9 +397,7 @@
 
     </aside>
 
-    <!-- ====================================== -->
-    <!-- MAIN DASHBOARD                         -->
-    <!-- ====================================== -->
+    <!-- MAIN DASHBOARD -->
 
     <main class="main-content">
 
@@ -429,6 +414,8 @@
             memberships and platform operations.
         </p>
 
+        <!-- PLATFORM OVERVIEW -->
+
         <h4 class="fw-bold mb-3">
             Platform Overview
         </h4>
@@ -438,7 +425,6 @@
             <!-- TOTAL VENUES -->
 
             <div class="col-md-6 col-xl-4">
-
                 <div class="dashboard-card">
 
                     <i class="bi bi-buildings card-icon text-primary"></i>
@@ -453,19 +439,17 @@
                     </div>
 
                 </div>
-
             </div>
 
-            <!-- REGISTERED CUSTOMERS -->
+            <!-- CUSTOMERS -->
 
             <div class="col-md-6 col-xl-4">
-
                 <div class="dashboard-card">
 
                     <i class="bi bi-people card-icon text-success"></i>
 
                     <div class="card-label">
-                        Registered Customers
+                        Total Account Records
                     </div>
 
                     <div class="card-value text-success"
@@ -474,13 +458,11 @@
                     </div>
 
                 </div>
-
             </div>
 
             <!-- CINEMA BOOKINGS -->
 
             <div class="col-md-6 col-xl-4">
-
                 <div class="dashboard-card">
 
                     <i class="bi bi-ticket-perforated card-icon text-warning"></i>
@@ -495,13 +477,11 @@
                     </div>
 
                 </div>
-
             </div>
 
             <!-- STUDIO RENTALS -->
 
             <div class="col-md-6 col-xl-4">
-
                 <div class="dashboard-card">
 
                     <i class="bi bi-camera-reels card-icon text-info"></i>
@@ -516,13 +496,11 @@
                     </div>
 
                 </div>
-
             </div>
 
             <!-- EQUIPMENT RENTALS -->
 
             <div class="col-md-6 col-xl-4">
-
                 <div class="dashboard-card">
 
                     <i class="bi bi-camera card-icon"
@@ -539,35 +517,32 @@
                     </div>
 
                 </div>
-
             </div>
 
-            <!-- TOTAL REVENUE -->
+            <!-- TOTAL PAYMENTS -->
 
             <div class="col-md-6 col-xl-4">
-
                 <div class="dashboard-card">
 
                     <i class="bi bi-currency-euro card-icon text-success"></i>
 
                     <div class="card-label">
-                        Total Revenue
+                        Successful Payment Amount
                     </div>
 
                     <div class="card-value text-success"
-                         th:text="${'€' + #numbers.formatDecimal(totalRevenue, 1, 'COMMA', 2, 'POINT')}">
+                         th:text="${totalRevenue != null
+                         ? '€' + #numbers.formatDecimal(totalRevenue, 1, 'COMMA', 2, 'POINT')
+                         : '—'}">
                         €0.00
                     </div>
 
                 </div>
-
             </div>
 
         </div>
 
-        <!-- ================================== -->
-        <!-- MANAGEMENT MODULES                 -->
-        <!-- ================================== -->
+        <!-- MANAGEMENT MODULES -->
 
         <h4 class="fw-bold mb-3">
             Management Modules
@@ -575,10 +550,9 @@
 
         <div class="row g-3 mb-4">
 
-            <!-- VENUE MANAGEMENT - ENABLED -->
+            <!-- VENUE MANAGEMENT -->
 
             <div class="col-md-6">
-
                 <div class="management-card">
 
                     <h5>
@@ -592,29 +566,22 @@
                     </p>
 
                     <div class="status-active">
-
                         <i class="bi bi-check-circle-fill me-1"></i>
                         Available
-
                     </div>
 
                     <a th:href="@{/admin/venues}"
                        class="module-button">
-
                         Open Venue Management
-
                         <i class="bi bi-arrow-right"></i>
-
                     </a>
 
                 </div>
-
             </div>
 
-            <!-- MOVIE MANAGEMENT - ENABLED -->
+            <!-- MOVIE MANAGEMENT -->
 
             <div class="col-md-6">
-
                 <div class="management-card">
 
                     <h5>
@@ -629,29 +596,46 @@
                     </p>
 
                     <div class="status-active">
-
                         <i class="bi bi-check-circle-fill me-1"></i>
                         Available
-
                     </div>
 
                     <a th:href="@{/admin/movies}"
                        class="module-button">
-
                         Open Movie Management
-
                         <i class="bi bi-arrow-right"></i>
-
                     </a>
 
                 </div>
+            </div>
 
+            <!-- SCREENING MANAGEMENT -->
+
+            <div class="col-md-6">
+                <div class="management-card">
+
+                    <h5>
+                        <i class="bi bi-calendar-event text-danger me-2"></i>
+                        Screening Management
+                    </h5>
+
+                    <p>
+                        Access movie screening schedules,
+                        cinema rooms and session information.
+                    </p>
+
+                    <a th:href="@{/admin/screenings}"
+                       class="module-button">
+                        Open Screening Management
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
             </div>
 
             <!-- CUSTOMER MANAGEMENT -->
 
             <div class="col-md-6">
-
                 <div class="management-card">
 
                     <h5>
@@ -660,47 +644,197 @@
                     </h5>
 
                     <p>
-                        View registered customers and
-                        manage account status.
+                        View registered customers,
+                        customer information and account status.
                     </p>
 
-                    <span class="status-label">
-                        Pending integration
-                    </span>
+                    <a th:href="@{/admin/customers}"
+                       class="module-button">
+                        Open Customer Management
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
 
                 </div>
-
             </div>
 
-            <!-- FINANCIAL ANALYTICS -->
+            <!-- CINEMA BOOKING MANAGEMENT -->
 
             <div class="col-md-6">
+                <div class="management-card">
 
+                    <h5>
+                        <i class="bi bi-ticket-perforated text-danger me-2"></i>
+                        Cinema Booking Management
+                    </h5>
+
+                    <p>
+                        Monitor cinema reservations,
+                        customer bookings, ticket quantities,
+                        booking values and reservation status.
+                    </p>
+
+                    <a th:href="@{/admin/bookings}"
+                       class="module-button">
+                        Open Cinema Bookings
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- STUDIO RENTAL MANAGEMENT -->
+
+            <div class="col-md-6">
+                <div class="management-card">
+
+                    <h5>
+                        <i class="bi bi-camera-reels text-danger me-2"></i>
+                        Studio Rental Management
+                    </h5>
+
+                    <p>
+                        Monitor studio reservations,
+                        rental periods, customer information,
+                        rental amounts and booking status.
+                    </p>
+
+                    <a th:href="@{/admin/studio-rentals}"
+                       class="module-button">
+                        Open Studio Rentals
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- EQUIPMENT RENTAL MANAGEMENT -->
+
+            <div class="col-md-6">
+                <div class="management-card">
+
+                    <h5>
+                        <i class="bi bi-camera text-danger me-2"></i>
+                        Equipment Rental Management
+                    </h5>
+
+                    <p>
+                        Manage equipment reservations,
+                        rental periods, venue payments,
+                        collections, returns and overdue rentals.
+                    </p>
+
+                    <a th:href="@{/admin/equipment-rentals}"
+                       class="module-button">
+                        Open Equipment Rentals
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- MEMBERSHIP MANAGEMENT -->
+
+            <div class="col-md-6">
+                <div class="management-card">
+
+                    <h5>
+                        <i class="bi bi-person-vcard text-danger me-2"></i>
+                        Membership Management
+                    </h5>
+
+                    <p>
+                        Manage platform memberships,
+                        venue subscriptions, membership plans,
+                        cancellations and refund records.
+                    </p>
+
+                    <a th:href="@{/admin/memberships}"
+                       class="module-button">
+                        Open Membership Management
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- PAYMENT MANAGEMENT -->
+
+            <div class="col-md-6">
+                <div class="management-card">
+
+                    <h5>
+                        <i class="bi bi-credit-card text-danger me-2"></i>
+                        Payment Management
+                    </h5>
+
+                    <p>
+                        Monitor payment transactions,
+                        invoice references, payment methods,
+                        transaction amounts and payment status.
+                    </p>
+
+                    <a th:href="@{/admin/payments}"
+                       class="module-button">
+                        Open Payment Management
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- REPORTS AND ANALYTICS -->
+
+            <div class="col-md-6">
                 <div class="management-card">
 
                     <h5>
                         <i class="bi bi-bar-chart text-danger me-2"></i>
-                        Financial Analytics
+                        Reports &amp; Analytics
                     </h5>
 
                     <p>
-                        Monitor payments, revenue,
-                        refunds and platform performance.
+                        View financial reports, revenue analysis,
+                        refund reporting and platform
+                        performance statistics.
                     </p>
 
-                    <span class="status-label">
-                        Pending integration
-                    </span>
+                    <a th:href="@{/admin/reports}"
+                       class="module-button">
+                        Open Reports &amp; Analytics
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
 
                 </div>
+            </div>
 
+            <!-- AUDIT LOGS -->
+
+            <div class="col-md-6">
+                <div class="management-card">
+
+                    <h5>
+                        <i class="bi bi-clock-history text-danger me-2"></i>
+                        Audit Logs
+                    </h5>
+
+                    <p>
+                        View recorded administrator activities,
+                        system changes and operational
+                        activity history.
+                    </p>
+
+                    <a th:href="@{/admin/audit-logs}"
+                       class="module-button">
+                        Open Audit Logs
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
             </div>
 
         </div>
 
-        <!-- ================================== -->
-        <!-- SYSTEM STATUS                      -->
-        <!-- ================================== -->
+        <!-- SYSTEM STATUS -->
 
         <div class="dashboard-card">
 
@@ -711,45 +845,58 @@
             <hr>
 
             <p class="mb-2">
-
                 <i class="bi bi-check-circle-fill text-success me-2"></i>
-
                 Administrator session active
-
             </p>
 
             <p class="mb-2">
-
-                <i class="bi bi-check-circle-fill text-success me-2"></i>
-
-                Dashboard statistics loaded from database
-
+                <i class="bi bi-database text-success me-2"></i>
+                Dashboard statistics provided by the database
             </p>
 
             <p class="mb-2">
-
                 <i class="bi bi-check-circle-fill text-success me-2"></i>
-
-                Venue management interface integrated
-
+                Venue and movie management interfaces integrated
             </p>
 
             <p class="mb-2">
-
-                <i class="bi bi-check-circle-fill text-success me-2"></i>
-
-                Movie management interface integrated
-
+                <i class="bi bi-link-45deg text-info me-2"></i>
+                Screening and customer management navigation enabled
             </p>
 
-            <p class="mb-0 subtitle">
+            <p class="mb-2">
+                <i class="bi bi-link-45deg text-info me-2"></i>
+                Cinema booking management navigation enabled
+            </p>
 
-                Additional management modules
-                are awaiting integration.
+            <p class="mb-2">
+                <i class="bi bi-link-45deg text-info me-2"></i>
+                Studio and equipment rental navigation enabled
+            </p>
 
+            <p class="mb-2">
+                <i class="bi bi-link-45deg text-info me-2"></i>
+                Membership and payment management navigation enabled
+            </p>
+
+            <p class="mb-2">
+                <i class="bi bi-link-45deg text-info me-2"></i>
+                Reports and analytics navigation enabled
+            </p>
+
+            <p class="mb-0">
+                <i class="bi bi-link-45deg text-info me-2"></i>
+                Audit log navigation enabled
             </p>
 
         </div>
+
+        <footer class="text-center subtitle mt-4 mb-2">
+            <small>
+                Film Centre Booking and Management System |
+                Administration Portal
+            </small>
+        </footer>
 
     </main>
 

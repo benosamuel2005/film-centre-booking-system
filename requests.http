@@ -1,0 +1,49 @@
+@baseUrl = http://localhost:8080
+
+### ==========================================
+### WEBSITE ENDPOINTS
+### ==========================================
+
+### 1. Homepage
+GET {{baseUrl}}/
+
+### 2. All venues
+GET {{baseUrl}}/venues
+
+### 3. Dublin Film Centre
+GET {{baseUrl}}/venues/1
+
+### 4. Creative Film Studios
+GET {{baseUrl}}/venues/2
+
+### 5. Cinematic Arts Centre
+GET {{baseUrl}}/venues/3
+
+
+### ==========================================
+### VENUE REST API
+### ==========================================
+
+### 6. Get all venues
+GET {{baseUrl}}/api/venues
+Accept: application/json
+
+### 7. Get venue by ID
+GET {{baseUrl}}/api/venues/1
+Accept: application/json
+
+### 8. Get second venue
+GET {{baseUrl}}/api/venues/2
+Accept: application/json
+
+### 9. Get third venue
+GET {{baseUrl}}/api/venues/3
+Accept: application/json
+
+### 10. Search venues
+GET {{baseUrl}}/api/venues/search?name=Dublin
+Accept: application/json
+
+### 11. Test non-existent venue - Expected 404
+GET {{baseUrl}}/api/venues/99999
+Accept: application/json

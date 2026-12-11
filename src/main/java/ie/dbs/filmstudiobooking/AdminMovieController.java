@@ -1,5 +1,5 @@
 
-package ie.dbs.filmstudiobooking.controller;
+package ie.dbs.filmstudiobooking;
 
 import ie.dbs.filmstudiobooking.model.Movie;
 import ie.dbs.filmstudiobooking.repository.MovieRepository;
