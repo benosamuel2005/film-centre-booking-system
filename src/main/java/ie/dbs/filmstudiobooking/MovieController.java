@@ -31,7 +31,10 @@ public class MovieController {
         this.eventSessionRepository = eventSessionRepository;
     }
 
-    // Display all active movies
+    // ==========================================
+    // DISPLAY ALL ACTIVE MOVIES
+    // ==========================================
+
     @GetMapping("/movies")
     @Transactional(readOnly = true)
     public String showMovies(Model model) {
@@ -44,7 +47,10 @@ public class MovieController {
         return "movies";
     }
 
-    // Display movie details and screening times
+    // ==========================================
+    // DISPLAY MOVIE DETAILS AND SCREENINGS
+    // ==========================================
+
     @GetMapping("/movies/{movieId}")
     @Transactional(readOnly = true)
     public String showMovieDetails(
@@ -53,10 +59,23 @@ public class MovieController {
 
         Movie movie = movieRepository
                 .findById(movieId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Movie not found"
-                ));
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Movie not found"
+                        ));
+
+        // Prevent customers from accessing inactive movies
+
+        if (!movie.isActive()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "This movie is currently unavailable"
+            );
+        }
+
+        // Retrieve movie screening sessions
 
         List<EventSession> sessions =
                 eventSessionRepository.findAll()
@@ -72,6 +91,7 @@ public class MovieController {
                         .toList();
 
         model.addAttribute("movie", movie);
+
         model.addAttribute("sessions", sessions);
 
         return "movie-details";

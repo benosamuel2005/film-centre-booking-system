@@ -1,0 +1,1157 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Manage Movies | Film Centre</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+
+        :root {
+            --background: #11141c;
+            --panel: #191c26;
+            --border: #303440;
+            --red: #e32229;
+            --muted: #a5a9b5;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .topbar {
+            background: #151821;
+            border-bottom: 1px solid var(--border);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 26px;
+            font-weight: 800;
+            text-decoration: none;
+            color: white;
+        }
+
+        .brand span {
+            color: var(--red);
+        }
+
+        .layout {
+            display: flex;
+            gap: 25px;
+            padding: 30px;
+            align-items: flex-start;
+        }
+
+        .sidebar {
+            width: 265px;
+            flex-shrink: 0;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .avatar {
+            width: 70px;
+            height: 70px;
+            background: var(--red);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 15px;
+        }
+
+        .admin-label {
+            display: inline-block;
+            background: #422126;
+            color: #ff8585;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .email {
+            color: var(--muted);
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .section-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 25px 0 12px;
+        }
+
+        .nav-item-custom {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px;
+            margin-bottom: 7px;
+            color: #d7d9e0;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .nav-item-custom:hover {
+            background: #292d38;
+            color: white;
+        }
+
+        .nav-item-custom.active {
+            background: var(--red);
+            color: white;
+        }
+
+        .nav-disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .eyebrow {
+            color: #ff777b;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 24px;
+        }
+
+        .stat-value {
+            font-size: 34px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .movie-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .poster-container {
+            position: relative;
+            height: 320px;
+            background: #242834;
+            overflow: hidden;
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .poster-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777e90;
+            font-size: 65px;
+        }
+
+        .movie-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #174b35;
+            color: #6ee7a4;
+        }
+
+        .status-inactive {
+            background: #54272d;
+            color: #ff9090;
+        }
+
+        .movie-content {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-description {
+            color: var(--muted);
+            font-size: 14px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .movie-genre {
+            background: #303440;
+            color: #d7d9e0;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .form-control,
+        .form-select {
+            background: #10131b;
+            border: 1px solid #363b48;
+            color: white;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background: #10131b;
+            color: white;
+            border-color: var(--red);
+            box-shadow: none;
+        }
+
+        .form-control::placeholder {
+            color: #818797;
+        }
+
+        .modal-content {
+            background: var(--panel);
+            color: white;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header,
+        .modal-footer {
+            border-color: var(--border);
+        }
+
+        .btn-danger {
+            background: var(--red);
+            border-color: var(--red);
+        }
+
+        hr {
+            border-color: #454956;
+        }
+
+        @media (max-width: 900px) {
+
+            .layout {
+                flex-direction: column;
+                padding: 15px;
+            }
+
+            .sidebar,
+            .main-content {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- ========================================== -->
+<!-- TOP NAVIGATION                             -->
+<!-- ========================================== -->
+
+<header class="topbar">
+
+    <a class="brand" th:href="@{/admin}">
+        FILM<span>CENTRE</span>
+    </a>
+
+    <form th:action="@{/logout}" method="post">
+
+        <button type="submit"
+                class="btn btn-outline-danger">
+
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
+
+        </button>
+
+    </form>
+
+</header>
+
+<div class="layout">
+
+    <!-- ====================================== -->
+    <!-- SIDEBAR                                -->
+    <!-- ====================================== -->
+
+    <aside class="sidebar">
+
+        <div class="text-center">
+
+            <div class="avatar">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+
+            <h5>System Administrator</h5>
+
+            <p class="email" th:text="${adminEmail}">
+                Administrator email
+            </p>
+
+            <span class="admin-label">
+                ADMINISTRATOR
+            </span>
+
+        </div>
+
+        <hr>
+
+        <div class="section-label">
+            ADMINISTRATION
+        </div>
+
+        <a th:href="@{/admin/dashboard}"
+           class="nav-item-custom">
+
+            <i class="bi bi-speedometer2"></i>
+            Dashboard
+
+        </a>
+
+        <a th:href="@{/admin/venues}"
+           class="nav-item-custom">
+
+            <i class="bi bi-buildings"></i>
+            Manage Venues
+
+        </a>
+
+        <a th:href="@{/admin/movies}"
+           class="nav-item-custom active">
+
+            <i class="bi bi-film"></i>
+            Manage Movies
+
+        </a>
+
+        <div class="nav-item-custom nav-disabled">
+            <i class="bi bi-calendar-event"></i>
+            Manage Screenings
+        </div>
+
+        <div class="nav-item-custom nav-disabled">
+            <i class="bi bi-people"></i>
+            Manage Customers
+        </div>
+
+        <div class="section-label">
+            BOOKING MANAGEMENT
+        </div>
+
+        <div class="nav-item-custom nav-disabled">
+            <i class="bi bi-ticket-perforated"></i>
+            Cinema Bookings
+        </div>
+
+        <div class="nav-item-custom nav-disabled">
+            <i class="bi bi-camera-reels"></i>
+            Studio Rentals
+        </div>
+
+        <div class="nav-item-custom nav-disabled">
+            <i class="bi bi-camera"></i>
+            Equipment Rentals
+        </div>
+
+        <div class="nav-item-custom nav-disabled">
+            <i class="bi bi-person-vcard"></i>
+            Memberships
+        </div>
+
+        <div class="section-label">
+            FINANCE &amp; SYSTEM
+        </div>
+
+        <div class="nav-item-custom nav-disabled">
+            <i class="bi bi-credit-card"></i>
+            Payments
+        </div>
+
+        <div class="nav-item-custom nav-disabled">
+            <i class="bi bi-bar-chart"></i>
+            Reports &amp; Analytics
+        </div>
+
+        <div class="nav-item-custom nav-disabled">
+            <i class="bi bi-clock-history"></i>
+            Audit Logs
+        </div>
+
+        <hr>
+
+        <a th:href="@{/}"
+           class="nav-item-custom">
+
+            <i class="bi bi-globe"></i>
+            View Website
+
+        </a>
+
+    </aside>
+
+    <!-- ====================================== -->
+    <!-- MAIN CONTENT                           -->
+    <!-- ====================================== -->
+
+    <main class="main-content">
+
+        <p class="eyebrow">
+            FILM CENTRE ADMINISTRATION
+        </p>
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h1 class="fw-bold">
+                    Movie Management
+                </h1>
+
+                <p class="muted">
+                    Manage movies, genres, posters and availability.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="btn btn-danger px-4 py-2"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addMovieModal">
+
+                <i class="bi bi-plus-circle me-2"></i>
+                Add Movie
+
+            </button>
+
+        </div>
+
+        <!-- ================================== -->
+        <!-- STATISTICS                         -->
+        <!-- ================================== -->
+
+        <div class="row g-3 my-3">
+
+            <div class="col-md-4">
+
+                <div class="panel">
+
+                    <i class="bi bi-film text-primary fs-3"></i>
+
+                    <div class="muted mt-2">
+                        Total Movies
+                    </div>
+
+                    <div class="stat-value text-primary"
+                         th:text="${totalMovies}">
+                        0
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="panel">
+
+                    <i class="bi bi-check-circle text-success fs-3"></i>
+
+                    <div class="muted mt-2">
+                        Active Movies
+                    </div>
+
+                    <div class="stat-value text-success"
+                         th:text="${activeMovies}">
+                        0
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="panel">
+
+                    <i class="bi bi-pause-circle text-warning fs-3"></i>
+
+                    <div class="muted mt-2">
+                        Inactive Movies
+                    </div>
+
+                    <div class="stat-value text-warning"
+                         th:text="${inactiveMovies}">
+                        0
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SUCCESS MESSAGE -->
+
+        <div th:if="${success != null}"
+             class="alert alert-success alert-dismissible fade show">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            <span th:text="${success}"></span>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+        <!-- ERROR MESSAGE -->
+
+        <div th:if="${error != null}"
+             class="alert alert-danger alert-dismissible fade show">
+
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+
+            <span th:text="${error}"></span>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+
+        <!-- ================================== -->
+        <!-- SEARCH                             -->
+        <!-- ================================== -->
+
+        <div class="panel mb-4">
+
+            <form th:action="@{/admin/movies}"
+                  method="get">
+
+                <div class="input-group">
+
+                    <input type="search"
+                           name="search"
+                           class="form-control"
+                           th:value="${search}"
+                           placeholder="Search movies by title or genre...">
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        <i class="bi bi-search"></i>
+                        Search
+
+                    </button>
+
+                    <a th:href="@{/admin/movies}"
+                       class="btn btn-outline-light">
+
+                        <i class="bi bi-x-circle"></i>
+                        Clear
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- ================================== -->
+        <!-- EMPTY MOVIE LIST                   -->
+        <!-- ================================== -->
+
+        <div th:if="${#lists.isEmpty(movies)}"
+             class="panel text-center py-5">
+
+            <i class="bi bi-film fs-1 muted"></i>
+
+            <h4 class="mt-3">
+                No movies found
+            </h4>
+
+            <p class="muted">
+                Add a movie or try another search.
+            </p>
+
+        </div>
+
+        <!-- ================================== -->
+        <!-- MOVIE CARDS                        -->
+        <!-- ================================== -->
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-xl-4"
+                 th:each="movie : ${movies}">
+
+                <div class="movie-card">
+
+                    <div class="poster-container">
+
+                        <div class="poster-placeholder">
+
+                            <i class="bi bi-film"></i>
+
+                        </div>
+
+                        <img th:if="${movie.posterUrl != null
+                                      and !#strings.isEmpty(movie.posterUrl)}"
+
+                             th:data-poster="${movie.posterUrl}"
+
+                             th:alt="${movie.title}"
+
+                             class="movie-poster position-absolute top-0 start-0"
+
+                             loading="lazy"
+
+                             hidden>
+
+                        <span class="movie-status"
+
+                              th:classappend="${movie.active
+                                  ? 'status-active'
+                                  : 'status-inactive'}"
+
+                              th:text="${movie.active
+                                  ? 'ACTIVE'
+                                  : 'INACTIVE'}">
+
+                        </span>
+
+                    </div>
+
+                    <div class="movie-content">
+
+                        <small class="muted"
+                               th:text="${'Movie ID: ' + movie.movieId}">
+                        </small>
+
+                        <h5 class="fw-bold mt-2"
+                            th:text="${movie.title}">
+                        </h5>
+
+                        <div class="d-flex flex-wrap gap-2
+                                    align-items-center mb-3">
+
+                            <span class="movie-genre"
+                                  th:text="${movie.genre}">
+                            </span>
+
+                            <small class="muted">
+
+                                <i class="bi bi-clock"></i>
+
+                                <span th:text="${movie.durationMinutes != null
+                                      ? movie.durationMinutes + ' min'
+                                      : 'Not specified'}">
+                                </span>
+
+                            </small>
+
+                        </div>
+
+                        <p class="movie-description"
+                           th:text="${movie.description}">
+                        </p>
+
+                        <div class="mt-auto">
+
+                            <!-- EDIT BUTTON -->
+
+                            <button type="button"
+                                    class="btn btn-outline-info w-100 mb-2"
+
+                                    data-bs-toggle="modal"
+
+                                    th:data-bs-target="${'#editMovieModal'
+                                                         + movie.movieId}">
+
+                                <i class="bi bi-pencil-square"></i>
+                                Edit Movie
+
+                            </button>
+
+                            <!-- STATUS FORM -->
+
+                            <form th:action="@{/admin/movies/{id}/status
+                                             (id=${movie.movieId})}"
+
+                                  method="post"
+
+                                  onsubmit="return confirm('Change this movie availability?');">
+
+                                <input type="hidden"
+                                       name="active"
+                                       th:value="${!movie.active}">
+
+                                <button type="submit"
+                                        class="btn w-100"
+
+                                        th:classappend="${movie.active
+                                            ? 'btn-outline-warning'
+                                            : 'btn-outline-success'}">
+
+                                    <i class="bi"
+                                       th:classappend="${movie.active
+                                           ? 'bi-pause-circle'
+                                           : 'bi-play-circle'}">
+                                    </i>
+
+                                    <span th:text="${movie.active
+                                          ? 'Deactivate Movie'
+                                          : 'Activate Movie'}">
+                                    </span>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- ========================================== -->
+<!-- ADD MOVIE MODAL                            -->
+<!-- ========================================== -->
+
+<div class="modal fade"
+     id="addMovieModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form th:action="@{/admin/movies/add}"
+                  method="post">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Add New Movie
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Movie Title
+                        </label>
+
+                        <input type="text"
+                               name="title"
+                               class="form-control"
+                               maxlength="255"
+                               required>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Genre
+                            </label>
+
+                            <input type="text"
+                                   name="genre"
+                                   list="movieGenres"
+                                   class="form-control"
+                                   maxlength="255"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Duration (Minutes)
+                            </label>
+
+                            <input type="number"
+                                   name="durationMinutes"
+                                   class="form-control"
+                                   min="1"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Description
+                        </label>
+
+                        <textarea name="description"
+                                  class="form-control"
+                                  maxlength="2000"
+                                  rows="5"></textarea>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Poster URL
+                        </label>
+
+                        <input type="text"
+                               name="posterUrl"
+                               class="form-control"
+                               maxlength="1000"
+                               placeholder="/images/movies/example.jpg">
+
+                        <small class="muted">
+                            Enter an existing local image path
+                            or HTTPS image URL.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-light"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        <i class="bi bi-save me-1"></i>
+                        Save Movie
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ========================================== -->
+<!-- EDIT MOVIE MODALS                          -->
+<!-- ========================================== -->
+
+<div th:each="movie : ${movies}"
+
+     class="modal fade"
+
+     th:id="${'editMovieModal' + movie.movieId}"
+
+     tabindex="-1"
+
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form th:action="@{/admin/movies/{id}/edit
+                             (id=${movie.movieId})}"
+
+                  method="post">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+
+                        <i class="bi bi-pencil-square me-2"></i>
+
+                        Edit Movie
+
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Movie Title
+                        </label>
+
+                        <input type="text"
+                               name="title"
+                               class="form-control"
+                               th:value="${movie.title}"
+                               maxlength="255"
+                               required>
+
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Genre
+                            </label>
+
+                            <input type="text"
+                                   name="genre"
+                                   list="movieGenres"
+                                   class="form-control"
+                                   th:value="${movie.genre}"
+                                   maxlength="255"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Duration (Minutes)
+                            </label>
+
+                            <input type="number"
+                                   name="durationMinutes"
+                                   class="form-control"
+                                   th:value="${movie.durationMinutes}"
+                                   min="1"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Description
+                        </label>
+
+                        <textarea name="description"
+                                  class="form-control"
+                                  rows="5"
+                                  maxlength="2000"
+                                  th:text="${movie.description}"></textarea>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Poster URL
+                        </label>
+
+                        <input type="text"
+                               name="posterUrl"
+                               class="form-control"
+                               th:value="${movie.posterUrl}"
+                               maxlength="1000">
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-light"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        <i class="bi bi-save me-1"></i>
+                        Update Movie
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ========================================== -->
+<!-- GENRE SUGGESTIONS                          -->
+<!-- ========================================== -->
+
+<datalist id="movieGenres">
+
+    <option value="Action">
+    <option value="Adventure">
+    <option value="Animation">
+    <option value="Comedy">
+    <option value="Crime">
+    <option value="Drama">
+    <option value="Fantasy">
+    <option value="Horror">
+    <option value="Mystery">
+    <option value="Romance">
+    <option value="Science Fiction">
+    <option value="Thriller">
+
+</datalist>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+
+    // ==========================================
+    // LOAD MOVIE POSTERS SAFELY
+    // ==========================================
+
+    document.querySelectorAll('[data-poster]')
+        .forEach(image => {
+
+            const value = image.dataset.poster;
+
+            if (!value) {
+                return;
+            }
+
+            try {
+
+                const url = new URL(
+                    value,
+                    window.location.origin
+                );
+
+                const localImage =
+                    url.origin === window.location.origin
+                    && url.pathname.startsWith('/images/');
+
+                const secureImage =
+                    url.protocol === 'https:';
+
+                if (!localImage && !secureImage) {
+                    return;
+                }
+
+                image.addEventListener('load', () => {
+
+                    image.hidden = false;
+
+                });
+
+                image.addEventListener('error', () => {
+
+                    image.hidden = true;
+
+                });
+
+                image.src = url.href;
+
+            } catch (error) {
+
+                image.hidden = true;
+
+            }
+
+        });
+
+</script>
+
+</body>
+</html>

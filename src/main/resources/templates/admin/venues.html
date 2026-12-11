@@ -1,0 +1,1036 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+  <title>Manage Venues | Film Centre</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet">
+
+  <style>
+    body {
+      background: #10131b;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+    }
+
+    .navbar {
+      background: #151821;
+      border-bottom: 1px solid #303440;
+      padding: 22px 30px;
+    }
+
+    .brand {
+      color: white;
+      font-size: 28px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .brand span {
+      color: #e52229;
+    }
+
+    .sidebar {
+      background: #191c26;
+      border: 1px solid #303440;
+      border-radius: 16px;
+      padding: 24px;
+      min-height: 80vh;
+    }
+
+    .admin-icon {
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      background: #e52229;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: auto;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 15px;
+      color: #aeb3c0;
+      text-decoration: none;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .sidebar a:hover {
+      background: #282c38;
+      color: white;
+    }
+
+    .sidebar a.active {
+      background: #e52229;
+      color: white;
+    }
+
+    .section-label {
+      color: #ff777b;
+      letter-spacing: 2px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .muted {
+      color: #aeb3c0;
+    }
+
+    .panel {
+      background: #191c26;
+      border: 1px solid #303440;
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .venue-card {
+      background: #191c26;
+      border: 1px solid #303440;
+      border-radius: 14px;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .venue-image {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      background: #242834;
+    }
+
+    .venue-placeholder {
+      height: 210px;
+      background: #242834;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #777e90;
+      font-size: 48px;
+    }
+
+    .form-control {
+      background: #10131b;
+      border: 1px solid #363b48;
+      color: white;
+    }
+
+    .form-control:focus {
+      background: #10131b;
+      border-color: #e52229;
+      color: white;
+      box-shadow: none;
+    }
+
+    .form-control::placeholder {
+      color: #818797;
+    }
+
+    .modal-content {
+      background: #191c26;
+      color: white;
+      border: 1px solid #363b48;
+    }
+
+    .modal-header,
+    .modal-footer {
+      border-color: #363b48;
+    }
+
+    .btn-danger {
+      background: #e52229;
+      border-color: #e52229;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: bold;
+      color: #3488ff;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+
+<nav class="navbar d-flex justify-content-between">
+
+  <a class="brand" th:href="@{/admin}">
+    FILM<span>CENTRE</span>
+  </a>
+
+  <form th:action="@{/logout}" method="post">
+    <button class="btn btn-outline-danger">
+      <i class="bi bi-box-arrow-right"></i>
+      Logout
+    </button>
+  </form>
+
+</nav>
+
+<div class="container-fluid p-4">
+
+  <div class="row g-4">
+
+    <!-- SIDEBAR -->
+
+    <div class="col-lg-3">
+
+      <div class="sidebar">
+
+        <div class="text-center mb-4">
+
+          <div class="admin-icon mb-3">
+            <i class="bi bi-shield-lock"></i>
+          </div>
+
+          <h5>System Administrator</h5>
+
+          <small class="muted"
+                 th:text="${adminEmail}">
+          </small>
+
+          <div class="mt-3">
+                        <span class="badge text-bg-danger">
+                            ADMINISTRATOR
+                        </span>
+          </div>
+
+        </div>
+
+        <hr>
+
+        <p class="muted small fw-bold">
+          ADMINISTRATION
+        </p>
+
+        <a th:href="@{/admin}">
+          <i class="bi bi-speedometer2 me-2"></i>
+          Dashboard
+        </a>
+
+        <a th:href="@{/admin/venues}" class="active">
+          <i class="bi bi-buildings me-2"></i>
+          Manage Venues
+        </a>
+
+      </div>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+
+    <div class="col-lg-9">
+
+      <p class="section-label">
+        FILM CENTRE ADMINISTRATION
+      </p>
+
+      <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-3">
+
+        <div>
+          <h1 class="fw-bold">Venue Management</h1>
+
+          <p class="muted">
+            Create, update and manage film centre venues.
+          </p>
+        </div>
+
+        <button class="btn btn-danger px-4 py-2"
+                id="addVenueButton">
+
+          <i class="bi bi-plus-circle me-2"></i>
+          Add Venue
+
+        </button>
+
+      </div>
+
+      <!-- STATISTICS -->
+
+      <div class="row g-3 my-3">
+
+        <div class="col-md-6">
+
+          <div class="panel">
+
+            <p class="muted mb-2">
+              Total Venues
+            </p>
+
+            <div class="stat-number"
+                 id="totalVenues">—</div>
+
+          </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+          <div class="panel">
+
+            <p class="muted mb-2">
+              Displayed Venues
+            </p>
+
+            <div class="stat-number"
+                 id="displayedVenues">—</div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ALERTS -->
+
+      <div id="alertBox"
+           class="alert d-none"
+           role="alert">
+      </div>
+
+      <!-- SEARCH -->
+
+      <div class="panel mb-4">
+
+        <div class="input-group">
+
+          <input type="search"
+                 class="form-control"
+                 id="searchInput"
+                 placeholder="Search venue by name or address...">
+
+          <button class="btn btn-outline-light"
+                  id="clearSearchButton">
+
+            <i class="bi bi-x-circle"></i>
+            Clear
+
+          </button>
+
+          <button class="btn btn-danger"
+                  id="refreshButton">
+
+            <i class="bi bi-arrow-clockwise"></i>
+            Refresh
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- VENUE CARDS -->
+
+      <div class="row g-4" id="venueList">
+
+        <div class="col-12 text-center muted">
+          Loading venues...
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ADD / EDIT VENUE MODAL -->
+
+<div class="modal fade"
+     id="venueModal"
+     tabindex="-1"
+     aria-labelledby="modalTitle"
+     aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+
+      <form id="venueForm">
+
+        <div class="modal-header">
+
+          <h5 class="modal-title" id="modalTitle">
+            Add Venue
+          </h5>
+
+          <button type="button"
+                  class="btn-close btn-close-white"
+                  data-bs-dismiss="modal">
+          </button>
+
+        </div>
+
+        <div class="modal-body">
+
+          <div id="formError"
+               class="alert alert-danger d-none">
+          </div>
+
+          <input type="hidden" id="venueId">
+
+          <div class="mb-3">
+
+            <label for="venueName" class="form-label">
+              Venue Name
+            </label>
+
+            <input type="text"
+                   class="form-control"
+                   id="venueName"
+                   maxlength="255"
+                   required>
+
+          </div>
+
+          <div class="mb-3">
+
+            <label for="venueAddress" class="form-label">
+              Address
+            </label>
+
+            <textarea class="form-control"
+                      id="venueAddress"
+                      rows="3"
+                      maxlength="255"
+                      required></textarea>
+
+          </div>
+
+          <div class="mb-3">
+
+            <label for="venueImage" class="form-label">
+              Image URL
+            </label>
+
+            <input type="text"
+                   class="form-control"
+                   id="venueImage"
+                   maxlength="1000"
+                   placeholder="/images/venues/example.jpg">
+
+            <small class="muted">
+              Optional existing image path or HTTPS URL.
+            </small>
+
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button type="button"
+                  class="btn btn-outline-light"
+                  data-bs-dismiss="modal">
+            Cancel
+          </button>
+
+          <button type="submit"
+                  class="btn btn-danger"
+                  id="saveButton">
+            Save Venue
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1"
+     aria-labelledby="deleteModalTitle"
+     aria-hidden="true">
+
+  <div class="modal-dialog modal-dialog-centered">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <h5 class="modal-title text-danger"
+            id="deleteModalTitle">
+          Delete Venue
+        </h5>
+
+        <button type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="modal">
+        </button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <p>Are you sure you want to delete:</p>
+
+        <h5 id="deleteVenueName"></h5>
+
+        <p class="muted mb-0">
+          This action cannot be undone. Venues with
+          related database records may not be deleted.
+        </p>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button class="btn btn-outline-light"
+                data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <button class="btn btn-danger"
+                id="confirmDeleteButton">
+          Delete Venue
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script th:inline="javascript">
+
+  const API_URL = /*[[@{/api/venues}]]*/ '/api/venues';
+
+  const csrfToken = document.querySelector(
+          'meta[name="_csrf"]'
+  ).content;
+
+  const csrfHeader = document.querySelector(
+          'meta[name="_csrf_header"]'
+  ).content;
+
+  let venues = [];
+  let deleteVenueId = null;
+
+  const venueModal = new bootstrap.Modal(
+          document.getElementById('venueModal')
+  );
+
+  const deleteModal = new bootstrap.Modal(
+          document.getElementById('deleteModal')
+  );
+
+  // ==========================================
+  // API REQUESTS
+  // ==========================================
+
+  async function apiRequest(url, method = 'GET', body = null) {
+
+    const headers = {
+      'Accept': 'application/json'
+    };
+
+    if (method !== 'GET') {
+      headers[csrfHeader] = csrfToken;
+    }
+
+    const options = {
+      method: method,
+      headers: headers,
+      credentials: 'same-origin'
+    };
+
+    if (body !== null) {
+
+      headers['Content-Type'] = 'application/json';
+
+      options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+
+    if (!response.ok) {
+
+      let message = 'Request failed: ' + response.status;
+
+      try {
+
+        const error = await response.json();
+
+        message = error.message || message;
+
+      } catch (e) {
+        // Use default error message.
+      }
+
+      if (response.status === 403) {
+        message = 'Access denied. Please log in again as administrator.';
+      }
+
+      if (response.status === 409) {
+        message = 'Database conflict. Check duplicate names or related records.';
+      }
+
+      throw new Error(message);
+    }
+
+    if (response.status === 204) {
+      return null;
+    }
+
+    return response.json();
+  }
+
+  // ==========================================
+  // ALERT MESSAGES
+  // ==========================================
+
+  function showAlert(message, type = 'success') {
+
+    const alertBox = document.getElementById('alertBox');
+
+    alertBox.className = 'alert alert-' + type;
+
+    alertBox.textContent = message;
+  }
+
+  function showFormError(message) {
+
+    const errorBox = document.getElementById('formError');
+
+    errorBox.textContent = message;
+
+    errorBox.classList.remove('d-none');
+  }
+
+  // ==========================================
+  // LOAD VENUES
+  // ==========================================
+
+  async function loadVenues() {
+
+    try {
+
+      venues = await apiRequest(API_URL);
+
+      document.getElementById('totalVenues')
+              .textContent = venues.length;
+
+      filterVenues();
+
+    } catch (error) {
+
+      showAlert(error.message, 'danger');
+
+      document.getElementById('venueList')
+              .textContent = 'Unable to load venues.';
+    }
+  }
+
+  // ==========================================
+  // SEARCH VENUES
+  // ==========================================
+
+  function filterVenues() {
+
+    const search = document.getElementById('searchInput')
+            .value.trim().toLowerCase();
+
+    const filtered = venues.filter(venue =>
+
+            (venue.name || '').toLowerCase().includes(search)
+
+            ||
+
+            (venue.address || '').toLowerCase().includes(search)
+    );
+
+    renderVenues(filtered);
+  }
+
+  // ==========================================
+  // SAFE IMAGE URL
+  // ==========================================
+
+  function safeImageUrl(value) {
+
+    if (!value) {
+      return null;
+    }
+
+    try {
+
+      const url = new URL(value, window.location.origin);
+
+      if (url.protocol === 'https:') {
+        return url.href;
+      }
+
+      if (url.origin === window.location.origin
+              && url.pathname.startsWith('/images/')) {
+        return url.href;
+      }
+
+    } catch (error) {
+      return null;
+    }
+
+    return null;
+  }
+
+  // ==========================================
+  // RENDER VENUE CARDS
+  // ==========================================
+
+  function renderVenues(items) {
+
+    const container = document.getElementById('venueList');
+
+    container.replaceChildren();
+
+    document.getElementById('displayedVenues')
+            .textContent = items.length;
+
+    if (items.length === 0) {
+
+      const empty = document.createElement('div');
+
+      empty.className = 'col-12 text-center muted py-5';
+
+      empty.textContent = 'No venues found.';
+
+      container.appendChild(empty);
+
+      return;
+    }
+
+    items.forEach(venue => {
+
+      const column = document.createElement('div');
+
+      column.className = 'col-md-6 col-xl-4';
+
+      const card = document.createElement('div');
+
+      card.className = 'venue-card';
+
+      const placeholder = document.createElement('div');
+
+      placeholder.className = 'venue-placeholder';
+
+      placeholder.innerHTML =
+              '<i class="bi bi-buildings"></i>';
+
+      const imageUrl = safeImageUrl(venue.imageUrl);
+
+      if (imageUrl) {
+
+        const image = document.createElement('img');
+
+        image.className = 'venue-image';
+
+        image.src = imageUrl;
+
+        image.alt = venue.name;
+
+        image.loading = 'lazy';
+
+        image.addEventListener('error', () => {
+
+          image.replaceWith(placeholder);
+
+        });
+
+        card.appendChild(image);
+
+      } else {
+
+        card.appendChild(placeholder);
+      }
+
+      const content = document.createElement('div');
+
+      content.className = 'p-3';
+
+      const id = document.createElement('small');
+
+      id.className = 'muted';
+
+      id.textContent = 'Venue ID: ' + venue.venueId;
+
+      const title = document.createElement('h5');
+
+      title.className = 'fw-bold mt-2';
+
+      title.textContent = venue.name;
+
+      const address = document.createElement('p');
+
+      address.className = 'muted';
+
+      address.textContent = venue.address;
+
+      const buttons = document.createElement('div');
+
+      buttons.className = 'd-flex gap-2 mt-4';
+
+      const editButton = document.createElement('button');
+
+      editButton.className = 'btn btn-outline-info flex-fill';
+
+      editButton.innerHTML =
+              '<i class="bi bi-pencil-square"></i> Edit';
+
+      editButton.addEventListener('click', () => {
+
+        openEditModal(venue);
+
+      });
+
+      const deleteButton = document.createElement('button');
+
+      deleteButton.className = 'btn btn-outline-danger flex-fill';
+
+      deleteButton.innerHTML =
+              '<i class="bi bi-trash"></i> Delete';
+
+      deleteButton.addEventListener('click', () => {
+
+        openDeleteModal(venue);
+
+      });
+
+      buttons.append(editButton, deleteButton);
+
+      content.append(id, title, address, buttons);
+
+      card.appendChild(content);
+
+      column.appendChild(card);
+
+      container.appendChild(column);
+
+    });
+  }
+
+  // ==========================================
+  // ADD VENUE
+  // ==========================================
+
+  function openAddModal() {
+
+    document.getElementById('venueForm').reset();
+
+    document.getElementById('venueId').value = '';
+
+    document.getElementById('modalTitle')
+            .textContent = 'Add New Venue';
+
+    document.getElementById('formError')
+            .classList.add('d-none');
+
+    venueModal.show();
+  }
+
+  // ==========================================
+  // EDIT VENUE
+  // ==========================================
+
+  function openEditModal(venue) {
+
+    document.getElementById('modalTitle')
+            .textContent = 'Edit Venue';
+
+    document.getElementById('venueId')
+            .value = venue.venueId;
+
+    document.getElementById('venueName')
+            .value = venue.name;
+
+    document.getElementById('venueAddress')
+            .value = venue.address;
+
+    document.getElementById('venueImage')
+            .value = venue.imageUrl || '';
+
+    document.getElementById('formError')
+            .classList.add('d-none');
+
+    venueModal.show();
+  }
+
+  // ==========================================
+  // SAVE VENUE
+  // ==========================================
+
+  document.getElementById('venueForm')
+          .addEventListener('submit', async function (event) {
+
+            event.preventDefault();
+
+            const id = document.getElementById('venueId').value;
+
+            const venue = {
+
+              name: document.getElementById('venueName')
+                      .value.trim(),
+
+              address: document.getElementById('venueAddress')
+                      .value.trim(),
+
+              imageUrl: document.getElementById('venueImage')
+                      .value.trim() || null
+            };
+
+            if (!venue.name || !venue.address) {
+
+              showFormError('Name and address are required.');
+
+              return;
+            }
+
+            const saveButton = document.getElementById('saveButton');
+
+            saveButton.disabled = true;
+
+            try {
+
+              if (id) {
+
+                await apiRequest(
+                        API_URL + '/' + id,
+                        'PUT',
+                        venue
+                );
+
+              } else {
+
+                await apiRequest(
+                        API_URL,
+                        'POST',
+                        venue
+                );
+              }
+
+              venueModal.hide();
+
+              showAlert(
+                      id
+                              ? 'Venue updated successfully.'
+                              : 'Venue created successfully.'
+              );
+
+              await loadVenues();
+
+            } catch (error) {
+
+              showFormError(error.message);
+
+            } finally {
+
+              saveButton.disabled = false;
+            }
+          });
+
+  // ==========================================
+  // DELETE VENUE
+  // ==========================================
+
+  function openDeleteModal(venue) {
+
+    deleteVenueId = venue.venueId;
+
+    document.getElementById('deleteVenueName')
+            .textContent = venue.name;
+
+    deleteModal.show();
+  }
+
+  document.getElementById('confirmDeleteButton')
+          .addEventListener('click', async function () {
+
+            if (deleteVenueId === null) {
+              return;
+            }
+
+            this.disabled = true;
+
+            try {
+
+              await apiRequest(
+                      API_URL + '/' + deleteVenueId,
+                      'DELETE'
+              );
+
+              deleteModal.hide();
+
+              deleteVenueId = null;
+
+              showAlert('Venue deleted successfully.');
+
+              await loadVenues();
+
+            } catch (error) {
+
+              deleteModal.hide();
+
+              showAlert(error.message, 'danger');
+
+            } finally {
+
+              this.disabled = false;
+            }
+          });
+
+  // ==========================================
+  // BUTTON EVENTS
+  // ==========================================
+
+  document.getElementById('addVenueButton')
+          .addEventListener('click', openAddModal);
+
+  document.getElementById('searchInput')
+          .addEventListener('input', filterVenues);
+
+  document.getElementById('clearSearchButton')
+          .addEventListener('click', () => {
+
+            document.getElementById('searchInput').value = '';
+
+            filterVenues();
+          });
+
+  document.getElementById('refreshButton')
+          .addEventListener('click', loadVenues);
+
+  // INITIAL LOAD
+
+  loadVenues();
+
+</script>
+
+</body>
+</html>

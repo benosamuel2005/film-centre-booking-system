@@ -652,4 +652,15 @@ public interface PaymentRepository
     )
     Optional<Payment> findByIdForUpdate(
             @Param("paymentId") Long paymentId);
+
+    // ==========================================
+// ADMIN DASHBOARD - TOTAL COMPLETED PAYMENTS
+// ==========================================
+
+    @Query("""
+        SELECT COALESCE(SUM(p.amount), 0)
+        FROM Payment p
+        WHERE p.paymentStatus = 'COMPLETED'
+        """)
+    BigDecimal getTotalCompletedPayments();
 }

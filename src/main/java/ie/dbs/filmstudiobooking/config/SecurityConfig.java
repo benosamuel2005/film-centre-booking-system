@@ -1,4 +1,3 @@
-
 package ie.dbs.filmstudiobooking.config;
 
 import org.springframework.context.annotation.Bean;
@@ -62,6 +61,35 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/favicon.ico"
                         ).permitAll()
+
+                        // ==================================
+                        // PUBLIC VENUE REST API
+                        // ==================================
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/venues",
+                                "/api/venues/**"
+                        ).permitAll()
+
+                        // ==================================
+                        // ADMIN VENUE REST API
+                        // ==================================
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/venues"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/venues/{id}"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/venues/{id}"
+                        ).hasRole("ADMIN")
 
                         // Authentication pages
 
@@ -245,10 +273,28 @@ public class SecurityConfig {
 
                         .passwordParameter("password")
 
-                        .defaultSuccessUrl(
-                                "/account/dashboard",
-                                false
-                        )
+                        .successHandler((request, response, authentication) -> {
+
+                            boolean isAdmin = authentication.getAuthorities()
+                                    .stream()
+                                    .anyMatch(authority ->
+                                            authority.getAuthority().equals("ROLE_ADMIN"));
+
+                            boolean isOwner = authentication.getAuthorities()
+                                    .stream()
+                                    .anyMatch(authority ->
+                                            authority.getAuthority().equals("ROLE_VENUE_OWNER"));
+
+                            String contextPath = request.getContextPath();
+
+                            if (isAdmin) {
+                                response.sendRedirect(contextPath + "/admin");
+                            } else if (isOwner) {
+                                response.sendRedirect(contextPath + "/owner");
+                            } else {
+                                response.sendRedirect(contextPath + "/account/dashboard");
+                            }
+                        })
 
                         .failureUrl("/login?error")
 
