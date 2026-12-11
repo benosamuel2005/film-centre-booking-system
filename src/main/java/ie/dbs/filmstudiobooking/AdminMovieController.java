@@ -1,13 +1,17 @@
-
 package ie.dbs.filmstudiobooking;
 
 import ie.dbs.filmstudiobooking.model.Movie;
 import ie.dbs.filmstudiobooking.repository.MovieRepository;
+import ie.dbs.filmstudiobooking.service.AuditLogService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -22,11 +26,14 @@ import java.util.Locale;
 public class AdminMovieController {
 
     private final MovieRepository movieRepository;
+    private final AuditLogService auditLogService;
 
     public AdminMovieController(
-            MovieRepository movieRepository) {
+            MovieRepository movieRepository,
+            AuditLogService auditLogService) {
 
         this.movieRepository = movieRepository;
+        this.auditLogService = auditLogService;
     }
 
     // ==========================================
@@ -48,13 +55,9 @@ public class AdminMovieController {
 
         List<Movie> movies = allMovies.stream()
                 .filter(movie ->
-                        movie.getTitle()
-                                .toLowerCase(Locale.ROOT)
-                                .contains(keyword)
+                        matches(movie.getTitle(), keyword)
                                 ||
-                                movie.getGenre()
-                                        .toLowerCase(Locale.ROOT)
-                                        .contains(keyword))
+                                matches(movie.getGenre(), keyword))
                 .toList();
 
         long activeMovies = allMovies.stream()
@@ -85,6 +88,7 @@ public class AdminMovieController {
     // ADD MOVIE
     // ==========================================
 
+    @Transactional
     @PostMapping("/add")
     public String addMovie(
             @RequestParam String title,
@@ -92,6 +96,8 @@ public class AdminMovieController {
             @RequestParam Integer durationMinutes,
             @RequestParam(defaultValue = "") String description,
             @RequestParam(defaultValue = "") String posterUrl,
+            Principal principal,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
 
         Movie movie = new Movie();
@@ -111,6 +117,19 @@ public class AdminMovieController {
 
             movieRepository.saveAndFlush(movie);
 
+            // RECORD AUDIT LOG
+
+            auditLogService.log(
+                    principal,
+                    "CREATE",
+                    "Movie",
+                    movie.getMovieId(),
+                    null,
+                    movieSnapshot(movie),
+                    "Movie created: " + movie.getTitle(),
+                    request
+            );
+
             redirectAttributes.addFlashAttribute(
                     "success",
                     "Movie added successfully."
@@ -118,10 +137,18 @@ public class AdminMovieController {
 
         } catch (IllegalArgumentException ex) {
 
+            TransactionAspectSupport
+                    .currentTransactionStatus()
+                    .setRollbackOnly();
+
             redirectAttributes.addFlashAttribute(
                     "error", ex.getMessage());
 
         } catch (DataIntegrityViolationException ex) {
+
+            TransactionAspectSupport
+                    .currentTransactionStatus()
+                    .setRollbackOnly();
 
             redirectAttributes.addFlashAttribute(
                     "error",
@@ -136,6 +163,7 @@ public class AdminMovieController {
     // EDIT MOVIE
     // ==========================================
 
+    @Transactional
     @PostMapping("/{id}/edit")
     public String editMovie(
             @PathVariable Long id,
@@ -144,9 +172,13 @@ public class AdminMovieController {
             @RequestParam Integer durationMinutes,
             @RequestParam(defaultValue = "") String description,
             @RequestParam(defaultValue = "") String posterUrl,
+            Principal principal,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
 
         Movie movie = findMovie(id);
+
+        String oldValue = movieSnapshot(movie);
 
         try {
 
@@ -161,6 +193,19 @@ public class AdminMovieController {
 
             movieRepository.saveAndFlush(movie);
 
+            // RECORD AUDIT LOG
+
+            auditLogService.log(
+                    principal,
+                    "UPDATE",
+                    "Movie",
+                    movie.getMovieId(),
+                    oldValue,
+                    movieSnapshot(movie),
+                    "Movie updated: " + movie.getTitle(),
+                    request
+            );
+
             redirectAttributes.addFlashAttribute(
                     "success",
                     "Movie updated successfully."
@@ -168,10 +213,18 @@ public class AdminMovieController {
 
         } catch (IllegalArgumentException ex) {
 
+            TransactionAspectSupport
+                    .currentTransactionStatus()
+                    .setRollbackOnly();
+
             redirectAttributes.addFlashAttribute(
                     "error", ex.getMessage());
 
         } catch (DataIntegrityViolationException ex) {
+
+            TransactionAspectSupport
+                    .currentTransactionStatus()
+                    .setRollbackOnly();
 
             redirectAttributes.addFlashAttribute(
                     "error",
@@ -186,17 +239,45 @@ public class AdminMovieController {
     // ACTIVATE OR DEACTIVATE MOVIE
     // ==========================================
 
+    @Transactional
     @PostMapping("/{id}/status")
     public String changeMovieStatus(
             @PathVariable Long id,
             @RequestParam boolean active,
+            Principal principal,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
 
         Movie movie = findMovie(id);
 
+        boolean oldStatus = movie.isActive();
+
+        if (oldStatus == active) {
+
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Movie status is already up to date."
+            );
+
+            return "redirect:/admin/movies";
+        }
+
         movie.setActive(active);
 
         movieRepository.saveAndFlush(movie);
+
+        // RECORD AUDIT LOG
+
+        auditLogService.log(
+                principal,
+                active ? "ACTIVATE" : "DEACTIVATE",
+                "Movie",
+                movie.getMovieId(),
+                String.valueOf(oldStatus),
+                String.valueOf(active),
+                "Movie status changed: " + movie.getTitle(),
+                request
+        );
 
         redirectAttributes.addFlashAttribute(
                 "success",
@@ -306,5 +387,41 @@ public class AdminMovieController {
         movie.setPosterUrl(
                 image.isEmpty() ? null : image
         );
+    }
+
+    // ==========================================
+    // AUDIT SNAPSHOT
+    // ==========================================
+
+    private String movieSnapshot(Movie movie) {
+
+        String snapshot =
+                "Title: " + movie.getTitle()
+                        + " | Genre: " + movie.getGenre()
+                        + " | Duration: "
+                        + movie.getDurationMinutes()
+                        + " minutes"
+                        + " | Active: " + movie.isActive()
+                        + " | Description: "
+                        + movie.getDescription()
+                        + " | Poster: "
+                        + movie.getPosterUrl();
+
+        return snapshot.length() > 4000
+                ? snapshot.substring(0, 4000)
+                : snapshot;
+    }
+
+    // ==========================================
+    // SEARCH HELPER
+    // ==========================================
+
+    private boolean matches(
+            String value,
+            String keyword) {
+
+        return value != null
+                && value.toLowerCase(Locale.ROOT)
+                .contains(keyword);
     }
 }
